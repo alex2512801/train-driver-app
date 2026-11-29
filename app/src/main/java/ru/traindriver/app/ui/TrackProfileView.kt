@@ -189,8 +189,23 @@ class TrackProfileView @JvmOverloads constructor(
     private data class StepRegionBottom(val startM: Double, val endM: Double, val bottomY: Float)
 
     /** Один сигнал на линии сигналов — настоящий (из track_signals.json/блок-постов) либо
-     *  станция (крупнее, другой значок). */
-    private data class SignalTag(val chainageM: Double, val label: String, val isStation: Boolean)
+     *  станция (крупнее, другой значок).
+     *
+     *  [displayChainageM] — ГДЕ РИСОВАТЬ значок/табличку, отдельно от [chainageM] (настоящая
+     *  позиция — расстояние/сортировка/видимость в окне считаются по ней без изменений).
+     *  Машинист: "сигнал стоит на втором пикете. Ты его рисуешь на границе между первым и
+     *  вторым пикетом. Это неправильно... надо... именно на втором пикете где-то посередке
+     *  ставить" — пикетные засечки на линии стоят РОВНО на кратных 100 м (0, 100, 200м — см.
+     *  PICKET_LENGTH_M в drawSignalLineTicksAndNumbers), а [chainageM] настоящего сигнала на
+     *  пк2 — это и есть 100м, т.е. ровно на засечке-границе между пк1 и пк2. Для живого сигнала
+     *  (не станции/блок-поста) displayChainageM = chainageM + полпикета (50м), чтобы значок
+     *  оказался посередине своего пикета, а не на его границе. */
+    private data class SignalTag(
+        val chainageM: Double,
+        val label: String,
+        val isStation: Boolean,
+        val displayChainageM: Double = chainageM
+    )
 
     private data class Pictogram(val chainageM: Double, val kind: PictogramKind)
 
@@ -1230,7 +1245,7 @@ class TrackProfileView @JvmOverloads constructor(
                 // расстоянием (машинист: "пишем 12 и букву Т, тире и расстояние"). Римский
                 // номер пути — сразу за этим, см. doc-комментарий у [isWrongPath].
                 val label = (if (s.conditionallyPermissive) s.name + "Т" else s.name) + romanPathSuffix()
-                add(SignalTag(s.chainageM, label, false))
+                add(SignalTag(s.chainageM, label, false, displayChainageM = s.chainageM + PICKET_LENGTH_M / 2.0))
             }
             for (b in blockPosts) if (b.direction == direction) add(SignalTag(b.chainageM, b.label + romanPathSuffix(), false))
             for (st in stations) if (st.direction == direction) add(SignalTag(st.chainageM, st.name, true))
@@ -1265,7 +1280,7 @@ class TrackProfileView @JvmOverloads constructor(
         val placed = mutableListOf<PlacedTag>()
         for (tag in tags) {
             if (tag.chainageM < fromM || tag.chainageM > toM) continue
-            val x = xFor(tag.chainageM)
+            val x = xFor(tag.displayChainageM)
 
             val passed = directionSignM * (tag.chainageM - trainPositionM) <= 0.0
             var distanceLabel = ""
