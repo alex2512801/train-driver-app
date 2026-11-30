@@ -204,15 +204,16 @@ class TrackProfileView @JvmOverloads constructor(
      *  Машинист: "сигнал стоит на втором пикете. Ты его рисуешь на границе между первым и
      *  вторым пикетом. Это неправильно... надо... именно на втором пикете где-то посередке
      *  ставить" — пикетные засечки на линии стоят РОВНО на кратных 100 м (0, 100, 200м — см.
-     *  PICKET_LENGTH_M в drawSignalLineTicksAndNumbers), а [chainageM] настоящего сигнала на
-     *  пк2 — это и есть 100м, т.е. ровно на засечке-границе между пк1 и пк2. Для живого сигнала
-     *  (не станции/блок-поста) displayChainageM = chainageM + полпикета (50м), чтобы значок
-     *  оказался посередине своего пикета, а не на его границе. */
+     *  PICKET_LENGTH_M в drawSignalLineTicksAndNumbers), а [chainageM] на пк2 — это и есть
+     *  100м, т.е. ровно на засечке-границе между пк1 и пк2. Машинист затем уточнил: "вообще все
+     *  объекты" — по умолчанию ВСЕГДА рисуем на +полпикета (50м) от настоящей позиции, чтобы
+     *  значок оказался посередине своего пикета, а не на его границе; правило одно для сигналов,
+     *  блок-постов и станций. */
     private data class SignalTag(
         val chainageM: Double,
         val label: String,
         val isStation: Boolean,
-        val displayChainageM: Double = chainageM
+        val displayChainageM: Double = chainageM + PICKET_LENGTH_M / 2.0
     )
 
     private data class Pictogram(val chainageM: Double, val kind: PictogramKind)
@@ -1081,15 +1082,21 @@ class TrackProfileView @JvmOverloads constructor(
 
         // Номер км — ПРЯМО над своим километровым столбиком (засечка выше остальных, см. цикл
         // пикетов выше), а не между столбиками. Km-столбик стоит на отметке
-        // kmIndex * KM_LINE_LENGTH_M — туда же, в пространстве, пишем и номер, но САМА ЦИФРА —
-        // kmIndex-1, а не kmIndex. Машинист поправил: "когда едем по 6438 километру, впереди
+        // kmIndex * KM_LINE_LENGTH_M — туда же, в пространстве, пишем и номер, но САМА ЦИФРА,
+        // которую мы подписываем, зависит от направления движения ([rawDirection], реальное,
+        // не effectiveDataset — машинист поправил и чётное, и нечётное отдельно).
+        //
+        // Чётное (растущий км, rawDirection == EVEN): "когда едем по 6438 километру, впереди
         // должен быть столбик 6438 — а не 6439, как сейчас". Пока едем по пикетам километра N
         // (реальный пикетаж в [N·1000, (N+1)·1000) — то же самое N, что показывает крупная
-        // координата вверху), столбик ВПЕРЕДИ физически стоит на отметке (N+1)·1000, и раньше
-        // получал номер kmIndex=N+1 (следующий реальный км) — машинисту нужно, чтобы на этом же
-        // физическом столбике был подписан N (номер км, по которому едем СЕЙЧАС), а не N+1.
-        // Сам столбик (засечка) и его физическое место не трогаем — только номер, который на
-        // нём подписан, сдвинут на единицу вниз.
+        // координата вверху), столбик ВПЕРЕДИ физически стоит на отметке (N+1)·1000 — на нём
+        // должен быть подписан N (км, по которому едем СЕЙЧАС), т.е. kmIndex-1, не kmIndex.
+        //
+        // Нечётное (убывающий км, rawDirection == ODD): то же самое правило, но зеркально —
+        // машинист: "когда мы едем по 6192, этот километровый столб 6192 стоит перед поездом".
+        // Пока едем по пикетам километра N, столбик ВПЕРЕДИ (по ходу убывания) физически стоит
+        // на отметке N·1000 (это и граница с км N-1, и сам kmIndex цикла для этой отметки) — на
+        // нём нужно подписать N САМ kmIndex, БЕЗ вычитания единицы (в отличие от чётного).
         val firstKmIndex = floor(fromM / KM_LINE_LENGTH_M).toLong()
         val lastKmIndex = floor(toM / KM_LINE_LENGTH_M).toLong()
         for (kmIndex in firstKmIndex..lastKmIndex) {
@@ -1101,7 +1108,8 @@ class TrackProfileView @JvmOverloads constructor(
                 // высоты ЗНАЧКА сигнала (signalTotalH, "на всякий случай", чтобы не пересечься с
                 // соседним сигналом) — машинист явно отменил этот запас в пользу минимального
                 // зазора; см. doc-комментарий у kmNumberBaselineY про редкий край случай.
-                canvas.drawText((kmIndex - 1).toString(), xFor(kmM), kmNumberBaselineY(lineY, kmTickH), kmTextPaint)
+                val kmLabel = if (rawDirection == Direction.ODD) kmIndex else kmIndex - 1
+                canvas.drawText(kmLabel.toString(), xFor(kmM), kmNumberBaselineY(lineY, kmTickH), kmTextPaint)
             }
         }
     }
@@ -1253,7 +1261,7 @@ class TrackProfileView @JvmOverloads constructor(
                 // расстоянием (машинист: "пишем 12 и букву Т, тире и расстояние"). Римский
                 // номер пути — сразу за этим, см. doc-комментарий у [isWrongPath].
                 val label = (if (s.conditionallyPermissive) s.name + "Т" else s.name) + romanPathSuffix()
-                add(SignalTag(s.chainageM, label, false, displayChainageM = s.chainageM + PICKET_LENGTH_M / 2.0))
+                add(SignalTag(s.chainageM, label, false))
             }
             for (b in blockPosts) if (b.direction == direction) add(SignalTag(b.chainageM, b.label + romanPathSuffix(), false))
             for (st in stations) if (st.direction == direction) add(SignalTag(st.chainageM, st.name, true))
@@ -1378,21 +1386,32 @@ class TrackProfileView @JvmOverloads constructor(
     /** Все пиктограммы в видимом окне, отсортированные по м — настоящие (переезды/возд.
      *  промежутки/нейтральные вставки) + динамические (ограничения, ТЗ раздел 11). Переезды —
      *  оба знака ГОСТ Р 52290, по [Crossing.guarded]: 1.1 со шлагбаумом (решётка) для охраняемых,
-     *  1.2 с паровозом (без шлагбаума) для неохраняемых — машинист прислал образцы обоих. */
+     *  1.2 с паровозом (без шлагбаума) для неохраняемых — машинист прислал образцы обоих.
+     *
+     *  centerOfPicket() — машинист: "вообще все объекты... если он стоит на втором пикете, то
+     *  ты его поставил на стыке... их нужно поставить именно на самом пикете, посередине" (см.
+     *  тот же doc-комментарий у [SignalTag]) — те же правила для НАСТОЯЩИХ физических объектов
+     *  (переезд/возд. промежуток/КТСМ/проба тормозов/нейтральная вставка), каждый их которых
+     *  стоит на своём km+pk. НЕ применяется к opasnoe-начало/конец (это точные границы
+     *  ограничения, которые машинист сам вводит в "Ограничениях", не привязка к пикету) и к
+     *  жёлтому/зелёному щиту (уже вычисленные смещения на целый км от границы, не "стоит на
+     *  пикете"). */
+    private fun centerOfPicket(m: Double): Double = m + PICKET_LENGTH_M / 2.0
+
     private fun buildPictograms(fromM: Double, toM: Double, xFor: (Double) -> Float): List<Pictogram> {
         val result = mutableListOf<Pictogram>()
         for (c in crossings) if (c.direction == direction && c.chainageM in fromM..toM) {
             val kind = if (c.guarded) PictogramKind.CROSSING_GUARDED else PictogramKind.CROSSING_UNGUARDED
-            result.add(Pictogram(c.chainageM, kind))
+            result.add(Pictogram(centerOfPicket(c.chainageM), kind))
         }
         for (a in airGaps) if (a.direction == direction && a.chainageM in fromM..toM) {
-            result.add(Pictogram(a.chainageM, PictogramKind.AIR_GAP))
+            result.add(Pictogram(centerOfPicket(a.chainageM), PictogramKind.AIR_GAP))
         }
         for (k in ktsmPoints) if (k.direction == direction && k.chainageM in fromM..toM) {
-            result.add(Pictogram(k.chainageM, PictogramKind.KTSM))
+            result.add(Pictogram(centerOfPicket(k.chainageM), PictogramKind.KTSM))
         }
         for (b in brakeTests) if (b.direction == direction && b.chainageM in fromM..toM) {
-            result.add(Pictogram(b.chainageM, PictogramKind.BRAKE_TEST))
+            result.add(Pictogram(centerOfPicket(b.chainageM), PictogramKind.BRAKE_TEST))
         }
         for (n in neutralInserts) if (n.direction == rawDirection && n.chainageM in fromM..toM) {
             // Знак "Нейтральная вставка" должен стоять в НАЧАЛЕ вставки — там, где её встречают
@@ -1403,7 +1422,7 @@ class TrackProfileView @JvmOverloads constructor(
             // уже было верно), а для нечётного (едем в сторону убывания км, см.
             // directionSignM/visibleWindow) первым встречается БОЛЬШИЙ край.
             val signChainageM = if (n.direction == Direction.ODD) n.chainageM + n.lengthM else n.chainageM
-            result.add(Pictogram(signChainageM, PictogramKind.NEUTRAL))
+            result.add(Pictogram(centerOfPicket(signChainageM), PictogramKind.NEUTRAL))
         }
         for (r in restrictions) {
             // Знак "конец опасного места" (машинист уточнил правило): показываем, только если
@@ -1614,8 +1633,9 @@ class TrackProfileView @JvmOverloads constructor(
         val midY = top + bandH / 2f
         for (washout in washouts) {
             if (washout.direction != direction || washout.chainageM !in fromM..toM) continue
-            val px = xFor(washout.chainageM)
-            val curveY = reliefY(washout.chainageM)
+            val displayM = centerOfPicket(washout.chainageM)
+            val px = xFor(displayM)
+            val curveY = reliefY(displayM)
             drawWashoutGlyph(canvas, px, curveY, pointingDown = curveY > midY)
         }
 
