@@ -406,7 +406,9 @@ class MainActivity : AppCompatActivity() {
     // настраиваемые пороги "Настроек" (машинист явно исключил именно это оповещение, см.
     // doc-комментарий у VoiceSettings) — здесь захардкожен.
     private var yellowSignalWarnings: List<YellowSignalWarning> = emptyList()
-    private val yellowSignalScheduler = PointAnnouncementScheduler<YellowSignalWarning>(emptyList(), { it.chainageM }, thresholdOf = { 50.0 })
+    // thresholdOf — не фиксированное число, а расстояние от предыдущего обычного сигнала, см.
+    // doc-комментарий у YellowSignalWarning.thresholdM.
+    private val yellowSignalScheduler = PointAnnouncementScheduler<YellowSignalWarning>(emptyList(), { it.chainageM }, thresholdOf = { it.thresholdM })
 
     // Осмотр поезда бригадой — в отличие от ВСЕХ остальных оповещений выше, это НЕ заблаговременное
     // предупреждение (машинист: "голосовое срабатывает в момент начала этого осмотра", а не за
@@ -1153,7 +1155,7 @@ class MainActivity : AppCompatActivity() {
         neutralInserts = NeutralInsertAssetLoader.loadNeutralInserts(this)
         brakeTests = BrakeTestAssetLoader.loadBrakeTests(this)
         ktsmPoints = KtsmAssetLoader.loadKtsm(this)
-        yellowSignalWarnings = YellowSignalWarningAssetLoader.loadYellowSignalWarnings(this)
+        yellowSignalWarnings = YellowSignalWarningAssetLoader.loadYellowSignalWarnings(this, signals)
         stationAnnouncements = StationAnnouncementAssetLoader.loadStationAnnouncements(this)
         trainInspectionPoints = TrainInspectionAssetLoader.loadTrainInspectionPoints(this)
 
