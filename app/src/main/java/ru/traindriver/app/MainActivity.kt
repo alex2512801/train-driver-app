@@ -260,16 +260,23 @@ class MainActivity : AppCompatActivity() {
     // Защита от скачков (машинист прислал разбор "Блокнота машиниста" — у того своей защиты
     // по accuracy тоже нет, но зато есть "привязка к пути" через проекцию на линию, которая у
     // нас уже есть, см. routeTrack/RouteTrack.chainageMetersFor; добавляем то, чего не было ни
-    // там, ни тут). Два независимых фильтра:
+    // там, ни тут). Три независимых фильтра:
     //  - MAX_GPS_ACCURACY_M: обычный шум — отбрасываем фиксы с совсем плохой точностью;
     //  - MAX_PLAUSIBLE_SPEED_KMH: защита от неправильной проекции на линию пути (например, у
     //    станции, где несколько путей проходят рядом) — скачок пикетажа, которого состав не
     //    мог бы пройти за прошедшее время даже на нереально большой скорости, значит,
     //    проекция ошиблась, а не поезд телепортировался.
-    // В обоих случаях фикс просто игнорируется — "от головы поезда" (estimatedChainageM)
+    //  - BACKWARD_TOLERANCE_M: направление движения машинист указывает сам (DirectionSelection.
+    //    picketsGrowing) — пока не включили обратное, настоящее движение назад маловероятно
+    //    (манёвры/перестановки — редкий случай), а вот GPS-шум/неточная проекция, дающие скачок
+    //    НАЗАД против выбранного направления, встречаются так же часто, как скачки вперёд (то
+    //    же "то назад на 2 пикета, то вперёд"). Небольшой запас — чтобы не резать настоящий шум
+    //    на стоянке/малой скорости, когда позиция и так почти не меняется.
+    // Во всех случаях фикс просто игнорируется — "от головы поезда" (estimatedChainageM)
     // продолжает считать по инерции, ровно как при обычной кратковременной потере GPS.
     private val maxGpsAccuracyM = 50f
     private val maxPlausibleSpeedKmh = 160.0
+    private val backwardToleranceM = 150.0
 
     private fun isPlausibleGpsFix(location: Location, candidateChainageM: Double): Boolean {
         if (location.hasAccuracy() && location.accuracy > maxGpsAccuracyM) return false
@@ -278,7 +285,13 @@ class MainActivity : AppCompatActivity() {
         if (elapsedS <= 0.0) return true
         val jumpM = kotlin.math.abs(candidateChainageM - lastChainageM)
         val maxPlausibleM = (maxPlausibleSpeedKmh / 3.6) * elapsedS + 100.0 // запас на точность/пикетаж
-        return jumpM <= maxPlausibleM
+        if (jumpM > maxPlausibleM) return false
+        val signedDeltaM = if (directionSelection.picketsGrowing) {
+            candidateChainageM - lastChainageM
+        } else {
+            lastChainageM - candidateChainageM
+        }
+        return signedDeltaM >= -backwardToleranceM
     }
 
     // Ручная поправка GPS по кнопке "Сигнал" (машинист проверил в реальной поездке: "врёт

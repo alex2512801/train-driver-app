@@ -57,6 +57,12 @@ class RouteTrack(
     // doc-комментарий класса про кусочно-линейную калибровку.
     private val calibration: List<Pair<Double, Double>>
 
+    // Последняя найденная позиция (СЫРОЙ, некалиброванный пикетаж) — только для живого
+    // слежения за GPS через [chainageMetersFor] (см. doc-комментарий там же). null — ни одного
+    // живого вызова ещё не было (свежий экземпляр, см. MainActivity.reloadRouteData — пересобирается
+    // заново при любом обновлении данных) — тогда ищем по всей линии, как раньше.
+    private var lastRawChainageM: Double? = null
+
     init {
         require(rawPoints.size >= 2) { "Маршрут должен содержать минимум 2 точки" }
         require(anchors.size >= 2) { "Нужно минимум 2 опорные точки калибровки" }
@@ -80,18 +86,46 @@ class RouteTrack(
     val endChainageM: Double get() = toReal(nodes.last().rawChainageM)
 
     /**
-     * Проецирует точку [lat]/[lon] на ближайший отрезок пути и возвращает
-     * настоящий пикетаж (в метрах РЖД) этой проекции.
+     * Проецирует точку [lat]/[lon] на ближайший отрезок пути и возвращает настоящий пикетаж
+     * (в метрах РЖД) этой проекции — ЖИВОЕ слежение за GPS (см. MainActivity.startLocationUpdates).
+     *
+     * Машинист сравнил с "Блокнотом машиниста" (ru.badlog.trainnote) — там поиск совпадения
+     * всегда идёт в небольшом окне вокруг ТЕКУЩЕГО места поезда (видно по их же PicketManager/
+     * setNearestPoints/moveToCurrentPosition — пикеты рядом с поездом, а не вся линия сразу), а у
+     * нас раньше каждый фикс искал ближайшую проекцию ПО ВСЕЙ линии заново ("то скачет то назад,
+     * то вперёд, то назад на 2 пикета"). На обычном перегоне это не страшно (ближайший отрезок
+     * почти всегда и есть правильный), но там, где физически рядом проходит несколько путей
+     * (станции, разъезды, средний путь Тургутуй — Яблоновая и т.п.), два РАЗНЫХ места на линии
+     * могут оказаться почти одинаково близко к одной точке GPS — проекция "перескакивала" на
+     * формально чуть более близкий, но не тот участок.
+     *
+     * Теперь, начиная со второго вызова, ищем не по всей линии, а в окне ±[SEARCH_WINDOW_M]
+     * вокруг [lastRawChainageM] (см. [windowedRange]) — узкое окно вокруг места, где поезд
+     * реально был секунду назад, физически не может содержать сразу оба "похожих" места в
+     * разных концах маршрута. Первый вызов на свежем экземпляре (lastRawChainageM ещё null) и
+     * любой случай, когда окно почему-то пустым (слишком долгий перерыв GPS) — ищут по всей
+     * линии, как раньше (безопасный запасной путь, чтобы не "застрять").
      */
-    fun chainageMetersFor(lat: Double, lon: Double): Double = toReal(rawChainageFor(lat, lon))
-
-    /** Сырой (некалиброванный, от начала [rawPoints]) пикетаж ближайшей проекции точки на линию. */
-    private fun rawChainageFor(lat: Double, lon: Double): Double {
+    fun chainageMetersFor(lat: Double, lon: Double): Double {
         val p = toXY(lat, lon)
-        var best = nodes.first().rawChainageM
+        val raw = projectOntoRange(p, windowedRange() ?: fullRange)
+        lastRawChainageM = raw
+        return toReal(raw)
+    }
+
+    /** Сырой (некалиброванный, от начала [rawPoints]) пикетаж ближайшей проекции точки на линию
+     *  — ВСЕГДА по всей линии целиком, без окна и без обновления [lastRawChainageM]. Только для
+     *  разовых вычислений, не связанных с живым слежением за GPS (см. [init] — калибровочные
+     *  опорные точки разбросаны по всему маршруту, их не сузить до окна вокруг чего-либо). */
+    private fun rawChainageFor(lat: Double, lon: Double): Double = projectOntoRange(toXY(lat, lon), fullRange)
+
+    private val fullRange: IntRange get() = 0 until nodes.size - 1
+
+    private fun projectOntoRange(p: Pair<Double, Double>, range: IntRange): Double {
+        var best = nodes[range.first].rawChainageM
         var bestDistSq = Double.MAX_VALUE
 
-        for (i in 0 until nodes.size - 1) {
+        for (i in range) {
             val a = nodes[i]
             val b = nodes[i + 1]
             val ax = toXY(a.lat, a.lon)
@@ -120,6 +154,43 @@ class RouteTrack(
             }
         }
         return best
+    }
+
+    /** Диапазон индексов [nodes], чей сырой пикетаж попадает в ±[SEARCH_WINDOW_M] вокруг
+     *  [lastRawChainageM] — null, если ещё нет прошлой позиции (первый вызов) или окно вышло
+     *  пустым (см. doc-комментарий у [chainageMetersFor]). [nodes] монотонно растёт по
+     *  rawChainageM (строится накоплением расстояния по порядку точек в [init]), поэтому обе
+     *  границы находятся обычным бинарным поиском. */
+    private fun windowedRange(): IntRange? {
+        val last = lastRawChainageM ?: return null
+        val loBound = last - SEARCH_WINDOW_M
+        val hiBound = last + SEARCH_WINDOW_M
+        val lo = lowerIndexAtLeast(loBound)
+        val hi = upperIndexAtMost(hiBound)
+        return if (lo >= hi) null else lo until hi
+    }
+
+    /** Наименьший индекс i, для которого nodes[i].rawChainageM >= [value] (0, если таких нет —
+     *  т.е. все узлы уже впереди значения). */
+    private fun lowerIndexAtLeast(value: Double): Int {
+        var lo = 0
+        var hi = nodes.size
+        while (lo < hi) {
+            val mid = (lo + hi) / 2
+            if (nodes[mid].rawChainageM < value) lo = mid + 1 else hi = mid
+        }
+        return lo.coerceIn(0, nodes.size - 2)
+    }
+
+    /** Наибольший индекс отрезка (0 until nodes.size-1), чьё НАЧАЛО всё ещё <= [value]. */
+    private fun upperIndexAtMost(value: Double): Int {
+        var lo = 0
+        var hi = nodes.size
+        while (lo < hi) {
+            val mid = (lo + hi) / 2
+            if (nodes[mid].rawChainageM <= value) lo = mid + 1 else hi = mid
+        }
+        return lo.coerceIn(1, nodes.size - 1)
     }
 
     /** Кусочно-линейная интерполяция/экстраполяция сырого пикетажа в настоящий — см.
@@ -177,5 +248,12 @@ class RouteTrack(
         /** Имя файла в assets/ с опорными точками калибровки главного маршрута (см.
          *  doc-комментарий класса) — [RouteAnchorAssetLoader]. */
         const val MAIN_ANCHORS_ASSET = "route_main_anchors.json"
+
+        /** Полуширина окна поиска (см. doc-комментарий у [chainageMetersFor]) — с большим
+         *  запасом перекрывает любой реалистичный разрыв между ДВУМЯ ПРИНЯТЫМИ GPS-фиксами
+         *  (MainActivity уже отбрасывает совсем плохие/неправдоподобные фиксы отдельно, см.
+         *  isPlausibleGpsFix) — пока эти фиксы продолжают приходить, поезд физически не может
+         *  уйти на 5км от прошлой подтверждённой позиции за секунды между ними. */
+        private const val SEARCH_WINDOW_M = 5000.0
     }
 }
