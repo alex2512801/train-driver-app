@@ -7738,5 +7738,3098 @@
     "km": 6299,
     "pk": 5,
     "track": "к3"
+  },
+  {
+    "segment": "Борзя",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6544,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Борзя",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6542,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Зун-Торей",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н",
+    "km": 6537,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Зун-Торей",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н1",
+    "km": 6536,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шерловая",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н",
+    "km": 6526,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шерловая",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н1",
+    "km": 6525,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шахтерская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6519,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шахтерская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2",
+    "km": 6517,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шахтерская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6515,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хадабулак",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6511,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хадабулак",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6509,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Разъезд №114",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6503,
+    "pk": 4,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Безречная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н",
+    "km": 6498,
+    "pk": 4,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Безречная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н1",
+    "km": 6496,
+    "pk": 6,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Мирная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н",
+    "km": 6489,
+    "pk": 5,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Мирная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ1",
+    "km": 6488,
+    "pk": 1,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Мирная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н1",
+    "km": 6486,
+    "pk": 10,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Бырка",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н",
+    "km": 6481,
+    "pk": 2,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Бырка",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н1",
+    "km": 6479,
+    "pk": 5,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Разъезд №75",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6472,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Разъезд №75",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6470,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Ясная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6465,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Ясная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6464,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Ясногорск-Забайкальский",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6456,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Ясногорск-Забайкальский",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6455,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Оловянная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6445,
+    "pk": 8,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Оловянная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ1В",
+    "km": 6444,
+    "pk": 3,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Оловянная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ3",
+    "km": 6443,
+    "pk": 4,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Оловянная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ31",
+    "km": 6442,
+    "pk": 1,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Оловянная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н21",
+    "km": 6441,
+    "pk": 1,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Разъезд №72",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6432,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Разъезд №72",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6430,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Степь",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6425,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Степь",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6424,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Булак",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6421,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Булак",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6419,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Разъезд №71",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6408,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Разъезд №71",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6406,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Ага",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6396,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Ага",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6394,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Остречная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6387,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Остречная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2Г",
+    "km": 6386,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Остречная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6385,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Могойтуй",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6373,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Могойтуй",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6372,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Бурятская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6349,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Бурятская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6347,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Седловой",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6333,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Седловой",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6331,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Адриановка",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6317,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Адриановка",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6315,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Адриановка",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6310,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2Э",
+    "km": 6309,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2",
+    "km": 6308,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6306,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6302,
+    "pk": 2,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2",
+    "km": 6298,
+    "pk": 3,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2",
+    "km": 6296,
+    "pk": 10,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2Б",
+    "km": 6294,
+    "pk": 10,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2Т",
+    "km": 6293,
+    "pk": 4,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2Г",
+    "km": 6292,
+    "pk": 2,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6290,
+    "pk": 9,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1Е",
+    "km": 6296,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6297,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6301,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6305,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1",
+    "km": 6307,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1",
+    "km": 6308,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6310,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Адриановка",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6314,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Адриановка",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6316,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Адриановка",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6320,
+    "pk": 4,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Седловой",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6325,
+    "pk": 7,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Седловой",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6330,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Седловой",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6332,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Бурятская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6346,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Бурятская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6348,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Могойтуй",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6371,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Могойтуй",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6373,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Остречная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6384,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Остречная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1",
+    "km": 6386,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Остречная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6387,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Ага",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6393,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Ага",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6395,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Разъезд №71",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6406,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Разъезд №71",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6407,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Булак",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6418,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Булак",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6420,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Степь",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6423,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Степь",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6424,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Разъезд №72",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6429,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Разъезд №72",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6431,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Оловянная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6439,
+    "pk": 10,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Оловянная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ23",
+    "km": 6441,
+    "pk": 8,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Оловянная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ33",
+    "km": 6442,
+    "pk": 5,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Оловянная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1",
+    "km": 6443,
+    "pk": 10,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Оловянная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч4А",
+    "km": 6445,
+    "pk": 1,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Ясногорск-Забайкальский",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6454,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Ясногорск-Забайкальский",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6456,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Ясная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6463,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Ясная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6464,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Разъезд №75",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6469,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Разъезд №75",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6471,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Бырка",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6478,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Бырка",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6480,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Мирная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6486,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Мирная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6488,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Безречная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6496,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Безречная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6497,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Разъезд №114",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6501,
+    "pk": 3,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Хадабулак",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6509,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хадабулак",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6510,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шахтерская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6515,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шахтерская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1",
+    "km": 6517,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шахтерская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6518,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шерловая",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6524,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шерловая",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6526,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Зун-Торей",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6535,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Зун-Торей",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6537,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Борзя",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6541,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Борзя",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6543,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Петровский Завод",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 5783,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Петровский Завод",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 5785,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Декабристы",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 5788,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Декабристы",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 5790,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Баляга",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 5802,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Баляга",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 5804,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарбагатай",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 5817,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарбагатай",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 5818,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Новопавловка",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 5827,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Новопавловка",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 5828,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хохотуй",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 5858,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хохотуй",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 5860,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Бада",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 5880,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Бада",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 5883,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Жипхеген",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 5906,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Жипхеген",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 5908,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хилок",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 5931,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хилок",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ2А",
+    "km": 5932,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хилок",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1А",
+    "km": 5933,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хилок",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 5934,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Гыршелун",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 5949,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Гыршелун",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 5952,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хушенга",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 5970,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хушенга",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 5971,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Харагун",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 5991,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Харагун",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 5993,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тайдут",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6011,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тайдут",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6013,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Могзон",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6052,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Могзон",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6054,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Гонгота",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6074,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Гонгота",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6075,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Сохондо",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6094,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Сохондо",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6096,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тургутуй",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6104,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тургутуй",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6106,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Яблоновая",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6118,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Яблоновая",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6119,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Лесная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6136,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Лесная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6140,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Домна",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6162,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Домна",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6163,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Черновская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6172,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Черновская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6174,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Кадала",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6184,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Кадала",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6185,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чита I",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6192,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чита I",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ3",
+    "km": 6193,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чита I",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ",
+    "km": 6195,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чита II",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6196,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чита II",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6197,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чита II",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1",
+    "km": 6198,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чита II",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1А",
+    "km": 6199,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Антипиха",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6202,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Антипиха",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6204,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Атамановка",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6214,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Атамановка",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6215,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Кручина",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6230,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Кручина",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6232,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Новая",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6239,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Новая",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6241,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Маккавеево",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6253,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Маккавеево",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6254,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Дарасун",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6263,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Дарасун",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6265,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Туринская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6272,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Туринская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6275,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6288,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1",
+    "km": 6295,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1А",
+    "km": 6291,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1Г",
+    "km": 6293,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ4Т",
+    "km": 6293,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1",
+    "km": 6295,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1Ж",
+    "km": 6297,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1Л",
+    "km": 6299,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1Р",
+    "km": 6302,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарская",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6305,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Урульга",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6335,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Урульга",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6337,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Зубарево",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6375,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Зубарево",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6376,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Размахнино",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6393,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Размахнино",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6394,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Солнцевая",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6405,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Солнцевая",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6407,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Казаново",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6427,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Казаново",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6429,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шилка-Товарная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6441,
+    "pk": 3,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Шилка-Товарная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1",
+    "km": 6443,
+    "pk": 7,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Шилка-Товарная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ5",
+    "km": 6444,
+    "pk": 6,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Шилка-Товарная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1",
+    "km": 6445,
+    "pk": 4,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Шилка-Товарная",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6446,
+    "pk": 9,
+    "track": "неправ",
+    "needs_check": true
+  },
+  {
+    "segment": "Холбон",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6457,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Холбон",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6459,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Приисковая",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6488,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Приисковая",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6490,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Куэнга",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6524,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Куэнга",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6525,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Укурей",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6563,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Укурей",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч1",
+    "km": 6564,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чернышевск-Забайкальский",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧД",
+    "km": 6585,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чернышевск-Забайкальский",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ1",
+    "km": 6587,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чернышевск-Забайкальский",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "ЧМ23",
+    "km": 6588,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чернышевск-Забайкальский",
+    "direction": "чётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Ч21",
+    "km": 6590,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чернышевск-Забайкальский",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ22",
+    "km": 6589,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чернышевск-Забайкальский",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ20",
+    "km": 6587,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чернышевск-Забайкальский",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6586,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Укурей",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6565,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Укурей",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6563,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Куэнга",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6527,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Куэнга",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2",
+    "km": 6526,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Куэнга",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6525,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Приисковая",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6491,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Приисковая",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6489,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Холбон",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6459,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Холбон",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6458,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шилка-Товарная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6448,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шилка-Товарная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2П",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шилка-Товарная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМГ",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шилка-Товарная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2В",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шилка-Товарная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2Г",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шилка-Товарная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ1А",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Шилка-Товарная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н1Г",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Казаново",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6430,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Казаново",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6428,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Солнцевая",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6408,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Солнцевая",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6406,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Размахнино",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6395,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Размахнино",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6393,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Зубарево",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6377,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Зубарево",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6376,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Урульга",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6338,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Урульга",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6336,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6309,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6306,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ6",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ6А",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ6Б",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ62",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ64",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ4Б",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ4А",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ4",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н4В",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Туринская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6276,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Туринская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2",
+    "km": 6274,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Туринская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6273,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Дарасун",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6266,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Дарасун",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2",
+    "km": 6265,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Дарасун",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6263,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Маккавеево",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6256,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Маккавеево",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6253,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Новая",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6241,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Новая",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6240,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Кручина",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6233,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Кручина",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6231,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Атамановка",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6215,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Атамановка",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6214,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Антипиха",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6205,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Антипиха",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6203,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чита II",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6200,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чита II",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н10",
+    "km": 6198,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чита II",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НА",
+    "km": 6197,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чита I",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НА",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чита I",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Чита I",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н0",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Кадала",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6186,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Кадала",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6184,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Черновская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6174,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Черновская",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6173,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Домна",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6164,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Домна",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6163,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Лесная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6140,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Лесная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ",
+    "km": 6139,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Лесная",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6138,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Яблоновая",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6120,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Яблоновая",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2",
+    "km": 6119,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Яблоновая",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6118,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тургутуй",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6107,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тургутуй",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6105,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Сохондо",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6097,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Сохондо",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6095,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Гонгота",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6076,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Гонгота",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6075,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Могзон",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6055,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Могзон",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 6053,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тайдут",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 6016,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тайдут",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": null,
+    "pk": null,
+    "track": "неправ"
+  },
+  {
+    "segment": "Харагун",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 5994,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Харагун",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 5992,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хушенга",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 5972,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хушенга",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 5970,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Гыршелун",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 5952,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Гыршелун",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2",
+    "km": 5951,
+    "pk": 4,
+    "track": "неправ"
+  },
+  {
+    "segment": "Гыршелун",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2А",
+    "km": 5950,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хилок",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 5935,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хилок",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2",
+    "km": 5933,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хилок",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2А",
+    "km": 5931,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хилок",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ1",
+    "km": 5934,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хилок",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2",
+    "km": 5933,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хилок",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2А",
+    "km": 5931,
+    "pk": 8,
+    "track": "неправ"
+  },
+  {
+    "segment": "Жипхеген",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 5908,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Жипхеген",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 5907,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Бада",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 5884,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Бада",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НМ2",
+    "km": 5882,
+    "pk": 5,
+    "track": "неправ"
+  },
+  {
+    "segment": "Бада",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2А",
+    "km": 5881,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хохотуй",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 5861,
+    "pk": 1,
+    "track": "неправ"
+  },
+  {
+    "segment": "Хохотуй",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 5859,
+    "pk": 3,
+    "track": "неправ"
+  },
+  {
+    "segment": "Новопавловка",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 5829,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Новопавловка",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 5827,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарбагатай",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 5818,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Тарбагатай",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 5817,
+    "pk": 9,
+    "track": "неправ"
+  },
+  {
+    "segment": "Баляга",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 5804,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Баляга",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 5802,
+    "pk": 10,
+    "track": "неправ"
+  },
+  {
+    "segment": "Декабристы",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 5791,
+    "pk": 6,
+    "track": "неправ"
+  },
+  {
+    "segment": "Декабристы",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 5789,
+    "pk": 7,
+    "track": "неправ"
+  },
+  {
+    "segment": "Петровский Завод",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "НД",
+    "km": 5786,
+    "pk": 2,
+    "track": "неправ"
+  },
+  {
+    "segment": "Петровский Завод",
+    "direction": "нечётное",
+    "source": "signals_wrongpath_2026-12.xlsx",
+    "name": "Н2",
+    "km": 5784,
+    "pk": 6,
+    "track": "неправ"
   }
 ]
