@@ -834,7 +834,151 @@
     "name": "Ч",
     "km": 6104,
     "pk": 5,
-    "track": "станция"
+    "track": null
+  },
+  {
+    "segment": "Тургутуй",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Ч2",
+    "km": 6107,
+    "pk": 1,
+    "track": "к1"
+  },
+  {
+    "segment": "перегон Тургутуй – Яблоновая",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "10",
+    "km": 6109,
+    "pk": 6,
+    "track": "к1"
+  },
+  {
+    "segment": "перегон Тургутуй – Яблоновая",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "8",
+    "km": 6111,
+    "pk": 4,
+    "track": "к1"
+  },
+  {
+    "segment": "перегон Тургутуй – Яблоновая",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "6",
+    "km": 6112,
+    "pk": 9,
+    "track": "к1"
+  },
+  {
+    "segment": "перегон Тургутуй – Яблоновая",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "4",
+    "km": 6114,
+    "pk": 9,
+    "track": "к1"
+  },
+  {
+    "segment": "перегон Тургутуй – Яблоновая",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "2",
+    "km": 6116,
+    "pk": 5,
+    "track": "к1"
+  },
+  {
+    "segment": "Тургутуй (средний путь)",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Ч3",
+    "km": 6107,
+    "pk": 1,
+    "track": "к2"
+  },
+  {
+    "segment": "перегон Тургутуй – Яблоновая (средний путь)",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "10",
+    "km": 6109,
+    "pk": 2,
+    "track": "к2"
+  },
+  {
+    "segment": "перегон Тургутуй – Яблоновая (средний путь)",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "8",
+    "km": 6110,
+    "pk": 10,
+    "track": "к2"
+  },
+  {
+    "segment": "перегон Тургутуй – Яблоновая (средний путь)",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "6",
+    "km": 6112,
+    "pk": 9,
+    "track": "к2"
+  },
+  {
+    "segment": "перегон Тургутуй – Яблоновая (средний путь)",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "4",
+    "km": 6114,
+    "pk": 9,
+    "track": "к2"
+  },
+  {
+    "segment": "перегон Тургутуй – Яблоновая (средний путь)",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "2",
+    "km": 6116,
+    "pk": 4,
+    "track": "к2"
+  },
+  {
+    "segment": "Яблоновая (средний путь)",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧС",
+    "km": 6117,
+    "pk": 10,
+    "track": "к2"
+  },
+  {
+    "segment": "Яблоновая",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Ч",
+    "km": 6117,
+    "pk": 10,
+    "track": "к1"
+  },
+  {
+    "segment": "Яблоновая",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ2",
+    "km": 6119,
+    "pk": 2,
+    "track": "к1"
+  },
+  {
+    "segment": "Яблоновая",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Ч2",
+    "km": 6120,
+    "pk": 3,
+    "track": "к1"
   },
   {
     "segment": "перегон Яблоновая – Лесная",
@@ -1212,7 +1356,7 @@
     "name": "Ч",
     "km": 6192,
     "pk": 7,
-    "track": "станция"
+    "track": null
   },
   {
     "segment": "Чита - 1",
@@ -1221,7 +1365,7 @@
     "name": "ЧМ",
     "km": 6194,
     "pk": 1,
-    "track": "станция"
+    "track": null
   },
   {
     "segment": "Чита - 1",
@@ -1230,7 +1374,7 @@
     "name": "ЧМ2П",
     "km": 6195,
     "pk": 6,
-    "track": "станция"
+    "track": null
   },
   {
     "segment": "Чита - 1",
@@ -1239,7 +1383,34 @@
     "name": "Ч2Г",
     "km": 6196,
     "pk": 10,
-    "track": "станция"
+    "track": null
+  },
+  {
+    "segment": "Чита - 2",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧА",
+    "km": 6197,
+    "pk": 6,
+    "track": "к1"
+  },
+  {
+    "segment": "Чита - 2",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ10",
+    "km": 6198,
+    "pk": 6,
+    "track": "к1"
+  },
+  {
+    "segment": "Чита - 2",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Ч10",
+    "km": 6199,
+    "pk": 9,
+    "track": "к1"
   },
   {
     "segment": "Чита - 2",
@@ -1704,6 +1875,33 @@
     "segment": "Карымская",
     "direction": "чётное",
     "source": "signals_2026-11_v5.xlsx",
+    "name": "Ч",
+    "km": 6288,
+    "pk": 6,
+    "track": null
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ4В",
+    "km": 6289,
+    "pk": 8,
+    "track": "к1"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ4",
+    "km": 6291,
+    "pk": 5,
+    "track": "к1"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
     "name": "ЧМ2",
     "km": 6289,
     "pk": 9,
@@ -1713,10 +1911,100 @@
     "segment": "Карымская",
     "direction": "чётное",
     "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ2А",
+    "km": 6291,
+    "pk": 5,
+    "track": "к2"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ4А",
+    "km": 6292,
+    "pk": 6,
+    "track": "к1"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
     "name": "ЧМ2?",
     "km": 6292,
     "pk": 10,
     "track": "к2"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ4Б",
+    "km": 6293,
+    "pk": 2,
+    "track": "к1"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ64",
+    "km": 6294,
+    "pk": 5,
+    "track": "к1"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ62",
+    "km": 6295,
+    "pk": 8,
+    "track": "к1"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧГ3",
+    "km": 6296,
+    "pk": 7,
+    "track": "к1"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ6В",
+    "km": 6298,
+    "pk": 3,
+    "track": "к1"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ6Б",
+    "km": 6299,
+    "pk": 6,
+    "track": "к1"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ6А",
+    "km": 6300,
+    "pk": 8,
+    "track": "к1"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Ч6",
+    "km": 6302,
+    "pk": 1,
+    "track": null
   },
   {
     "segment": "Карымская",
@@ -4344,7 +4632,25 @@
     "name": "НМ1Е",
     "km": 6296,
     "pk": 1,
-    "track": "станция"
+    "track": null
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "НМ1",
+    "km": 6294,
+    "pk": 9,
+    "track": null
+  },
+  {
+    "segment": "Карымская",
+    "direction": "нечётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "НМ4Т",
+    "km": 6293,
+    "pk": 4,
+    "track": null
   },
   {
     "segment": "Карымская (Парк Д)",
@@ -4810,9 +5116,36 @@
     "direction": "нечётное",
     "source": "signals_2026-11_v5.xlsx",
     "name": "Н",
+    "km": 6200,
+    "pk": 3,
+    "track": null
+  },
+  {
+    "segment": "Чита - 2",
+    "direction": "нечётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "НМ1А",
+    "km": 6199,
+    "pk": 1,
+    "track": null
+  },
+  {
+    "segment": "Чита - 2",
+    "direction": "нечётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Н1",
+    "km": 6198,
+    "pk": 1,
+    "track": null
+  },
+  {
+    "segment": "Чита - 2",
+    "direction": "нечётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Н",
     "km": 6197,
     "pk": 7,
-    "track": "станция"
+    "track": null
   },
   {
     "segment": "Чита - 1",
@@ -4821,7 +5154,7 @@
     "name": "НМ",
     "km": 6196,
     "pk": 2,
-    "track": "станция"
+    "track": null
   },
   {
     "segment": "Чита - 1",
@@ -4830,7 +5163,7 @@
     "name": "НМА",
     "km": 6194,
     "pk": 10,
-    "track": "станция"
+    "track": null
   },
   {
     "segment": "Чита - 1",
@@ -4839,7 +5172,7 @@
     "name": "Н3з",
     "km": 6193,
     "pk": 6,
-    "track": "станция"
+    "track": null
   },
   {
     "segment": "Чита - 1",
@@ -4848,7 +5181,7 @@
     "name": "7",
     "km": 6192,
     "pk": 7,
-    "track": "станция"
+    "track": null
   },
   {
     "segment": "перегон Чита - 1 – Кадала",
@@ -5211,6 +5544,24 @@
     "track": null
   },
   {
+    "segment": "Яблоновая",
+    "direction": "нечётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Н",
+    "km": 6120,
+    "pk": 9,
+    "track": null
+  },
+  {
+    "segment": "Яблоновая",
+    "direction": "нечётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Н1",
+    "km": 6118,
+    "pk": 8,
+    "track": null
+  },
+  {
     "segment": "перегон Яблоновая – Тургутуй",
     "direction": "нечётное",
     "source": "signals_2026-11_v5.xlsx",
@@ -5313,10 +5664,28 @@
     "segment": "Тургутуй",
     "direction": "нечётное",
     "source": "signals_2026-11_v5.xlsx",
+    "name": "Н",
+    "km": 6107,
+    "pk": 6,
+    "track": null
+  },
+  {
+    "segment": "Тургутуй",
+    "direction": "нечётное",
+    "source": "signals_2026-11_v5.xlsx",
     "name": "НМ1",
     "km": 6106,
     "pk": 7,
-    "track": "станция"
+    "track": null
+  },
+  {
+    "segment": "Тургутуй",
+    "direction": "нечётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Н1",
+    "km": 6105,
+    "pk": 2,
+    "track": null
   },
   {
     "segment": "перегон Тургутуй – Сохондо",
@@ -7218,352 +7587,127 @@
     "track": null
   },
   {
-    "segment": "Чита 2",
+    "segment": "Тургутуй (средний путь)",
     "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧА",
-    "km": 6197,
-    "pk": 6,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ10",
-    "km": 6198,
-    "pk": 6,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч10",
-    "km": 6199,
-    "pk": 9,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": 6197,
-    "pk": 7,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ4",
-    "km": 6198,
-    "pk": 7,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч2А",
-    "km": 6199,
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Ч3",
+    "km": 6107,
     "pk": 1,
-    "track": "к2"
+    "track": "к3"
   },
   {
-    "segment": "Чита 2",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": 6200,
-    "pk": 3,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ1А",
-    "km": 6199,
-    "pk": 1,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н1",
-    "km": 6198,
-    "pk": 1,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": 6200,
-    "pk": 3,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ2А",
-    "km": 6199,
-    "pk": 1,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н2",
-    "km": 6197,
-    "pk": 10,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
+    "segment": "перегон Тургутуй – Яблоновая (средний путь)",
     "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": 6288,
-    "pk": 6,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ4В",
-    "km": 6289,
-    "pk": 8,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ4",
-    "km": 6291,
-    "pk": 5,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ4А",
-    "km": 6292,
-    "pk": 6,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ4Б",
-    "km": 6293,
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "10",
+    "km": 6109,
     "pk": 2,
-    "track": "к1"
+    "track": "к3"
   },
   {
-    "segment": "Карымская",
+    "segment": "перегон Тургутуй – Яблоновая (средний путь)",
     "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ64",
-    "km": 6294,
-    "pk": 5,
-    "track": "к1"
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "8",
+    "km": 6110,
+    "pk": 10,
+    "track": "к3"
   },
   {
-    "segment": "Карымская",
+    "segment": "перегон Тургутуй – Яблоновая (средний путь)",
     "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ62",
-    "km": 6295,
-    "pk": 8,
-    "track": "к1"
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "6",
+    "km": 6112,
+    "pk": 9,
+    "track": "к3"
   },
   {
-    "segment": "Карымская",
+    "segment": "перегон Тургутуй – Яблоновая (средний путь)",
     "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧГ3",
-    "km": 6296,
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "4",
+    "km": 6114,
+    "pk": 9,
+    "track": "к3"
+  },
+  {
+    "segment": "перегон Тургутуй – Яблоновая (средний путь)",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "2",
+    "km": 6116,
+    "pk": 4,
+    "track": "к3"
+  },
+  {
+    "segment": "Яблоновая (средний путь)",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧС",
+    "km": 6117,
+    "pk": 10,
+    "track": "к3"
+  },
+  {
+    "segment": "Чита - 2",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ2В",
+    "km": 6197,
     "pk": 7,
-    "track": "к1"
+    "track": "к3"
   },
   {
-    "segment": "Карымская",
+    "segment": "Чита - 2",
     "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ6В",
-    "km": 6298,
-    "pk": 3,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ6Б",
-    "km": 6299,
-    "pk": 6,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ6А",
-    "km": 6300,
-    "pk": 8,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч6",
-    "km": 6302,
-    "pk": 1,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": 6288,
-    "pk": 6,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
+    "source": "signals_2026-11_v5.xlsx",
     "name": "ЧМ2",
-    "km": 6295,
-    "pk": 7,
-    "track": "к2"
+    "km": 6198,
+    "pk": 6,
+    "track": "к3"
+  },
+  {
+    "segment": "Чита - 2",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Ч2",
+    "km": 6199,
+    "pk": 8,
+    "track": "к3"
   },
   {
     "segment": "Карымская",
     "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ2",
+    "km": 6289,
+    "pk": 9,
+    "track": "к3"
+  },
+  {
+    "segment": "Карымская",
+    "direction": "чётное",
+    "source": "signals_2026-11_v5.xlsx",
     "name": "ЧМ2А",
     "km": 6291,
     "pk": 5,
-    "track": "к2"
+    "track": "к3"
   },
   {
     "segment": "Карымская",
     "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ2Г",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ2?",
     "km": 6292,
     "pk": 10,
-    "track": "к2"
+    "track": "к3"
   },
   {
     "segment": "Карымская",
     "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
+    "source": "signals_2026-11_v5.xlsx",
     "name": "ЧМ2Т",
-    "km": 6293,
-    "pk": 5,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ2",
-    "km": 6295,
-    "pk": 7,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧГ2",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ212",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ6А",
-    "km": 6300,
-    "pk": 8,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч6",
-    "km": 6302,
-    "pk": 1,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": 6288,
-    "pk": 6,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ2",
-    "km": 6295,
-    "pk": 7,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ108",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ151",
-    "km": 6293,
-    "pk": 2,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ33Т",
     "km": 6294,
     "pk": 6,
     "track": "к3"
@@ -7571,1450 +7715,28 @@
   {
     "segment": "Карымская",
     "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ33",
-    "km": null,
-    "pk": null,
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ2А",
+    "km": 6295,
+    "pk": 10,
     "track": "к3"
   },
   {
     "segment": "Карымская",
     "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧГ4",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ214",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ6А",
-    "km": 6300,
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "ЧМ2",
+    "km": 6296,
     "pk": 8,
     "track": "к3"
   },
   {
     "segment": "Карымская",
     "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч6",
-    "km": 6302,
-    "pk": 1,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": 6302,
-    "pk": 7,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ1Р",
-    "km": 6301,
-    "pk": 1,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ1Л",
+    "source": "signals_2026-11_v5.xlsx",
+    "name": "Ч2",
     "km": 6299,
-    "pk": 10,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ1Ж",
-    "km": 6297,
-    "pk": 3,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМЕ",
-    "km": 6295,
-    "pk": 10,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ1",
-    "km": 6294,
-    "pk": 10,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ4Т",
-    "km": 6293,
     "pk": 5,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ1В",
-    "km": 6291,
-    "pk": 8,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ1А",
-    "km": 6290,
-    "pk": 5,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н1",
-    "km": 6289,
-    "pk": 2,
-    "track": "к1"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": 6302,
-    "pk": 7,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМГ",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ209",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ214",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ33",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ33А",
-    "km": 6293,
-    "pk": 7,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ151",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ108",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ2",
-    "km": 6294,
-    "pk": 9,
-    "track": "к2"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": 6302,
-    "pk": 7,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ1Р",
-    "km": 6301,
-    "pk": 1,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ207",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ212",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ10б",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ10",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ2Т",
-    "km": 6293,
-    "pk": 5,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ2В",
-    "km": 6290,
-    "pk": 9,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ2А",
-    "km": 6290,
-    "pk": 2,
-    "track": "к3"
-  },
-  {
-    "segment": "Карымская",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н2",
-    "km": 6289,
-    "pk": 4,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ2",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ2П",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч2Г",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧА",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ3",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ3П",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ3Г",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч3Г",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": 6297,
-    "pk": 7,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ34",
-    "km": 6295,
-    "pk": 10,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМА",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМБ",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н3З",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НН",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ3",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н3З",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ1Г",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ1А",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ2Г",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ2В",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч2П",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ1Г",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ1А",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ2Г",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ2В",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч1П",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ1П",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ1П",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ5В",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ5В",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н3Б",
-    "km": null,
-    "pk": null,
-    "track": "к1"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ1П",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ3В",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ3В",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н3Б",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч2",
-    "km": 6107,
-    "pk": 1,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "10",
-    "km": 6109,
-    "pk": 6,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "8",
-    "km": 6111,
-    "pk": 4,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "6",
-    "km": 6112,
-    "pk": 9,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "4",
-    "km": 6114,
-    "pk": 9,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "2",
-    "km": 6116,
-    "pk": 5,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": 6117,
-    "pk": 10,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ2",
-    "km": 6119,
-    "pk": 2,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч2",
-    "km": 6120,
-    "pk": 3,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч3",
-    "km": 6107,
-    "pk": 1,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "10",
-    "km": 6109,
-    "pk": 2,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "8",
-    "km": 6110,
-    "pk": 10,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "6",
-    "km": 6112,
-    "pk": 9,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "4",
-    "km": 6114,
-    "pk": 9,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "2",
-    "km": 6116,
-    "pk": 4,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧС",
-    "km": 6117,
-    "pk": 10,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч5",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": 6120,
-    "pk": 9,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н1",
-    "km": 6118,
-    "pk": 8,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "11Т",
-    "km": 6116,
-    "pk": 7,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "9Т",
-    "km": 6115,
-    "pk": 3,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "7Т",
-    "km": 6113,
-    "pk": 9,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "5Т",
-    "km": 6112,
-    "pk": 5,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "3Т",
-    "km": 6110,
-    "pk": 8,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "1",
-    "km": 6109,
-    "pk": 2,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": 6107,
-    "pk": 6,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н1",
-    "km": 6105,
-    "pk": 2,
-    "track": "к1"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": 6120,
-    "pk": 9,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н5",
-    "km": null,
-    "pk": null,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "9Т",
-    "km": 6116,
-    "pk": 4,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "7Т",
-    "km": 6114,
-    "pk": 9,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "5Т",
-    "km": 6112,
-    "pk": 9,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "3Т",
-    "km": 6111,
-    "pk": 1,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "1Т",
-    "km": 6109,
-    "pk": 2,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НС",
-    "km": 6107,
-    "pk": 6,
-    "track": "к2"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н3",
-    "km": 6105,
-    "pk": 2,
-    "track": "к2"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": 6197,
-    "pk": 7,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ4",
-    "km": 6198,
-    "pk": 7,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч2А",
-    "km": 6199,
-    "pk": 1,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": 6200,
-    "pk": 3,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ2А",
-    "km": 6199,
-    "pk": 1,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 2",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н2",
-    "km": 6197,
-    "pk": 10,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ3",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ3П",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ3Г",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч3Г",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НН",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ3",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Чита 1",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н3З",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ1Г",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ1А",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ2Г",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ2В",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧМ",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч1П",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ1П",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ3В",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НМ3В",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Шилка",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н3Б",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч3",
-    "km": 6107,
-    "pk": 1,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "10",
-    "km": 6109,
-    "pk": 2,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "8",
-    "km": 6110,
-    "pk": 10,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "6",
-    "km": 6112,
-    "pk": 9,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "4",
-    "km": 6114,
-    "pk": 9,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "2",
-    "km": 6116,
-    "pk": 4,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "ЧС",
-    "km": 6117,
-    "pk": 10,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "чётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Ч5",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н",
-    "km": 6120,
-    "pk": 9,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н5",
-    "km": null,
-    "pk": null,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "9Т",
-    "km": 6116,
-    "pk": 4,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "7Т",
-    "km": 6114,
-    "pk": 9,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "5Т",
-    "km": 6112,
-    "pk": 9,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "3Т",
-    "km": 6111,
-    "pk": 1,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "1Т",
-    "km": 6109,
-    "pk": 2,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "НС",
-    "km": 6107,
-    "pk": 6,
-    "track": "к3"
-  },
-  {
-    "segment": "Тургутуй-Яблоновая",
-    "direction": "нечётное",
-    "source": "signals_routes_2026-12.xlsx",
-    "name": "Н3",
-    "km": 6105,
-    "pk": 2,
     "track": "к3"
   }
 ]
