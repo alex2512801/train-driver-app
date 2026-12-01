@@ -71,6 +71,7 @@ import ru.traindriver.app.route.RestrictionsStore
 import ru.traindriver.app.route.RouteAnchorAssetLoader
 import ru.traindriver.app.route.RouteAssetLoader
 import ru.traindriver.app.route.RouteTrack
+import ru.traindriver.app.route.RouteVariant
 import ru.traindriver.app.route.Signal
 import ru.traindriver.app.route.SignalAssetLoader
 import ru.traindriver.app.route.isVisibleFor
@@ -235,11 +236,18 @@ class MainActivity : AppCompatActivity() {
     // Направление/путь задаёт машинист вручную (ТЗ раздел 3) — по GPS это не определить.
     private var directionSelection = DirectionSelection(Direction.EVEN, 2)
 
-    // К1 — переключает, какой из двух физически разных путей сейчас показывать там, где
-    // маршрут на время раздваивается (средний путь Тургутуй — Яблоновая, путь 4/10 по
-    // Карымской/Чита-2 и т.п.), см. doc-комментарий у Signal.track. По умолчанию выключена —
-    // показываются сигналы пути по умолчанию (track=="без_к1" либо обычные track==null).
-    private var k1Enabled = false
+    // К1/К2/К3 — одна кнопка сразу на всё приложение, переключает, какой из нескольких физически
+    // разных маршрутов сейчас показывать там, где путь на время раздваивается/разтраивается
+    // (Карымская, Чита-1, Чита-2, Шилка, перегон Тургутуй — Яблоновая), см. doc-комментарий у
+    // Signal.track. По умолчанию — К1.
+    private var routeVariant = RouteVariant.K1
+
+    // Кириллическая надпись на кнопке — RouteVariant.name дал бы латинское "K1"/"K2"/"K3".
+    private fun routeVariantLabel(v: RouteVariant): String = when (v) {
+        RouteVariant.K1 -> "К1"
+        RouteVariant.K2 -> "К2"
+        RouteVariant.K3 -> "К3"
+    }
 
     // По тапу на координату (см. onCreate) переключается обычный км+пк / формат КЛУБ-У.
     private var showKlubU = false
@@ -774,13 +782,20 @@ class MainActivity : AppCompatActivity() {
             directionSelection = DirectionSelection(directionSelection.direction, newPath)
             updateDirectionUi()
         }
-        // К1 — переключает путь там, где маршрут физически раздваивается (см. doc-комментарий
-        // у k1Enabled/Signal.track). alpha, а не отдельный selector-drawable — та же лёгкая
-        // индикация состояния, что проще всего добавить без новых стилей/ресурсов.
-        k1Button.alpha = if (k1Enabled) 1f else 0.5f
+        // К1/К2/К3 — одна кнопка циклически переключает маршрут там, где он физически
+        // раздваивается/разтраивается (см. doc-комментарий у routeVariant/Signal.track).
+        // Машинист: "нажимаем кнопку, ну, сначала на К1, еще раз нажимаем, она превращается в
+        // К2, еще раз нажимаем, она превращается в К3" — сам текст кнопки показывает текущее
+        // положение, отдельной alpha-индикации теперь не нужно (текст и так меняется).
+        k1Button.text = routeVariantLabel(routeVariant)
         k1Button.setOnClickListener {
-            k1Enabled = !k1Enabled
-            k1Button.alpha = if (k1Enabled) 1f else 0.5f
+            routeVariant = when (routeVariant) {
+                RouteVariant.K1 -> RouteVariant.K2
+                RouteVariant.K2 -> RouteVariant.K3
+                RouteVariant.K3 -> RouteVariant.K1
+            }
+            k1Button.text = routeVariantLabel(routeVariant)
+            trackProfileView.setRouteVariant(routeVariant)
             reloadRouteData()
         }
         menuButton.setOnClickListener { startActivity(Intent(this, AppMenuActivity::class.java)) }
@@ -1129,7 +1144,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun reloadRouteData() {
         stations = StationAssetLoader.loadStations(this)
-        signals = SignalAssetLoader.loadMainTrackSignals(this, k1Enabled)
+        signals = SignalAssetLoader.loadSignals(this)
         blockPosts = BlockPostAssetLoader.loadBlockPosts(this)
         relief = ReliefAssetLoader.loadRelief(this)
         crossings = CrossingAssetLoader.loadCrossings(this)
@@ -1157,6 +1172,7 @@ class MainActivity : AppCompatActivity() {
         trackProfileView.setSpeedLimits(speedLimits)
         trackProfileView.setStations(stations)
         trackProfileView.setSignals(signals)
+        trackProfileView.setRouteVariant(routeVariant)
         trackProfileView.setBlockPosts(blockPosts)
         trackProfileView.setRelief(relief)
         trackProfileView.setCrossings(crossings)
@@ -1219,7 +1235,13 @@ class MainActivity : AppCompatActivity() {
         // Неправильный путь (wrongPath) и кнопка К1 (track) — оба сразу внутри isVisibleFor,
         // та же механика, что и у Signal (см. doc-комментарий у YellowSignalWarning.isVisibleFor).
         val relevantYellowSignals = yellowSignalWarnings.filter {
-            it.isVisibleFor(s.effectiveDataset, s.direction, k1Enabled)
+            // YellowSignalWarning хранит старую двухзначную схему (null/"к1"/"без_к1") —
+            // отдельный датасет, не затронутый signals_routes_2026-12.xlsx. Старое "кнопка
+            // выключена" (k1Enabled=false, показывает "без_к1") соответствует новому
+            // routeVariant==K1 (положение по умолчанию) — см. doc-комментарий у Signal.track
+            // про подтверждённое соответствие "без_к1" -> "к1"/"к1" -> "к2". Поэтому k1Enabled
+            // здесь — "кнопка НЕ в положении по умолчанию", т.е. routeVariant != K1.
+            it.isVisibleFor(s.effectiveDataset, s.direction, routeVariant != RouteVariant.K1)
         }
         yellowSignalScheduler.updatePoints(relevantYellowSignals)
 
@@ -1341,7 +1363,7 @@ class MainActivity : AppCompatActivity() {
         // какого PDF-документа", а ЧД/НД вообще особый случай (показываются только на
         // неправильном пути, не по обычному совпадению направления).
         val relevant = signals.filter {
-            it.isVisibleFor(directionSelection.effectiveDataset, directionSelection.direction)
+            it.isVisibleFor(directionSelection.effectiveDataset, directionSelection.direction, routeVariant)
         }
         val nextSignal = if (forward) {
             relevant.filter { it.chainageM > fromM }.minByOrNull { it.chainageM }
@@ -1361,7 +1383,7 @@ class MainActivity : AppCompatActivity() {
     private fun syncToNearestSignal() {
         val currentM = estimatedChainageM(System.currentTimeMillis()) ?: lastChainageM
         val relevant = signals.filter {
-            it.isVisibleFor(directionSelection.effectiveDataset, directionSelection.direction)
+            it.isVisibleFor(directionSelection.effectiveDataset, directionSelection.direction, routeVariant)
         }
         val nearest = relevant.minByOrNull { kotlin.math.abs(it.chainageM - currentM) }
         val distanceM = nearest?.let { kotlin.math.abs(it.chainageM - currentM) }

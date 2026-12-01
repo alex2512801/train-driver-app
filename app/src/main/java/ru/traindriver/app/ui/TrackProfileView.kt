@@ -25,6 +25,7 @@ import ru.traindriver.app.route.Direction
 import ru.traindriver.app.route.NeutralInsert
 import ru.traindriver.app.route.Restriction
 import ru.traindriver.app.route.ReliefProfile
+import ru.traindriver.app.route.RouteVariant
 import ru.traindriver.app.route.ShortSegmentSpeedResolver
 import ru.traindriver.app.route.Signal
 import ru.traindriver.app.route.isVisibleFor
@@ -254,6 +255,8 @@ class TrackProfileView @JvmOverloads constructor(
     private var trainLengthM: Double = 0.0
 
     private var signals: List<Signal> = emptyList()
+    // Положение кнопки К1/К2/К3 (MainActivity.routeVariant) — см. doc-комментарий у Signal.track.
+    private var routeVariant: RouteVariant = RouteVariant.K1
     private var stations: List<Station> = emptyList()
     private var blockPosts: List<BlockPost> = emptyList()
     private var relief: ReliefProfile = ReliefProfile(emptyList())
@@ -675,6 +678,12 @@ class TrackProfileView @JvmOverloads constructor(
     fun setPathStatus(wrongPath: Boolean, path: Int) {
         isWrongPath = wrongPath
         physicalPath = path
+        invalidate()
+    }
+
+    /** Положение кнопки К1/К2/К3 — см. doc-комментарий у Signal.track. */
+    fun setRouteVariant(variant: RouteVariant) {
+        routeVariant = variant
         invalidate()
     }
 
@@ -1256,7 +1265,7 @@ class TrackProfileView @JvmOverloads constructor(
         val stationPolePx = dp(STATION_POLE_DP) * signalScale
 
         val tags = buildList {
-            for (s in signals) if (s.isVisibleFor(direction, rawDirection)) {
+            for (s in signals) if (s.isVisibleFor(direction, rawDirection, routeVariant)) {
                 // Условно разрешающий сигнал — буква "Т" сразу после номера, перед тире и
                 // расстоянием (машинист: "пишем 12 и букву Т, тире и расстояние"). Римский
                 // номер пути — сразу за этим, см. doc-комментарий у [isWrongPath].
