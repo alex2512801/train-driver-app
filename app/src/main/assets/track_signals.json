@@ -7845,8 +7845,7 @@
     "name": "НД",
     "km": 6503,
     "pk": 4,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Безречная",
@@ -7855,8 +7854,7 @@
     "name": "Н",
     "km": 6498,
     "pk": 4,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Безречная",
@@ -7865,8 +7863,7 @@
     "name": "Н1",
     "km": 6496,
     "pk": 6,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Мирная",
@@ -7875,8 +7872,7 @@
     "name": "Н",
     "km": 6489,
     "pk": 5,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Мирная",
@@ -7885,8 +7881,7 @@
     "name": "НМ1",
     "km": 6488,
     "pk": 1,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Мирная",
@@ -7895,8 +7890,7 @@
     "name": "Н1",
     "km": 6486,
     "pk": 10,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Бырка",
@@ -7905,8 +7899,7 @@
     "name": "Н",
     "km": 6481,
     "pk": 2,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Бырка",
@@ -7915,8 +7908,7 @@
     "name": "Н1",
     "km": 6479,
     "pk": 5,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Разъезд №75",
@@ -7979,8 +7971,7 @@
     "name": "НД",
     "km": 6445,
     "pk": 8,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Оловянная",
@@ -7989,8 +7980,7 @@
     "name": "НМ1В",
     "km": 6444,
     "pk": 3,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Оловянная",
@@ -7999,8 +7989,7 @@
     "name": "НМ3",
     "km": 6443,
     "pk": 4,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Оловянная",
@@ -8009,8 +7998,7 @@
     "name": "НМ31",
     "km": 6442,
     "pk": 1,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Оловянная",
@@ -8019,8 +8007,7 @@
     "name": "Н21",
     "km": 6441,
     "pk": 1,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Разъезд №72",
@@ -8254,8 +8241,7 @@
     "name": "НД",
     "km": 6302,
     "pk": 2,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Карымская",
@@ -8264,8 +8250,7 @@
     "name": "НМ2",
     "km": 6298,
     "pk": 3,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Карымская",
@@ -8274,8 +8259,7 @@
     "name": "НМ2",
     "km": 6296,
     "pk": 10,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Карымская",
@@ -8284,8 +8268,7 @@
     "name": "НМ2Б",
     "km": 6294,
     "pk": 10,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Карымская",
@@ -8294,8 +8277,7 @@
     "name": "НМ2Т",
     "km": 6293,
     "pk": 4,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Карымская",
@@ -8304,8 +8286,7 @@
     "name": "НМ2Г",
     "km": 6292,
     "pk": 2,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Карымская",
@@ -8314,8 +8295,7 @@
     "name": "Н2",
     "km": 6290,
     "pk": 9,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Карымская",
@@ -8405,8 +8385,7 @@
     "name": "ЧД",
     "km": 6320,
     "pk": 4,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Седловой",
@@ -8415,8 +8394,7 @@
     "name": "ЧД",
     "km": 6325,
     "pk": 7,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Седловой",
@@ -8596,8 +8574,7 @@
     "name": "ЧД",
     "km": 6439,
     "pk": 10,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Оловянная",
@@ -8606,8 +8583,7 @@
     "name": "ЧМ23",
     "km": 6441,
     "pk": 8,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Оловянная",
@@ -8616,8 +8592,7 @@
     "name": "ЧМ33",
     "km": 6442,
     "pk": 5,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Оловянная",
@@ -8626,8 +8601,7 @@
     "name": "ЧМ1",
     "km": 6443,
     "pk": 10,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Оловянная",
@@ -8636,8 +8610,7 @@
     "name": "Ч4А",
     "km": 6445,
     "pk": 1,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Ясногорск-Забайкальский",
@@ -8754,8 +8727,7 @@
     "name": "ЧД",
     "km": 6501,
     "pk": 3,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Хадабулак",
@@ -9646,8 +9618,7 @@
     "name": "ЧД",
     "km": 6441,
     "pk": 3,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Шилка-Товарная",
@@ -9656,8 +9627,7 @@
     "name": "ЧМ1",
     "km": 6443,
     "pk": 7,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Шилка-Товарная",
@@ -9666,8 +9636,7 @@
     "name": "ЧМ5",
     "km": 6444,
     "pk": 6,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Шилка-Товарная",
@@ -9676,8 +9645,7 @@
     "name": "ЧМ1",
     "km": 6445,
     "pk": 4,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Шилка-Товарная",
@@ -9686,8 +9654,7 @@
     "name": "Ч1",
     "km": 6446,
     "pk": 9,
-    "track": "неправ",
-    "needs_check": true
+    "track": "неправ"
   },
   {
     "segment": "Холбон",
