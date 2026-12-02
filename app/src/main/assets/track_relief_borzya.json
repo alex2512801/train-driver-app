@@ -1,5 +1,3725 @@
 [
   {
+    "real_m": 5784830.0,
+    "elevation_m": 798.6,
+    "slope_permille": 0.9
+  },
+  {
+    "real_m": 5785029.0,
+    "elevation_m": 798.7,
+    "slope_permille": 0.9
+  },
+  {
+    "real_m": 5785228.0,
+    "elevation_m": 798.9,
+    "slope_permille": -5.6
+  },
+  {
+    "real_m": 5785427.0,
+    "elevation_m": 797.8,
+    "slope_permille": -6.4
+  },
+  {
+    "real_m": 5785626.0,
+    "elevation_m": 796.5,
+    "slope_permille": -7.0
+  },
+  {
+    "real_m": 5785825.0,
+    "elevation_m": 795.1,
+    "slope_permille": -7.3
+  },
+  {
+    "real_m": 5786024.0,
+    "elevation_m": 793.7,
+    "slope_permille": -5.3
+  },
+  {
+    "real_m": 5786223.0,
+    "elevation_m": 792.6,
+    "slope_permille": -5.3
+  },
+  {
+    "real_m": 5786422.0,
+    "elevation_m": 791.6,
+    "slope_permille": -5.3
+  },
+  {
+    "real_m": 5786621.0,
+    "elevation_m": 790.5,
+    "slope_permille": -11.5
+  },
+  {
+    "real_m": 5786820.0,
+    "elevation_m": 788.2,
+    "slope_permille": -9.8
+  },
+  {
+    "real_m": 5787019.0,
+    "elevation_m": 786.3,
+    "slope_permille": -1.7
+  },
+  {
+    "real_m": 5787218.0,
+    "elevation_m": 785.9,
+    "slope_permille": -0.3
+  },
+  {
+    "real_m": 5787417.0,
+    "elevation_m": 785.8,
+    "slope_permille": 3.1
+  },
+  {
+    "real_m": 5787616.0,
+    "elevation_m": 786.5,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5787815.0,
+    "elevation_m": 786.9,
+    "slope_permille": -1.6
+  },
+  {
+    "real_m": 5788014.0,
+    "elevation_m": 786.6,
+    "slope_permille": -4.6
+  },
+  {
+    "real_m": 5788213.0,
+    "elevation_m": 785.6,
+    "slope_permille": -8.7
+  },
+  {
+    "real_m": 5788412.0,
+    "elevation_m": 783.9,
+    "slope_permille": -8.7
+  },
+  {
+    "real_m": 5788611.0,
+    "elevation_m": 782.2,
+    "slope_permille": -8.7
+  },
+  {
+    "real_m": 5788810.0,
+    "elevation_m": 780.4,
+    "slope_permille": -8.7
+  },
+  {
+    "real_m": 5789009.0,
+    "elevation_m": 778.7,
+    "slope_permille": -5.4
+  },
+  {
+    "real_m": 5789208.0,
+    "elevation_m": 777.6,
+    "slope_permille": -4.5
+  },
+  {
+    "real_m": 5789407.0,
+    "elevation_m": 776.7,
+    "slope_permille": -2.4
+  },
+  {
+    "real_m": 5789606.0,
+    "elevation_m": 776.2,
+    "slope_permille": -2.8
+  },
+  {
+    "real_m": 5789805.0,
+    "elevation_m": 775.6,
+    "slope_permille": -0.7
+  },
+  {
+    "real_m": 5790004.0,
+    "elevation_m": 775.5,
+    "slope_permille": -4.5
+  },
+  {
+    "real_m": 5790203.0,
+    "elevation_m": 774.6,
+    "slope_permille": -2.5
+  },
+  {
+    "real_m": 5790402.0,
+    "elevation_m": 774.0,
+    "slope_permille": -1.5
+  },
+  {
+    "real_m": 5790601.0,
+    "elevation_m": 773.7,
+    "slope_permille": -2.2
+  },
+  {
+    "real_m": 5790800.0,
+    "elevation_m": 773.3,
+    "slope_permille": -2.4
+  },
+  {
+    "real_m": 5790999.0,
+    "elevation_m": 772.8,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5791198.0,
+    "elevation_m": 772.9,
+    "slope_permille": -5.1
+  },
+  {
+    "real_m": 5791397.0,
+    "elevation_m": 771.9,
+    "slope_permille": -5.1
+  },
+  {
+    "real_m": 5791596.0,
+    "elevation_m": 770.8,
+    "slope_permille": -4.6
+  },
+  {
+    "real_m": 5791795.0,
+    "elevation_m": 769.9,
+    "slope_permille": 1.3
+  },
+  {
+    "real_m": 5791994.0,
+    "elevation_m": 770.2,
+    "slope_permille": -1.1
+  },
+  {
+    "real_m": 5792193.0,
+    "elevation_m": 769.9,
+    "slope_permille": -2.3
+  },
+  {
+    "real_m": 5792392.0,
+    "elevation_m": 769.5,
+    "slope_permille": -2.3
+  },
+  {
+    "real_m": 5792591.0,
+    "elevation_m": 769.0,
+    "slope_permille": -2.3
+  },
+  {
+    "real_m": 5792790.0,
+    "elevation_m": 768.5,
+    "slope_permille": -2.3
+  },
+  {
+    "real_m": 5792989.0,
+    "elevation_m": 768.1,
+    "slope_permille": -2.3
+  },
+  {
+    "real_m": 5793188.0,
+    "elevation_m": 767.6,
+    "slope_permille": -2.3
+  },
+  {
+    "real_m": 5793387.0,
+    "elevation_m": 767.1,
+    "slope_permille": -0.8
+  },
+  {
+    "real_m": 5793586.0,
+    "elevation_m": 767.0,
+    "slope_permille": -4.9
+  },
+  {
+    "real_m": 5793785.0,
+    "elevation_m": 766.0,
+    "slope_permille": -7.0
+  },
+  {
+    "real_m": 5793984.0,
+    "elevation_m": 764.6,
+    "slope_permille": -1.5
+  },
+  {
+    "real_m": 5794183.0,
+    "elevation_m": 764.3,
+    "slope_permille": -1.1
+  },
+  {
+    "real_m": 5794382.0,
+    "elevation_m": 764.0,
+    "slope_permille": -1.9
+  },
+  {
+    "real_m": 5794581.0,
+    "elevation_m": 763.7,
+    "slope_permille": -1.9
+  },
+  {
+    "real_m": 5794780.0,
+    "elevation_m": 763.3,
+    "slope_permille": -1.9
+  },
+  {
+    "real_m": 5794979.0,
+    "elevation_m": 762.9,
+    "slope_permille": -1.9
+  },
+  {
+    "real_m": 5795178.0,
+    "elevation_m": 762.5,
+    "slope_permille": -1.1
+  },
+  {
+    "real_m": 5795377.0,
+    "elevation_m": 762.3,
+    "slope_permille": 4.0
+  },
+  {
+    "real_m": 5795576.0,
+    "elevation_m": 763.1,
+    "slope_permille": 4.0
+  },
+  {
+    "real_m": 5795775.0,
+    "elevation_m": 763.9,
+    "slope_permille": -1.6
+  },
+  {
+    "real_m": 5795974.0,
+    "elevation_m": 763.6,
+    "slope_permille": -4.8
+  },
+  {
+    "real_m": 5796173.0,
+    "elevation_m": 762.6,
+    "slope_permille": -2.4
+  },
+  {
+    "real_m": 5796372.0,
+    "elevation_m": 762.2,
+    "slope_permille": -2.4
+  },
+  {
+    "real_m": 5796571.0,
+    "elevation_m": 761.7,
+    "slope_permille": -2.2
+  },
+  {
+    "real_m": 5796770.0,
+    "elevation_m": 761.3,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5796969.0,
+    "elevation_m": 761.3,
+    "slope_permille": -1.7
+  },
+  {
+    "real_m": 5797168.0,
+    "elevation_m": 760.9,
+    "slope_permille": -9.7
+  },
+  {
+    "real_m": 5797367.0,
+    "elevation_m": 759.0,
+    "slope_permille": -9.7
+  },
+  {
+    "real_m": 5797566.0,
+    "elevation_m": 757.1,
+    "slope_permille": -9.3
+  },
+  {
+    "real_m": 5797765.0,
+    "elevation_m": 755.3,
+    "slope_permille": -3.5
+  },
+  {
+    "real_m": 5797964.0,
+    "elevation_m": 754.6,
+    "slope_permille": -3.5
+  },
+  {
+    "real_m": 5798163.0,
+    "elevation_m": 753.9,
+    "slope_permille": -3.5
+  },
+  {
+    "real_m": 5798362.0,
+    "elevation_m": 753.2,
+    "slope_permille": 0.3
+  },
+  {
+    "real_m": 5798561.0,
+    "elevation_m": 753.3,
+    "slope_permille": 7.6
+  },
+  {
+    "real_m": 5798760.0,
+    "elevation_m": 754.8,
+    "slope_permille": -8.7
+  },
+  {
+    "real_m": 5798959.0,
+    "elevation_m": 753.1,
+    "slope_permille": -5.5
+  },
+  {
+    "real_m": 5799158.0,
+    "elevation_m": 752.0,
+    "slope_permille": -2.6
+  },
+  {
+    "real_m": 5799357.0,
+    "elevation_m": 751.5,
+    "slope_permille": -2.5
+  },
+  {
+    "real_m": 5799556.000000001,
+    "elevation_m": 751.0,
+    "slope_permille": 1.1
+  },
+  {
+    "real_m": 5799755.0,
+    "elevation_m": 751.2,
+    "slope_permille": -1.1
+  },
+  {
+    "real_m": 5799955.2,
+    "elevation_m": 750.9,
+    "slope_permille": 1.3
+  },
+  {
+    "real_m": 5800155.4,
+    "elevation_m": 751.2,
+    "slope_permille": -8.0
+  },
+  {
+    "real_m": 5800355.6,
+    "elevation_m": 749.6,
+    "slope_permille": -6.6
+  },
+  {
+    "real_m": 5800555.8,
+    "elevation_m": 748.3,
+    "slope_permille": -4.0
+  },
+  {
+    "real_m": 5800756.0,
+    "elevation_m": 747.5,
+    "slope_permille": -2.8
+  },
+  {
+    "real_m": 5800956.2,
+    "elevation_m": 746.9,
+    "slope_permille": -2.8
+  },
+  {
+    "real_m": 5801156.399999999,
+    "elevation_m": 746.4,
+    "slope_permille": -2.8
+  },
+  {
+    "real_m": 5801356.6,
+    "elevation_m": 745.8,
+    "slope_permille": -2.8
+  },
+  {
+    "real_m": 5801556.800000001,
+    "elevation_m": 745.2,
+    "slope_permille": -2.8
+  },
+  {
+    "real_m": 5801757.000000001,
+    "elevation_m": 744.6,
+    "slope_permille": -2.7
+  },
+  {
+    "real_m": 5801957.2,
+    "elevation_m": 744.1,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5802157.4,
+    "elevation_m": 744.1,
+    "slope_permille": -1.5
+  },
+  {
+    "real_m": 5802357.600000001,
+    "elevation_m": 743.8,
+    "slope_permille": -3.0
+  },
+  {
+    "real_m": 5802557.800000001,
+    "elevation_m": 743.2,
+    "slope_permille": -7.1
+  },
+  {
+    "real_m": 5802758.0,
+    "elevation_m": 741.8,
+    "slope_permille": -7.1
+  },
+  {
+    "real_m": 5802958.2,
+    "elevation_m": 740.4,
+    "slope_permille": -4.8
+  },
+  {
+    "real_m": 5803158.4,
+    "elevation_m": 739.4,
+    "slope_permille": -4.8
+  },
+  {
+    "real_m": 5803358.600000001,
+    "elevation_m": 738.5,
+    "slope_permille": -4.6
+  },
+  {
+    "real_m": 5803558.8,
+    "elevation_m": 737.5,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5803759.0,
+    "elevation_m": 737.8,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5803959.2,
+    "elevation_m": 738.1,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5804159.4,
+    "elevation_m": 738.4,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5804359.6,
+    "elevation_m": 738.5,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5804559.8,
+    "elevation_m": 738.9,
+    "slope_permille": 3.9
+  },
+  {
+    "real_m": 5804760.0,
+    "elevation_m": 739.6,
+    "slope_permille": 3.8
+  },
+  {
+    "real_m": 5804960.2,
+    "elevation_m": 740.3,
+    "slope_permille": 1.7
+  },
+  {
+    "real_m": 5805160.4,
+    "elevation_m": 740.6,
+    "slope_permille": 6.1
+  },
+  {
+    "real_m": 5805360.6,
+    "elevation_m": 741.8,
+    "slope_permille": 6.1
+  },
+  {
+    "real_m": 5805560.8,
+    "elevation_m": 743.0,
+    "slope_permille": 6.1
+  },
+  {
+    "real_m": 5805761.0,
+    "elevation_m": 744.2,
+    "slope_permille": 6.1
+  },
+  {
+    "real_m": 5805961.2,
+    "elevation_m": 745.4,
+    "slope_permille": 6.2
+  },
+  {
+    "real_m": 5806161.4,
+    "elevation_m": 746.6,
+    "slope_permille": 8.1
+  },
+  {
+    "real_m": 5806361.600000001,
+    "elevation_m": 748.2,
+    "slope_permille": 6.1
+  },
+  {
+    "real_m": 5806561.800000001,
+    "elevation_m": 749.4,
+    "slope_permille": 8.9
+  },
+  {
+    "real_m": 5806762.000000001,
+    "elevation_m": 751.2,
+    "slope_permille": 8.9
+  },
+  {
+    "real_m": 5806962.2,
+    "elevation_m": 752.9,
+    "slope_permille": 8.9
+  },
+  {
+    "real_m": 5807162.4,
+    "elevation_m": 754.6,
+    "slope_permille": 8.9
+  },
+  {
+    "real_m": 5807362.600000001,
+    "elevation_m": 756.4,
+    "slope_permille": 8.9
+  },
+  {
+    "real_m": 5807562.800000001,
+    "elevation_m": 758.1,
+    "slope_permille": 8.9
+  },
+  {
+    "real_m": 5807763.0,
+    "elevation_m": 759.9,
+    "slope_permille": 9.0
+  },
+  {
+    "real_m": 5807963.2,
+    "elevation_m": 761.6,
+    "slope_permille": 10.7
+  },
+  {
+    "real_m": 5808163.4,
+    "elevation_m": 763.7,
+    "slope_permille": 7.5
+  },
+  {
+    "real_m": 5808363.600000001,
+    "elevation_m": 765.2,
+    "slope_permille": 6.2
+  },
+  {
+    "real_m": 5808563.8,
+    "elevation_m": 766.4,
+    "slope_permille": 7.1
+  },
+  {
+    "real_m": 5808764.0,
+    "elevation_m": 767.7,
+    "slope_permille": 7.1
+  },
+  {
+    "real_m": 5808964.2,
+    "elevation_m": 769.1,
+    "slope_permille": 7.1
+  },
+  {
+    "real_m": 5809164.4,
+    "elevation_m": 770.4,
+    "slope_permille": 6.7
+  },
+  {
+    "real_m": 5809364.6,
+    "elevation_m": 771.7,
+    "slope_permille": -0.0
+  },
+  {
+    "real_m": 5809564.8,
+    "elevation_m": 771.7,
+    "slope_permille": 0.1
+  },
+  {
+    "real_m": 5809765.0,
+    "elevation_m": 771.6,
+    "slope_permille": 4.3
+  },
+  {
+    "real_m": 5809966.0200000005,
+    "elevation_m": 772.5,
+    "slope_permille": 8.9
+  },
+  {
+    "real_m": 5810167.04,
+    "elevation_m": 774.2,
+    "slope_permille": 8.9
+  },
+  {
+    "real_m": 5810368.0600000005,
+    "elevation_m": 775.9,
+    "slope_permille": 8.9
+  },
+  {
+    "real_m": 5810569.08,
+    "elevation_m": 777.7,
+    "slope_permille": 8.9
+  },
+  {
+    "real_m": 5810770.100000001,
+    "elevation_m": 779.4,
+    "slope_permille": 10.1
+  },
+  {
+    "real_m": 5810971.12,
+    "elevation_m": 781.4,
+    "slope_permille": 10.5
+  },
+  {
+    "real_m": 5811172.140000001,
+    "elevation_m": 783.5,
+    "slope_permille": 4.6
+  },
+  {
+    "real_m": 5811373.16,
+    "elevation_m": 784.4,
+    "slope_permille": -3.3
+  },
+  {
+    "real_m": 5811574.180000001,
+    "elevation_m": 783.7,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5811775.2,
+    "elevation_m": 783.6,
+    "slope_permille": -1.7
+  },
+  {
+    "real_m": 5811976.220000001,
+    "elevation_m": 783.2,
+    "slope_permille": -2.7
+  },
+  {
+    "real_m": 5812177.24,
+    "elevation_m": 782.7,
+    "slope_permille": -2.7
+  },
+  {
+    "real_m": 5812378.260000001,
+    "elevation_m": 782.1,
+    "slope_permille": -6.5
+  },
+  {
+    "real_m": 5812579.28,
+    "elevation_m": 780.8,
+    "slope_permille": -8.7
+  },
+  {
+    "real_m": 5812780.300000001,
+    "elevation_m": 779.0,
+    "slope_permille": -8.7
+  },
+  {
+    "real_m": 5812981.32,
+    "elevation_m": 777.2,
+    "slope_permille": -8.7
+  },
+  {
+    "real_m": 5813182.34,
+    "elevation_m": 775.5,
+    "slope_permille": -9.5
+  },
+  {
+    "real_m": 5813383.359999999,
+    "elevation_m": 773.5,
+    "slope_permille": -10.0
+  },
+  {
+    "real_m": 5813584.38,
+    "elevation_m": 771.5,
+    "slope_permille": -9.1
+  },
+  {
+    "real_m": 5813785.399999999,
+    "elevation_m": 769.6,
+    "slope_permille": -8.7
+  },
+  {
+    "real_m": 5813986.42,
+    "elevation_m": 767.9,
+    "slope_permille": -8.7
+  },
+  {
+    "real_m": 5814187.4399999995,
+    "elevation_m": 766.1,
+    "slope_permille": -6.7
+  },
+  {
+    "real_m": 5814388.46,
+    "elevation_m": 764.7,
+    "slope_permille": -7.0
+  },
+  {
+    "real_m": 5814589.4799999995,
+    "elevation_m": 763.3,
+    "slope_permille": -11.5
+  },
+  {
+    "real_m": 5814790.5,
+    "elevation_m": 761.0,
+    "slope_permille": -5.6
+  },
+  {
+    "real_m": 5814991.5200000005,
+    "elevation_m": 759.8,
+    "slope_permille": -7.2
+  },
+  {
+    "real_m": 5815192.54,
+    "elevation_m": 758.4,
+    "slope_permille": -12.1
+  },
+  {
+    "real_m": 5815393.5600000005,
+    "elevation_m": 755.9,
+    "slope_permille": -5.7
+  },
+  {
+    "real_m": 5815594.58,
+    "elevation_m": 754.8,
+    "slope_permille": -8.3
+  },
+  {
+    "real_m": 5815795.600000001,
+    "elevation_m": 753.1,
+    "slope_permille": -8.3
+  },
+  {
+    "real_m": 5815996.62,
+    "elevation_m": 751.4,
+    "slope_permille": -8.9
+  },
+  {
+    "real_m": 5816197.640000001,
+    "elevation_m": 749.6,
+    "slope_permille": -10.3
+  },
+  {
+    "real_m": 5816398.66,
+    "elevation_m": 747.5,
+    "slope_permille": -7.2
+  },
+  {
+    "real_m": 5816599.680000001,
+    "elevation_m": 746.1,
+    "slope_permille": -7.2
+  },
+  {
+    "real_m": 5816800.7,
+    "elevation_m": 744.6,
+    "slope_permille": -12.8
+  },
+  {
+    "real_m": 5817001.720000001,
+    "elevation_m": 742.0,
+    "slope_permille": -8.4
+  },
+  {
+    "real_m": 5817202.739999999,
+    "elevation_m": 740.3,
+    "slope_permille": -0.0
+  },
+  {
+    "real_m": 5817403.76,
+    "elevation_m": 740.3,
+    "slope_permille": 4.6
+  },
+  {
+    "real_m": 5817604.779999999,
+    "elevation_m": 741.3,
+    "slope_permille": 4.1
+  },
+  {
+    "real_m": 5817805.8,
+    "elevation_m": 742.1,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5818006.819999999,
+    "elevation_m": 742.5,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5818207.84,
+    "elevation_m": 742.9,
+    "slope_permille": 2.7
+  },
+  {
+    "real_m": 5818408.859999999,
+    "elevation_m": 743.4,
+    "slope_permille": 4.2
+  },
+  {
+    "real_m": 5818609.88,
+    "elevation_m": 744.2,
+    "slope_permille": 8.0
+  },
+  {
+    "real_m": 5818810.899999999,
+    "elevation_m": 745.8,
+    "slope_permille": 4.1
+  },
+  {
+    "real_m": 5819011.92,
+    "elevation_m": 746.6,
+    "slope_permille": -7.6
+  },
+  {
+    "real_m": 5819212.9399999995,
+    "elevation_m": 745.1,
+    "slope_permille": -3.4
+  },
+  {
+    "real_m": 5819413.96,
+    "elevation_m": 744.4,
+    "slope_permille": 8.2
+  },
+  {
+    "real_m": 5819614.9799999995,
+    "elevation_m": 746.0,
+    "slope_permille": 9.6
+  },
+  {
+    "real_m": 5819816.0,
+    "elevation_m": 747.9,
+    "slope_permille": -0.7
+  },
+  {
+    "real_m": 5820019.0,
+    "elevation_m": 747.8,
+    "slope_permille": -8.8
+  },
+  {
+    "real_m": 5820222.0,
+    "elevation_m": 746.0,
+    "slope_permille": -3.0
+  },
+  {
+    "real_m": 5820425.0,
+    "elevation_m": 745.4,
+    "slope_permille": 0.1
+  },
+  {
+    "real_m": 5820628.0,
+    "elevation_m": 745.5,
+    "slope_permille": 0.1
+  },
+  {
+    "real_m": 5820831.0,
+    "elevation_m": 745.5,
+    "slope_permille": 10.8
+  },
+  {
+    "real_m": 5821034.0,
+    "elevation_m": 747.6,
+    "slope_permille": 3.2
+  },
+  {
+    "real_m": 5821237.0,
+    "elevation_m": 748.3,
+    "slope_permille": -6.9
+  },
+  {
+    "real_m": 5821440.0,
+    "elevation_m": 746.9,
+    "slope_permille": -8.8
+  },
+  {
+    "real_m": 5821643.0,
+    "elevation_m": 745.1,
+    "slope_permille": -7.0
+  },
+  {
+    "real_m": 5821846.0,
+    "elevation_m": 743.7,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5822049.0,
+    "elevation_m": 744.0,
+    "slope_permille": 6.3
+  },
+  {
+    "real_m": 5822251.999999999,
+    "elevation_m": 745.3,
+    "slope_permille": 8.4
+  },
+  {
+    "real_m": 5822455.0,
+    "elevation_m": 747.0,
+    "slope_permille": 10.2
+  },
+  {
+    "real_m": 5822658.0,
+    "elevation_m": 749.0,
+    "slope_permille": -1.5
+  },
+  {
+    "real_m": 5822861.0,
+    "elevation_m": 748.7,
+    "slope_permille": -1.0
+  },
+  {
+    "real_m": 5823064.0,
+    "elevation_m": 748.5,
+    "slope_permille": 8.9
+  },
+  {
+    "real_m": 5823267.0,
+    "elevation_m": 750.3,
+    "slope_permille": 6.8
+  },
+  {
+    "real_m": 5823470.0,
+    "elevation_m": 751.7,
+    "slope_permille": 6.2
+  },
+  {
+    "real_m": 5823673.0,
+    "elevation_m": 752.9,
+    "slope_permille": 1.1
+  },
+  {
+    "real_m": 5823876.0,
+    "elevation_m": 753.1,
+    "slope_permille": 9.5
+  },
+  {
+    "real_m": 5824079.0,
+    "elevation_m": 755.0,
+    "slope_permille": 7.9
+  },
+  {
+    "real_m": 5824282.0,
+    "elevation_m": 756.6,
+    "slope_permille": 4.7
+  },
+  {
+    "real_m": 5824485.0,
+    "elevation_m": 757.5,
+    "slope_permille": -3.3
+  },
+  {
+    "real_m": 5824688.0,
+    "elevation_m": 756.8,
+    "slope_permille": -7.9
+  },
+  {
+    "real_m": 5824891.0,
+    "elevation_m": 755.2,
+    "slope_permille": -7.9
+  },
+  {
+    "real_m": 5825094.0,
+    "elevation_m": 753.6,
+    "slope_permille": -7.2
+  },
+  {
+    "real_m": 5825297.000000001,
+    "elevation_m": 752.1,
+    "slope_permille": -5.9
+  },
+  {
+    "real_m": 5825500.0,
+    "elevation_m": 751.0,
+    "slope_permille": -10.2
+  },
+  {
+    "real_m": 5825703.0,
+    "elevation_m": 748.9,
+    "slope_permille": 1.8
+  },
+  {
+    "real_m": 5825906.0,
+    "elevation_m": 749.3,
+    "slope_permille": 5.4
+  },
+  {
+    "real_m": 5826109.0,
+    "elevation_m": 750.3,
+    "slope_permille": -3.2
+  },
+  {
+    "real_m": 5826312.0,
+    "elevation_m": 749.7,
+    "slope_permille": -10.9
+  },
+  {
+    "real_m": 5826515.0,
+    "elevation_m": 747.5,
+    "slope_permille": -2.0
+  },
+  {
+    "real_m": 5826718.0,
+    "elevation_m": 747.1,
+    "slope_permille": -4.1
+  },
+  {
+    "real_m": 5826921.0,
+    "elevation_m": 746.2,
+    "slope_permille": -7.1
+  },
+  {
+    "real_m": 5827124.0,
+    "elevation_m": 744.8,
+    "slope_permille": -1.6
+  },
+  {
+    "real_m": 5827327.0,
+    "elevation_m": 744.5,
+    "slope_permille": -0.7
+  },
+  {
+    "real_m": 5827530.000000001,
+    "elevation_m": 744.3,
+    "slope_permille": -4.4
+  },
+  {
+    "real_m": 5827733.0,
+    "elevation_m": 743.4,
+    "slope_permille": -10.1
+  },
+  {
+    "real_m": 5827936.000000001,
+    "elevation_m": 741.4,
+    "slope_permille": 0.9
+  },
+  {
+    "real_m": 5828139.0,
+    "elevation_m": 741.6,
+    "slope_permille": 1.0
+  },
+  {
+    "real_m": 5828342.000000001,
+    "elevation_m": 741.7,
+    "slope_permille": -0.4
+  },
+  {
+    "real_m": 5828545.0,
+    "elevation_m": 741.7,
+    "slope_permille": -2.0
+  },
+  {
+    "real_m": 5828748.000000001,
+    "elevation_m": 741.3,
+    "slope_permille": -8.7
+  },
+  {
+    "real_m": 5828951.0,
+    "elevation_m": 739.6,
+    "slope_permille": -10.2
+  },
+  {
+    "real_m": 5829154.0,
+    "elevation_m": 737.5,
+    "slope_permille": -10.2
+  },
+  {
+    "real_m": 5829357.0,
+    "elevation_m": 735.5,
+    "slope_permille": -10.2
+  },
+  {
+    "real_m": 5829560.0,
+    "elevation_m": 733.5,
+    "slope_permille": -8.7
+  },
+  {
+    "real_m": 5829763.0,
+    "elevation_m": 731.7,
+    "slope_permille": -8.8
+  },
+  {
+    "real_m": 5829966.0,
+    "elevation_m": 730.0,
+    "slope_permille": -5.0
+  },
+  {
+    "real_m": 5830162.200000001,
+    "elevation_m": 729.0,
+    "slope_permille": -4.0
+  },
+  {
+    "real_m": 5830358.4,
+    "elevation_m": 728.2,
+    "slope_permille": -3.7
+  },
+  {
+    "real_m": 5830554.600000001,
+    "elevation_m": 727.4,
+    "slope_permille": 1.8
+  },
+  {
+    "real_m": 5830750.800000001,
+    "elevation_m": 727.8,
+    "slope_permille": -1.3
+  },
+  {
+    "real_m": 5830947.0,
+    "elevation_m": 727.5,
+    "slope_permille": -1.3
+  },
+  {
+    "real_m": 5831143.2,
+    "elevation_m": 727.2,
+    "slope_permille": 1.3
+  },
+  {
+    "real_m": 5831339.399999999,
+    "elevation_m": 727.5,
+    "slope_permille": 1.5
+  },
+  {
+    "real_m": 5831535.600000001,
+    "elevation_m": 727.8,
+    "slope_permille": 0.7
+  },
+  {
+    "real_m": 5831731.800000001,
+    "elevation_m": 727.9,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5831928.0,
+    "elevation_m": 728.0,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5832124.2,
+    "elevation_m": 728.2,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5832320.4,
+    "elevation_m": 728.3,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5832516.6,
+    "elevation_m": 728.4,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5832712.8,
+    "elevation_m": 728.5,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5832909.000000001,
+    "elevation_m": 728.5,
+    "slope_permille": 1.6
+  },
+  {
+    "real_m": 5833105.2,
+    "elevation_m": 728.8,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5833301.4,
+    "elevation_m": 729.3,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5833497.600000001,
+    "elevation_m": 729.7,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5833693.8,
+    "elevation_m": 730.1,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5833890.0,
+    "elevation_m": 730.5,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5834086.2,
+    "elevation_m": 730.9,
+    "slope_permille": -1.5
+  },
+  {
+    "real_m": 5834282.4,
+    "elevation_m": 730.6,
+    "slope_permille": 0.1
+  },
+  {
+    "real_m": 5834478.600000001,
+    "elevation_m": 730.6,
+    "slope_permille": 1.6
+  },
+  {
+    "real_m": 5834674.8,
+    "elevation_m": 731.0,
+    "slope_permille": -1.8
+  },
+  {
+    "real_m": 5834871.0,
+    "elevation_m": 730.6,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5835067.2,
+    "elevation_m": 730.7,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5835263.399999999,
+    "elevation_m": 730.8,
+    "slope_permille": -0.5
+  },
+  {
+    "real_m": 5835459.600000001,
+    "elevation_m": 730.7,
+    "slope_permille": -1.3
+  },
+  {
+    "real_m": 5835655.800000001,
+    "elevation_m": 730.4,
+    "slope_permille": -1.3
+  },
+  {
+    "real_m": 5835852.0,
+    "elevation_m": 730.2,
+    "slope_permille": -1.3
+  },
+  {
+    "real_m": 5836048.2,
+    "elevation_m": 729.9,
+    "slope_permille": 2.7
+  },
+  {
+    "real_m": 5836244.399999999,
+    "elevation_m": 730.4,
+    "slope_permille": 1.6
+  },
+  {
+    "real_m": 5836440.6,
+    "elevation_m": 730.8,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5836636.8,
+    "elevation_m": 730.8,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5836833.0,
+    "elevation_m": 730.8,
+    "slope_permille": 1.5
+  },
+  {
+    "real_m": 5837029.2,
+    "elevation_m": 731.0,
+    "slope_permille": -0.2
+  },
+  {
+    "real_m": 5837225.4,
+    "elevation_m": 730.9,
+    "slope_permille": 0.4
+  },
+  {
+    "real_m": 5837421.6,
+    "elevation_m": 731.0,
+    "slope_permille": 6.0
+  },
+  {
+    "real_m": 5837617.8,
+    "elevation_m": 732.1,
+    "slope_permille": 7.1
+  },
+  {
+    "real_m": 5837814.0,
+    "elevation_m": 733.5,
+    "slope_permille": 7.1
+  },
+  {
+    "real_m": 5838010.199999999,
+    "elevation_m": 734.9,
+    "slope_permille": 7.7
+  },
+  {
+    "real_m": 5838206.4,
+    "elevation_m": 736.5,
+    "slope_permille": 7.5
+  },
+  {
+    "real_m": 5838402.600000001,
+    "elevation_m": 737.9,
+    "slope_permille": 1.7
+  },
+  {
+    "real_m": 5838598.8,
+    "elevation_m": 738.2,
+    "slope_permille": 1.7
+  },
+  {
+    "real_m": 5838795.0,
+    "elevation_m": 738.5,
+    "slope_permille": 1.7
+  },
+  {
+    "real_m": 5838991.199999999,
+    "elevation_m": 738.9,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5839187.399999999,
+    "elevation_m": 739.0,
+    "slope_permille": -5.2
+  },
+  {
+    "real_m": 5839383.600000001,
+    "elevation_m": 737.9,
+    "slope_permille": 10.0
+  },
+  {
+    "real_m": 5839579.8,
+    "elevation_m": 739.9,
+    "slope_permille": 2.5
+  },
+  {
+    "real_m": 5839776.0,
+    "elevation_m": 740.4,
+    "slope_permille": 1.0
+  },
+  {
+    "real_m": 5839976.2,
+    "elevation_m": 740.5,
+    "slope_permille": 1.5
+  },
+  {
+    "real_m": 5840176.4,
+    "elevation_m": 740.8,
+    "slope_permille": 2.4
+  },
+  {
+    "real_m": 5840376.6,
+    "elevation_m": 741.3,
+    "slope_permille": 5.9
+  },
+  {
+    "real_m": 5840576.8,
+    "elevation_m": 742.4,
+    "slope_permille": 4.9
+  },
+  {
+    "real_m": 5840777.0,
+    "elevation_m": 743.4,
+    "slope_permille": -3.5
+  },
+  {
+    "real_m": 5840977.2,
+    "elevation_m": 742.7,
+    "slope_permille": -8.0
+  },
+  {
+    "real_m": 5841177.399999999,
+    "elevation_m": 741.1,
+    "slope_permille": -6.1
+  },
+  {
+    "real_m": 5841377.6,
+    "elevation_m": 739.9,
+    "slope_permille": 8.5
+  },
+  {
+    "real_m": 5841577.8,
+    "elevation_m": 741.6,
+    "slope_permille": 8.5
+  },
+  {
+    "real_m": 5841778.0,
+    "elevation_m": 743.3,
+    "slope_permille": 8.5
+  },
+  {
+    "real_m": 5841978.199999999,
+    "elevation_m": 744.9,
+    "slope_permille": 9.6
+  },
+  {
+    "real_m": 5842178.399999999,
+    "elevation_m": 746.8,
+    "slope_permille": 5.8
+  },
+  {
+    "real_m": 5842378.6,
+    "elevation_m": 748.0,
+    "slope_permille": 7.1
+  },
+  {
+    "real_m": 5842578.8,
+    "elevation_m": 749.4,
+    "slope_permille": 8.7
+  },
+  {
+    "real_m": 5842779.0,
+    "elevation_m": 751.1,
+    "slope_permille": 5.1
+  },
+  {
+    "real_m": 5842979.2,
+    "elevation_m": 752.1,
+    "slope_permille": 8.0
+  },
+  {
+    "real_m": 5843179.4,
+    "elevation_m": 753.7,
+    "slope_permille": 6.4
+  },
+  {
+    "real_m": 5843379.600000001,
+    "elevation_m": 755.0,
+    "slope_permille": 6.3
+  },
+  {
+    "real_m": 5843579.8,
+    "elevation_m": 756.2,
+    "slope_permille": 10.7
+  },
+  {
+    "real_m": 5843780.0,
+    "elevation_m": 758.4,
+    "slope_permille": 9.2
+  },
+  {
+    "real_m": 5843980.2,
+    "elevation_m": 760.2,
+    "slope_permille": -3.4
+  },
+  {
+    "real_m": 5844180.4,
+    "elevation_m": 759.5,
+    "slope_permille": -9.0
+  },
+  {
+    "real_m": 5844380.6,
+    "elevation_m": 757.7,
+    "slope_permille": -9.0
+  },
+  {
+    "real_m": 5844580.8,
+    "elevation_m": 756.0,
+    "slope_permille": -9.0
+  },
+  {
+    "real_m": 5844781.0,
+    "elevation_m": 754.2,
+    "slope_permille": -9.0
+  },
+  {
+    "real_m": 5844981.2,
+    "elevation_m": 752.4,
+    "slope_permille": -9.0
+  },
+  {
+    "real_m": 5845181.4,
+    "elevation_m": 750.7,
+    "slope_permille": -2.2
+  },
+  {
+    "real_m": 5845381.6,
+    "elevation_m": 750.2,
+    "slope_permille": -3.9
+  },
+  {
+    "real_m": 5845581.8,
+    "elevation_m": 749.5,
+    "slope_permille": -6.2
+  },
+  {
+    "real_m": 5845782.0,
+    "elevation_m": 748.2,
+    "slope_permille": -6.2
+  },
+  {
+    "real_m": 5845982.2,
+    "elevation_m": 747.0,
+    "slope_permille": -2.5
+  },
+  {
+    "real_m": 5846182.399999999,
+    "elevation_m": 746.5,
+    "slope_permille": -2.6
+  },
+  {
+    "real_m": 5846382.6,
+    "elevation_m": 746.0,
+    "slope_permille": -1.4
+  },
+  {
+    "real_m": 5846582.8,
+    "elevation_m": 745.7,
+    "slope_permille": -0.9
+  },
+  {
+    "real_m": 5846783.0,
+    "elevation_m": 745.6,
+    "slope_permille": -1.4
+  },
+  {
+    "real_m": 5846983.199999999,
+    "elevation_m": 745.3,
+    "slope_permille": -1.4
+  },
+  {
+    "real_m": 5847183.399999999,
+    "elevation_m": 745.0,
+    "slope_permille": -3.7
+  },
+  {
+    "real_m": 5847383.600000001,
+    "elevation_m": 744.2,
+    "slope_permille": -5.0
+  },
+  {
+    "real_m": 5847583.800000001,
+    "elevation_m": 743.2,
+    "slope_permille": -5.0
+  },
+  {
+    "real_m": 5847784.0,
+    "elevation_m": 742.2,
+    "slope_permille": -3.6
+  },
+  {
+    "real_m": 5847984.2,
+    "elevation_m": 741.5,
+    "slope_permille": 4.4
+  },
+  {
+    "real_m": 5848184.4,
+    "elevation_m": 742.4,
+    "slope_permille": 4.4
+  },
+  {
+    "real_m": 5848384.600000001,
+    "elevation_m": 743.2,
+    "slope_permille": 2.6
+  },
+  {
+    "real_m": 5848584.8,
+    "elevation_m": 743.8,
+    "slope_permille": 4.4
+  },
+  {
+    "real_m": 5848785.0,
+    "elevation_m": 744.6,
+    "slope_permille": 6.4
+  },
+  {
+    "real_m": 5848985.2,
+    "elevation_m": 745.9,
+    "slope_permille": 7.1
+  },
+  {
+    "real_m": 5849185.4,
+    "elevation_m": 747.3,
+    "slope_permille": -3.5
+  },
+  {
+    "real_m": 5849385.6,
+    "elevation_m": 746.6,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5849585.8,
+    "elevation_m": 746.9,
+    "slope_permille": 6.3
+  },
+  {
+    "real_m": 5849786.0,
+    "elevation_m": 748.1,
+    "slope_permille": 7.5
+  },
+  {
+    "real_m": 5849989.2,
+    "elevation_m": 749.6,
+    "slope_permille": 0.8
+  },
+  {
+    "real_m": 5850192.4,
+    "elevation_m": 749.7,
+    "slope_permille": -7.4
+  },
+  {
+    "real_m": 5850395.6,
+    "elevation_m": 748.2,
+    "slope_permille": -6.7
+  },
+  {
+    "real_m": 5850598.8,
+    "elevation_m": 746.9,
+    "slope_permille": -8.6
+  },
+  {
+    "real_m": 5850802.0,
+    "elevation_m": 745.1,
+    "slope_permille": -1.1
+  },
+  {
+    "real_m": 5851005.199999999,
+    "elevation_m": 744.9,
+    "slope_permille": -5.9
+  },
+  {
+    "real_m": 5851208.4,
+    "elevation_m": 743.7,
+    "slope_permille": -7.5
+  },
+  {
+    "real_m": 5851411.600000001,
+    "elevation_m": 742.2,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5851614.800000001,
+    "elevation_m": 742.3,
+    "slope_permille": 0.8
+  },
+  {
+    "real_m": 5851818.0,
+    "elevation_m": 742.4,
+    "slope_permille": -0.7
+  },
+  {
+    "real_m": 5852021.2,
+    "elevation_m": 742.3,
+    "slope_permille": -0.1
+  },
+  {
+    "real_m": 5852224.4,
+    "elevation_m": 742.2,
+    "slope_permille": -0.2
+  },
+  {
+    "real_m": 5852427.6,
+    "elevation_m": 742.2,
+    "slope_permille": -0.2
+  },
+  {
+    "real_m": 5852630.8,
+    "elevation_m": 742.1,
+    "slope_permille": 0.7
+  },
+  {
+    "real_m": 5852834.0,
+    "elevation_m": 742.2,
+    "slope_permille": 0.8
+  },
+  {
+    "real_m": 5853037.2,
+    "elevation_m": 742.3,
+    "slope_permille": 0.8
+  },
+  {
+    "real_m": 5853240.399999999,
+    "elevation_m": 742.4,
+    "slope_permille": 0.8
+  },
+  {
+    "real_m": 5853443.6,
+    "elevation_m": 742.6,
+    "slope_permille": 0.8
+  },
+  {
+    "real_m": 5853646.800000001,
+    "elevation_m": 742.7,
+    "slope_permille": -1.8
+  },
+  {
+    "real_m": 5853850.0,
+    "elevation_m": 742.3,
+    "slope_permille": 1.7
+  },
+  {
+    "real_m": 5854053.2,
+    "elevation_m": 742.6,
+    "slope_permille": 1.8
+  },
+  {
+    "real_m": 5854256.4,
+    "elevation_m": 743.0,
+    "slope_permille": -0.5
+  },
+  {
+    "real_m": 5854459.600000001,
+    "elevation_m": 742.8,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5854662.8,
+    "elevation_m": 742.8,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5854866.0,
+    "elevation_m": 742.9,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5855069.2,
+    "elevation_m": 742.9,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5855272.399999999,
+    "elevation_m": 743.0,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5855475.6,
+    "elevation_m": 743.1,
+    "slope_permille": 4.1
+  },
+  {
+    "real_m": 5855678.8,
+    "elevation_m": 743.9,
+    "slope_permille": 2.9
+  },
+  {
+    "real_m": 5855882.0,
+    "elevation_m": 744.4,
+    "slope_permille": 3.9
+  },
+  {
+    "real_m": 5856085.199999999,
+    "elevation_m": 745.2,
+    "slope_permille": 6.0
+  },
+  {
+    "real_m": 5856288.4,
+    "elevation_m": 746.3,
+    "slope_permille": 7.5
+  },
+  {
+    "real_m": 5856491.600000001,
+    "elevation_m": 747.8,
+    "slope_permille": 3.0
+  },
+  {
+    "real_m": 5856694.8,
+    "elevation_m": 748.4,
+    "slope_permille": 8.7
+  },
+  {
+    "real_m": 5856898.0,
+    "elevation_m": 750.1,
+    "slope_permille": -0.4
+  },
+  {
+    "real_m": 5857101.2,
+    "elevation_m": 750.0,
+    "slope_permille": -8.5
+  },
+  {
+    "real_m": 5857304.4,
+    "elevation_m": 748.2,
+    "slope_permille": -8.5
+  },
+  {
+    "real_m": 5857507.6,
+    "elevation_m": 746.5,
+    "slope_permille": -8.5
+  },
+  {
+    "real_m": 5857710.8,
+    "elevation_m": 744.7,
+    "slope_permille": -3.8
+  },
+  {
+    "real_m": 5857914.0,
+    "elevation_m": 743.9,
+    "slope_permille": 4.8
+  },
+  {
+    "real_m": 5858117.199999999,
+    "elevation_m": 744.9,
+    "slope_permille": 6.4
+  },
+  {
+    "real_m": 5858320.399999999,
+    "elevation_m": 746.1,
+    "slope_permille": 6.4
+  },
+  {
+    "real_m": 5858523.6,
+    "elevation_m": 747.3,
+    "slope_permille": 0.9
+  },
+  {
+    "real_m": 5858726.800000001,
+    "elevation_m": 747.5,
+    "slope_permille": -3.0
+  },
+  {
+    "real_m": 5858930.0,
+    "elevation_m": 746.8,
+    "slope_permille": -1.1
+  },
+  {
+    "real_m": 5859133.2,
+    "elevation_m": 746.5,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5859336.4,
+    "elevation_m": 746.6,
+    "slope_permille": -1.0
+  },
+  {
+    "real_m": 5859539.6,
+    "elevation_m": 746.4,
+    "slope_permille": -1.0
+  },
+  {
+    "real_m": 5859742.8,
+    "elevation_m": 746.1,
+    "slope_permille": -1.0
+  },
+  {
+    "real_m": 5859946.0,
+    "elevation_m": 745.9,
+    "slope_permille": -1.0
+  },
+  {
+    "real_m": 5860149.2,
+    "elevation_m": 745.6,
+    "slope_permille": -1.0
+  },
+  {
+    "real_m": 5860352.399999999,
+    "elevation_m": 745.3,
+    "slope_permille": -0.2
+  },
+  {
+    "real_m": 5860555.6,
+    "elevation_m": 745.2,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5860758.8,
+    "elevation_m": 745.3,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5860962.0,
+    "elevation_m": 745.3,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5861165.199999999,
+    "elevation_m": 745.4,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5861368.4,
+    "elevation_m": 745.5,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5861571.600000001,
+    "elevation_m": 745.5,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5861774.8,
+    "elevation_m": 745.6,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5861978.0,
+    "elevation_m": 745.6,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5862181.2,
+    "elevation_m": 745.6,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5862384.4,
+    "elevation_m": 745.7,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5862587.6,
+    "elevation_m": 745.7,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5862790.8,
+    "elevation_m": 745.7,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5862994.0,
+    "elevation_m": 745.8,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5863197.199999999,
+    "elevation_m": 745.8,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5863400.399999999,
+    "elevation_m": 745.9,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5863603.6,
+    "elevation_m": 746.0,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5863806.800000001,
+    "elevation_m": 746.1,
+    "slope_permille": 0.9
+  },
+  {
+    "real_m": 5864010.0,
+    "elevation_m": 746.2,
+    "slope_permille": 1.7
+  },
+  {
+    "real_m": 5864213.2,
+    "elevation_m": 746.5,
+    "slope_permille": 0.2
+  },
+  {
+    "real_m": 5864416.4,
+    "elevation_m": 746.5,
+    "slope_permille": -0.2
+  },
+  {
+    "real_m": 5864619.6,
+    "elevation_m": 746.4,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5864822.8,
+    "elevation_m": 746.5,
+    "slope_permille": 6.1
+  },
+  {
+    "real_m": 5865026.0,
+    "elevation_m": 747.7,
+    "slope_permille": 6.5
+  },
+  {
+    "real_m": 5865229.2,
+    "elevation_m": 749.0,
+    "slope_permille": 8.8
+  },
+  {
+    "real_m": 5865432.399999999,
+    "elevation_m": 750.7,
+    "slope_permille": 8.8
+  },
+  {
+    "real_m": 5865635.6,
+    "elevation_m": 752.4,
+    "slope_permille": 8.8
+  },
+  {
+    "real_m": 5865838.8,
+    "elevation_m": 754.1,
+    "slope_permille": 8.8
+  },
+  {
+    "real_m": 5866041.999999999,
+    "elevation_m": 755.8,
+    "slope_permille": 7.3
+  },
+  {
+    "real_m": 5866245.199999999,
+    "elevation_m": 757.2,
+    "slope_permille": 2.4
+  },
+  {
+    "real_m": 5866448.4,
+    "elevation_m": 757.7,
+    "slope_permille": -1.1
+  },
+  {
+    "real_m": 5866651.600000001,
+    "elevation_m": 757.4,
+    "slope_permille": -0.1
+  },
+  {
+    "real_m": 5866854.8,
+    "elevation_m": 757.3,
+    "slope_permille": 0.2
+  },
+  {
+    "real_m": 5867058.0,
+    "elevation_m": 757.3,
+    "slope_permille": -0.5
+  },
+  {
+    "real_m": 5867261.2,
+    "elevation_m": 757.2,
+    "slope_permille": 0.3
+  },
+  {
+    "real_m": 5867464.399999999,
+    "elevation_m": 757.2,
+    "slope_permille": 4.2
+  },
+  {
+    "real_m": 5867667.6,
+    "elevation_m": 758.0,
+    "slope_permille": 6.6
+  },
+  {
+    "real_m": 5867870.8,
+    "elevation_m": 759.3,
+    "slope_permille": 6.6
+  },
+  {
+    "real_m": 5868074.0,
+    "elevation_m": 760.6,
+    "slope_permille": 6.6
+  },
+  {
+    "real_m": 5868277.199999999,
+    "elevation_m": 761.8,
+    "slope_permille": 6.6
+  },
+  {
+    "real_m": 5868480.399999999,
+    "elevation_m": 763.1,
+    "slope_permille": 6.6
+  },
+  {
+    "real_m": 5868683.6,
+    "elevation_m": 764.4,
+    "slope_permille": 6.6
+  },
+  {
+    "real_m": 5868886.8,
+    "elevation_m": 765.6,
+    "slope_permille": 3.5
+  },
+  {
+    "real_m": 5869090.0,
+    "elevation_m": 766.3,
+    "slope_permille": -9.3
+  },
+  {
+    "real_m": 5869293.2,
+    "elevation_m": 764.3,
+    "slope_permille": -9.3
+  },
+  {
+    "real_m": 5869496.4,
+    "elevation_m": 762.4,
+    "slope_permille": 5.0
+  },
+  {
+    "real_m": 5869699.6,
+    "elevation_m": 763.4,
+    "slope_permille": 10.4
+  },
+  {
+    "real_m": 5869902.8,
+    "elevation_m": 765.4,
+    "slope_permille": 6.2
+  },
+  {
+    "real_m": 5870106.0,
+    "elevation_m": 766.6,
+    "slope_permille": -2.5
+  },
+  {
+    "real_m": 5870303.0,
+    "elevation_m": 766.1,
+    "slope_permille": -5.1
+  },
+  {
+    "real_m": 5870500.0,
+    "elevation_m": 765.0,
+    "slope_permille": -4.1
+  },
+  {
+    "real_m": 5870697.0,
+    "elevation_m": 764.2,
+    "slope_permille": -0.3
+  },
+  {
+    "real_m": 5870894.0,
+    "elevation_m": 764.1,
+    "slope_permille": 2.5
+  },
+  {
+    "real_m": 5871090.999999999,
+    "elevation_m": 764.6,
+    "slope_permille": 4.6
+  },
+  {
+    "real_m": 5871288.0,
+    "elevation_m": 765.5,
+    "slope_permille": 1.1
+  },
+  {
+    "real_m": 5871485.0,
+    "elevation_m": 765.7,
+    "slope_permille": -1.9
+  },
+  {
+    "real_m": 5871682.0,
+    "elevation_m": 765.3,
+    "slope_permille": -6.9
+  },
+  {
+    "real_m": 5871879.0,
+    "elevation_m": 763.9,
+    "slope_permille": -10.3
+  },
+  {
+    "real_m": 5872076.0,
+    "elevation_m": 761.7,
+    "slope_permille": -8.6
+  },
+  {
+    "real_m": 5872273.0,
+    "elevation_m": 759.9,
+    "slope_permille": -4.8
+  },
+  {
+    "real_m": 5872470.0,
+    "elevation_m": 758.9,
+    "slope_permille": 3.3
+  },
+  {
+    "real_m": 5872666.999999999,
+    "elevation_m": 759.5,
+    "slope_permille": 9.3
+  },
+  {
+    "real_m": 5872864.0,
+    "elevation_m": 761.3,
+    "slope_permille": 9.3
+  },
+  {
+    "real_m": 5873061.0,
+    "elevation_m": 763.1,
+    "slope_permille": 9.3
+  },
+  {
+    "real_m": 5873258.0,
+    "elevation_m": 764.9,
+    "slope_permille": 9.3
+  },
+  {
+    "real_m": 5873455.0,
+    "elevation_m": 766.7,
+    "slope_permille": 9.3
+  },
+  {
+    "real_m": 5873652.0,
+    "elevation_m": 768.5,
+    "slope_permille": 9.3
+  },
+  {
+    "real_m": 5873849.0,
+    "elevation_m": 770.4,
+    "slope_permille": 5.4
+  },
+  {
+    "real_m": 5874046.0,
+    "elevation_m": 771.4,
+    "slope_permille": 4.9
+  },
+  {
+    "real_m": 5874242.999999999,
+    "elevation_m": 772.4,
+    "slope_permille": 4.4
+  },
+  {
+    "real_m": 5874440.0,
+    "elevation_m": 773.3,
+    "slope_permille": -1.0
+  },
+  {
+    "real_m": 5874637.0,
+    "elevation_m": 773.0,
+    "slope_permille": -4.3
+  },
+  {
+    "real_m": 5874834.0,
+    "elevation_m": 772.2,
+    "slope_permille": -5.4
+  },
+  {
+    "real_m": 5875031.0,
+    "elevation_m": 771.1,
+    "slope_permille": -5.4
+  },
+  {
+    "real_m": 5875228.0,
+    "elevation_m": 770.0,
+    "slope_permille": -5.4
+  },
+  {
+    "real_m": 5875425.0,
+    "elevation_m": 768.9,
+    "slope_permille": -7.9
+  },
+  {
+    "real_m": 5875622.0,
+    "elevation_m": 767.3,
+    "slope_permille": -8.4
+  },
+  {
+    "real_m": 5875819.0,
+    "elevation_m": 765.6,
+    "slope_permille": -8.4
+  },
+  {
+    "real_m": 5876016.0,
+    "elevation_m": 763.9,
+    "slope_permille": -4.8
+  },
+  {
+    "real_m": 5876213.0,
+    "elevation_m": 762.9,
+    "slope_permille": 2.3
+  },
+  {
+    "real_m": 5876410.0,
+    "elevation_m": 763.3,
+    "slope_permille": 9.8
+  },
+  {
+    "real_m": 5876607.0,
+    "elevation_m": 765.3,
+    "slope_permille": 3.9
+  },
+  {
+    "real_m": 5876804.0,
+    "elevation_m": 766.0,
+    "slope_permille": 3.5
+  },
+  {
+    "real_m": 5877001.0,
+    "elevation_m": 766.7,
+    "slope_permille": 3.5
+  },
+  {
+    "real_m": 5877198.0,
+    "elevation_m": 767.4,
+    "slope_permille": 3.5
+  },
+  {
+    "real_m": 5877395.0,
+    "elevation_m": 768.1,
+    "slope_permille": 3.5
+  },
+  {
+    "real_m": 5877592.0,
+    "elevation_m": 768.8,
+    "slope_permille": 4.6
+  },
+  {
+    "real_m": 5877789.0,
+    "elevation_m": 769.7,
+    "slope_permille": 4.8
+  },
+  {
+    "real_m": 5877986.0,
+    "elevation_m": 770.7,
+    "slope_permille": 4.8
+  },
+  {
+    "real_m": 5878183.0,
+    "elevation_m": 771.7,
+    "slope_permille": 4.8
+  },
+  {
+    "real_m": 5878380.0,
+    "elevation_m": 772.6,
+    "slope_permille": 4.8
+  },
+  {
+    "real_m": 5878577.0,
+    "elevation_m": 773.6,
+    "slope_permille": 4.0
+  },
+  {
+    "real_m": 5878774.0,
+    "elevation_m": 774.4,
+    "slope_permille": 1.7
+  },
+  {
+    "real_m": 5878971.0,
+    "elevation_m": 774.7,
+    "slope_permille": -5.8
+  },
+  {
+    "real_m": 5879168.0,
+    "elevation_m": 773.5,
+    "slope_permille": -5.8
+  },
+  {
+    "real_m": 5879365.0,
+    "elevation_m": 772.4,
+    "slope_permille": -0.2
+  },
+  {
+    "real_m": 5879562.0,
+    "elevation_m": 772.3,
+    "slope_permille": 1.1
+  },
+  {
+    "real_m": 5879759.0,
+    "elevation_m": 772.5,
+    "slope_permille": 1.1
+  },
+  {
+    "real_m": 5879956.0,
+    "elevation_m": 772.8,
+    "slope_permille": 1.1
+  },
+  {
+    "real_m": 5880157.82,
+    "elevation_m": 773.0,
+    "slope_permille": 1.1
+  },
+  {
+    "real_m": 5880359.64,
+    "elevation_m": 773.2,
+    "slope_permille": 1.1
+  },
+  {
+    "real_m": 5880561.46,
+    "elevation_m": 773.4,
+    "slope_permille": -0.4
+  },
+  {
+    "real_m": 5880763.28,
+    "elevation_m": 773.3,
+    "slope_permille": -1.1
+  },
+  {
+    "real_m": 5880965.100000001,
+    "elevation_m": 773.1,
+    "slope_permille": -1.1
+  },
+  {
+    "real_m": 5881166.92,
+    "elevation_m": 772.9,
+    "slope_permille": -1.1
+  },
+  {
+    "real_m": 5881368.74,
+    "elevation_m": 772.6,
+    "slope_permille": -1.1
+  },
+  {
+    "real_m": 5881570.5600000005,
+    "elevation_m": 772.4,
+    "slope_permille": -1.1
+  },
+  {
+    "real_m": 5881772.38,
+    "elevation_m": 772.2,
+    "slope_permille": -1.1
+  },
+  {
+    "real_m": 5881974.199999999,
+    "elevation_m": 771.9,
+    "slope_permille": -2.7
+  },
+  {
+    "real_m": 5882176.02,
+    "elevation_m": 771.4,
+    "slope_permille": -3.3
+  },
+  {
+    "real_m": 5882377.84,
+    "elevation_m": 770.7,
+    "slope_permille": -6.4
+  },
+  {
+    "real_m": 5882579.66,
+    "elevation_m": 769.4,
+    "slope_permille": -7.3
+  },
+  {
+    "real_m": 5882781.4799999995,
+    "elevation_m": 767.9,
+    "slope_permille": -4.5
+  },
+  {
+    "real_m": 5882983.3,
+    "elevation_m": 767.0,
+    "slope_permille": -3.1
+  },
+  {
+    "real_m": 5883185.12,
+    "elevation_m": 766.3,
+    "slope_permille": -3.1
+  },
+  {
+    "real_m": 5883386.94,
+    "elevation_m": 765.7,
+    "slope_permille": -1.0
+  },
+  {
+    "real_m": 5883588.76,
+    "elevation_m": 765.5,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5883790.58,
+    "elevation_m": 765.5,
+    "slope_permille": 2.4
+  },
+  {
+    "real_m": 5883992.4,
+    "elevation_m": 766.0,
+    "slope_permille": 1.9
+  },
+  {
+    "real_m": 5884194.220000001,
+    "elevation_m": 766.4,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5884396.04,
+    "elevation_m": 766.4,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5884597.859999999,
+    "elevation_m": 766.7,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5884799.68,
+    "elevation_m": 767.0,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5885001.5,
+    "elevation_m": 767.3,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5885203.319999999,
+    "elevation_m": 767.6,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5885405.14,
+    "elevation_m": 767.9,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5885606.96,
+    "elevation_m": 768.1,
+    "slope_permille": 4.2
+  },
+  {
+    "real_m": 5885808.779999999,
+    "elevation_m": 768.9,
+    "slope_permille": 3.4
+  },
+  {
+    "real_m": 5886010.6,
+    "elevation_m": 769.6,
+    "slope_permille": -0.4
+  },
+  {
+    "real_m": 5886212.42,
+    "elevation_m": 769.5,
+    "slope_permille": -0.4
+  },
+  {
+    "real_m": 5886414.24,
+    "elevation_m": 769.4,
+    "slope_permille": 0.4
+  },
+  {
+    "real_m": 5886616.06,
+    "elevation_m": 769.5,
+    "slope_permille": 2.2
+  },
+  {
+    "real_m": 5886817.88,
+    "elevation_m": 770.0,
+    "slope_permille": 1.5
+  },
+  {
+    "real_m": 5887019.7,
+    "elevation_m": 770.3,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5887221.5200000005,
+    "elevation_m": 770.3,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5887423.339999999,
+    "elevation_m": 770.3,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5887625.159999999,
+    "elevation_m": 770.3,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5887826.9799999995,
+    "elevation_m": 770.3,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5888028.8,
+    "elevation_m": 770.3,
+    "slope_permille": -2.0
+  },
+  {
+    "real_m": 5888230.619999999,
+    "elevation_m": 769.9,
+    "slope_permille": -1.4
+  },
+  {
+    "real_m": 5888432.4399999995,
+    "elevation_m": 769.7,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5888634.26,
+    "elevation_m": 769.7,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5888836.08,
+    "elevation_m": 769.7,
+    "slope_permille": -0.4
+  },
+  {
+    "real_m": 5889037.899999999,
+    "elevation_m": 769.6,
+    "slope_permille": 0.3
+  },
+  {
+    "real_m": 5889239.72,
+    "elevation_m": 769.6,
+    "slope_permille": 0.8
+  },
+  {
+    "real_m": 5889441.54,
+    "elevation_m": 769.8,
+    "slope_permille": -0.7
+  },
+  {
+    "real_m": 5889643.36,
+    "elevation_m": 769.6,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5889845.18,
+    "elevation_m": 769.7,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5890047.0,
+    "elevation_m": 770.1,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5890248.0,
+    "elevation_m": 770.6,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5890449.0,
+    "elevation_m": 771.0,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5890650.0,
+    "elevation_m": 771.4,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5890851.0,
+    "elevation_m": 771.8,
+    "slope_permille": 3.8
+  },
+  {
+    "real_m": 5891052.0,
+    "elevation_m": 772.5,
+    "slope_permille": 5.4
+  },
+  {
+    "real_m": 5891253.0,
+    "elevation_m": 773.6,
+    "slope_permille": 5.4
+  },
+  {
+    "real_m": 5891454.0,
+    "elevation_m": 774.7,
+    "slope_permille": 0.8
+  },
+  {
+    "real_m": 5891655.0,
+    "elevation_m": 774.9,
+    "slope_permille": 6.6
+  },
+  {
+    "real_m": 5891856.0,
+    "elevation_m": 776.2,
+    "slope_permille": 6.3
+  },
+  {
+    "real_m": 5892057.0,
+    "elevation_m": 777.5,
+    "slope_permille": -4.9
+  },
+  {
+    "real_m": 5892258.0,
+    "elevation_m": 776.5,
+    "slope_permille": -7.0
+  },
+  {
+    "real_m": 5892459.0,
+    "elevation_m": 775.1,
+    "slope_permille": -8.9
+  },
+  {
+    "real_m": 5892660.0,
+    "elevation_m": 773.3,
+    "slope_permille": -8.9
+  },
+  {
+    "real_m": 5892861.0,
+    "elevation_m": 771.5,
+    "slope_permille": -8.6
+  },
+  {
+    "real_m": 5893062.0,
+    "elevation_m": 769.8,
+    "slope_permille": -2.9
+  },
+  {
+    "real_m": 5893263.0,
+    "elevation_m": 769.1,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5893464.0,
+    "elevation_m": 769.1,
+    "slope_permille": 0.1
+  },
+  {
+    "real_m": 5893665.0,
+    "elevation_m": 769.1,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5893866.0,
+    "elevation_m": 769.3,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5894067.0,
+    "elevation_m": 769.6,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5894268.0,
+    "elevation_m": 769.9,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5894469.0,
+    "elevation_m": 770.1,
+    "slope_permille": 2.0
+  },
+  {
+    "real_m": 5894670.0,
+    "elevation_m": 770.5,
+    "slope_permille": 7.2
+  },
+  {
+    "real_m": 5894871.0,
+    "elevation_m": 771.9,
+    "slope_permille": 7.2
+  },
+  {
+    "real_m": 5895072.0,
+    "elevation_m": 773.3,
+    "slope_permille": 1.7
+  },
+  {
+    "real_m": 5895272.999999999,
+    "elevation_m": 773.6,
+    "slope_permille": -1.9
+  },
+  {
+    "real_m": 5895473.999999999,
+    "elevation_m": 773.3,
+    "slope_permille": -1.9
+  },
+  {
+    "real_m": 5895674.999999999,
+    "elevation_m": 772.9,
+    "slope_permille": -1.5
+  },
+  {
+    "real_m": 5895875.999999999,
+    "elevation_m": 772.5,
+    "slope_permille": 1.2
+  },
+  {
+    "real_m": 5896076.999999999,
+    "elevation_m": 772.8,
+    "slope_permille": 1.2
+  },
+  {
+    "real_m": 5896277.999999999,
+    "elevation_m": 773.0,
+    "slope_permille": 3.0
+  },
+  {
+    "real_m": 5896478.999999999,
+    "elevation_m": 773.6,
+    "slope_permille": 0.5
+  },
+  {
+    "real_m": 5896679.999999999,
+    "elevation_m": 773.7,
+    "slope_permille": -1.6
+  },
+  {
+    "real_m": 5896880.999999999,
+    "elevation_m": 773.3,
+    "slope_permille": -1.6
+  },
+  {
+    "real_m": 5897081.999999999,
+    "elevation_m": 773.0,
+    "slope_permille": 0.4
+  },
+  {
+    "real_m": 5897282.999999999,
+    "elevation_m": 773.1,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5897483.999999999,
+    "elevation_m": 773.4,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5897684.999999999,
+    "elevation_m": 773.7,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5897885.999999999,
+    "elevation_m": 774.0,
+    "slope_permille": 7.0
+  },
+  {
+    "real_m": 5898087.0,
+    "elevation_m": 775.4,
+    "slope_permille": 9.6
+  },
+  {
+    "real_m": 5898288.0,
+    "elevation_m": 777.3,
+    "slope_permille": 9.6
+  },
+  {
+    "real_m": 5898489.0,
+    "elevation_m": 779.1,
+    "slope_permille": 9.6
+  },
+  {
+    "real_m": 5898690.0,
+    "elevation_m": 781.0,
+    "slope_permille": 9.6
+  },
+  {
+    "real_m": 5898891.0,
+    "elevation_m": 782.9,
+    "slope_permille": 2.8
+  },
+  {
+    "real_m": 5899092.0,
+    "elevation_m": 783.4,
+    "slope_permille": -2.6
+  },
+  {
+    "real_m": 5899293.0,
+    "elevation_m": 782.8,
+    "slope_permille": 8.7
+  },
+  {
+    "real_m": 5899494.0,
+    "elevation_m": 784.6,
+    "slope_permille": 8.7
+  },
+  {
+    "real_m": 5899695.0,
+    "elevation_m": 786.3,
+    "slope_permille": 8.7
+  },
+  {
+    "real_m": 5899896.0,
+    "elevation_m": 788.0,
+    "slope_permille": 8.8
+  },
+  {
+    "real_m": 5900097.0,
+    "elevation_m": 789.7,
+    "slope_permille": 9.2
+  },
+  {
+    "real_m": 5900296.8,
+    "elevation_m": 791.5,
+    "slope_permille": 9.2
+  },
+  {
+    "real_m": 5900496.6,
+    "elevation_m": 793.3,
+    "slope_permille": 9.2
+  },
+  {
+    "real_m": 5900696.399999999,
+    "elevation_m": 795.2,
+    "slope_permille": 9.2
+  },
+  {
+    "real_m": 5900896.2,
+    "elevation_m": 797.0,
+    "slope_permille": 9.2
+  },
+  {
+    "real_m": 5901096.0,
+    "elevation_m": 798.9,
+    "slope_permille": 9.2
+  },
+  {
+    "real_m": 5901295.8,
+    "elevation_m": 800.7,
+    "slope_permille": 3.8
+  },
+  {
+    "real_m": 5901495.600000001,
+    "elevation_m": 801.5,
+    "slope_permille": -5.3
+  },
+  {
+    "real_m": 5901695.399999999,
+    "elevation_m": 800.4,
+    "slope_permille": -9.2
+  },
+  {
+    "real_m": 5901895.2,
+    "elevation_m": 798.6,
+    "slope_permille": -8.5
+  },
+  {
+    "real_m": 5902095.0,
+    "elevation_m": 796.9,
+    "slope_permille": -6.0
+  },
+  {
+    "real_m": 5902294.8,
+    "elevation_m": 795.7,
+    "slope_permille": -3.9
+  },
+  {
+    "real_m": 5902494.6,
+    "elevation_m": 795.0,
+    "slope_permille": -3.1
+  },
+  {
+    "real_m": 5902694.4,
+    "elevation_m": 794.4,
+    "slope_permille": 2.8
+  },
+  {
+    "real_m": 5902894.2,
+    "elevation_m": 795.0,
+    "slope_permille": -6.0
+  },
+  {
+    "real_m": 5903094.0,
+    "elevation_m": 793.8,
+    "slope_permille": -6.4
+  },
+  {
+    "real_m": 5903293.800000001,
+    "elevation_m": 792.6,
+    "slope_permille": -6.4
+  },
+  {
+    "real_m": 5903493.6,
+    "elevation_m": 791.3,
+    "slope_permille": -6.4
+  },
+  {
+    "real_m": 5903693.4,
+    "elevation_m": 790.0,
+    "slope_permille": -6.7
+  },
+  {
+    "real_m": 5903893.2,
+    "elevation_m": 788.7,
+    "slope_permille": -8.0
+  },
+  {
+    "real_m": 5904093.0,
+    "elevation_m": 787.0,
+    "slope_permille": -8.0
+  },
+  {
+    "real_m": 5904292.8,
+    "elevation_m": 785.4,
+    "slope_permille": -8.0
+  },
+  {
+    "real_m": 5904492.600000001,
+    "elevation_m": 783.8,
+    "slope_permille": -8.0
+  },
+  {
+    "real_m": 5904692.4,
+    "elevation_m": 782.2,
+    "slope_permille": -6.3
+  },
+  {
+    "real_m": 5904892.2,
+    "elevation_m": 780.9,
+    "slope_permille": 0.8
+  },
+  {
+    "real_m": 5905092.000000001,
+    "elevation_m": 781.1,
+    "slope_permille": 4.1
+  },
+  {
+    "real_m": 5905291.8,
+    "elevation_m": 781.9,
+    "slope_permille": 4.1
+  },
+  {
+    "real_m": 5905491.600000001,
+    "elevation_m": 782.7,
+    "slope_permille": 6.4
+  },
+  {
+    "real_m": 5905691.399999999,
+    "elevation_m": 784.0,
+    "slope_permille": 5.9
+  },
+  {
+    "real_m": 5905891.2,
+    "elevation_m": 785.2,
+    "slope_permille": -5.9
+  },
+  {
+    "real_m": 5906091.0,
+    "elevation_m": 784.0,
+    "slope_permille": -8.5
+  },
+  {
+    "real_m": 5906290.8,
+    "elevation_m": 782.3,
+    "slope_permille": -8.9
+  },
+  {
+    "real_m": 5906490.6,
+    "elevation_m": 780.5,
+    "slope_permille": -1.7
+  },
+  {
+    "real_m": 5906690.4,
+    "elevation_m": 780.2,
+    "slope_permille": 0.2
+  },
+  {
+    "real_m": 5906890.2,
+    "elevation_m": 780.2,
+    "slope_permille": -0.9
+  },
+  {
+    "real_m": 5907090.0,
+    "elevation_m": 780.0,
+    "slope_permille": 2.5
+  },
+  {
+    "real_m": 5907289.800000001,
+    "elevation_m": 780.5,
+    "slope_permille": 1.7
+  },
+  {
+    "real_m": 5907489.6,
+    "elevation_m": 780.9,
+    "slope_permille": 1.1
+  },
+  {
+    "real_m": 5907689.4,
+    "elevation_m": 781.1,
+    "slope_permille": 1.9
+  },
+  {
+    "real_m": 5907889.2,
+    "elevation_m": 781.5,
+    "slope_permille": 1.8
+  },
+  {
+    "real_m": 5908089.0,
+    "elevation_m": 781.8,
+    "slope_permille": 1.2
+  },
+  {
+    "real_m": 5908288.8,
+    "elevation_m": 782.1,
+    "slope_permille": 7.9
+  },
+  {
+    "real_m": 5908488.600000001,
+    "elevation_m": 783.6,
+    "slope_permille": 7.9
+  },
+  {
+    "real_m": 5908688.4,
+    "elevation_m": 785.2,
+    "slope_permille": 7.9
+  },
+  {
+    "real_m": 5908888.2,
+    "elevation_m": 786.8,
+    "slope_permille": 3.3
+  },
+  {
+    "real_m": 5909088.000000001,
+    "elevation_m": 787.5,
+    "slope_permille": 0.4
+  },
+  {
+    "real_m": 5909287.8,
+    "elevation_m": 787.5,
+    "slope_permille": -0.9
+  },
+  {
+    "real_m": 5909487.600000001,
+    "elevation_m": 787.4,
+    "slope_permille": -0.9
+  },
+  {
+    "real_m": 5909687.4,
+    "elevation_m": 787.2,
+    "slope_permille": -0.9
+  },
+  {
+    "real_m": 5909887.2,
+    "elevation_m": 787.0,
+    "slope_permille": -0.9
+  },
+  {
+    "real_m": 5910087.0,
+    "elevation_m": 786.8,
+    "slope_permille": -3.5
+  },
+  {
+    "real_m": 5910287.201266301,
+    "elevation_m": 786.1,
+    "slope_permille": -4.5
+  },
+  {
+    "real_m": 5910487.402532602,
+    "elevation_m": 785.2,
+    "slope_permille": -4.5
+  },
+  {
+    "real_m": 5910687.603798903,
+    "elevation_m": 784.3,
+    "slope_permille": 1.0
+  },
+  {
+    "real_m": 5910887.805065202,
+    "elevation_m": 784.5,
+    "slope_permille": 1.2
+  },
+  {
+    "real_m": 5911088.006331502,
+    "elevation_m": 784.7,
+    "slope_permille": -1.9
+  },
+  {
+    "real_m": 5911288.207597803,
+    "elevation_m": 784.4,
+    "slope_permille": -0.9
+  },
+  {
+    "real_m": 5911488.408864104,
+    "elevation_m": 784.2,
+    "slope_permille": 0.6
+  },
+  {
+    "real_m": 5911688.610130404,
+    "elevation_m": 784.4,
+    "slope_permille": 2.7
+  },
+  {
+    "real_m": 5911888.811396705,
+    "elevation_m": 784.9,
+    "slope_permille": 4.3
+  },
+  {
+    "real_m": 5912089.012663005,
+    "elevation_m": 785.9,
+    "slope_permille": 8.2
+  },
+  {
+    "real_m": 5912289.213929306,
+    "elevation_m": 787.6,
+    "slope_permille": 8.2
+  },
+  {
+    "real_m": 5912489.415195606,
+    "elevation_m": 789.3,
+    "slope_permille": 8.2
+  },
+  {
+    "real_m": 5912689.616461907,
+    "elevation_m": 791.1,
+    "slope_permille": 2.0
+  },
+  {
+    "real_m": 5912889.817728207,
+    "elevation_m": 791.5,
+    "slope_permille": -2.8
+  },
+  {
+    "real_m": 5913090.018994507,
+    "elevation_m": 791.0,
+    "slope_permille": -6.3
+  },
+  {
+    "real_m": 5913290.220260808,
+    "elevation_m": 789.8,
+    "slope_permille": -7.0
+  },
+  {
+    "real_m": 5913490.421527108,
+    "elevation_m": 788.5,
+    "slope_permille": -4.4
+  },
+  {
+    "real_m": 5913690.622793409,
+    "elevation_m": 787.6,
+    "slope_permille": -2.4
+  },
+  {
+    "real_m": 5913890.824059709,
+    "elevation_m": 787.2,
+    "slope_permille": 0.2
+  },
+  {
+    "real_m": 5914091.02532601,
+    "elevation_m": 787.2,
+    "slope_permille": 1.1
+  },
+  {
+    "real_m": 5914291.226592311,
+    "elevation_m": 787.4,
+    "slope_permille": 1.1
+  },
+  {
+    "real_m": 5914491.427858612,
+    "elevation_m": 787.7,
+    "slope_permille": 1.1
+  },
+  {
+    "real_m": 5914691.629124911,
+    "elevation_m": 787.9,
+    "slope_permille": -1.8
+  },
+  {
+    "real_m": 5914891.830391211,
+    "elevation_m": 787.5,
+    "slope_permille": -2.4
+  },
+  {
+    "real_m": 5915092.031657512,
+    "elevation_m": 787.0,
+    "slope_permille": -0.3
+  },
+  {
+    "real_m": 5915292.232923812,
+    "elevation_m": 787.0,
+    "slope_permille": 2.1
+  },
+  {
+    "real_m": 5915492.434190113,
+    "elevation_m": 787.4,
+    "slope_permille": 4.2
+  },
+  {
+    "real_m": 5915692.635456414,
+    "elevation_m": 788.2,
+    "slope_permille": 7.4
+  },
+  {
+    "real_m": 5915892.836722715,
+    "elevation_m": 789.7,
+    "slope_permille": 7.1
+  },
+  {
+    "real_m": 5916093.037989014,
+    "elevation_m": 791.1,
+    "slope_permille": -1.9
+  },
+  {
+    "real_m": 5916293.239255315,
+    "elevation_m": 790.8,
+    "slope_permille": -1.9
+  },
+  {
+    "real_m": 5916493.440521616,
+    "elevation_m": 790.4,
+    "slope_permille": -0.8
+  },
+  {
+    "real_m": 5916693.641787916,
+    "elevation_m": 790.2,
+    "slope_permille": 2.7
+  },
+  {
+    "real_m": 5916893.843054216,
+    "elevation_m": 790.8,
+    "slope_permille": 2.7
+  },
+  {
+    "real_m": 5917094.044320517,
+    "elevation_m": 791.3,
+    "slope_permille": 5.5
+  },
+  {
+    "real_m": 5917294.245586817,
+    "elevation_m": 792.4,
+    "slope_permille": 6.1
+  },
+  {
+    "real_m": 5917494.446853118,
+    "elevation_m": 793.6,
+    "slope_permille": 8.5
+  },
+  {
+    "real_m": 5917694.648119418,
+    "elevation_m": 795.3,
+    "slope_permille": 6.4
+  },
+  {
+    "real_m": 5917894.849385719,
+    "elevation_m": 796.6,
+    "slope_permille": 6.3
+  },
+  {
+    "real_m": 5918095.05065202,
+    "elevation_m": 797.8,
+    "slope_permille": 8.6
+  },
+  {
+    "real_m": 5918295.25191832,
+    "elevation_m": 799.5,
+    "slope_permille": 5.2
+  },
+  {
+    "real_m": 5918495.4531846205,
+    "elevation_m": 800.6,
+    "slope_permille": -4.4
+  },
+  {
+    "real_m": 5918695.65445092,
+    "elevation_m": 799.7,
+    "slope_permille": -5.0
+  },
+  {
+    "real_m": 5918895.855717221,
+    "elevation_m": 798.7,
+    "slope_permille": -9.3
+  },
+  {
+    "real_m": 5919096.056983521,
+    "elevation_m": 796.8,
+    "slope_permille": -8.7
+  },
+  {
+    "real_m": 5919296.258249822,
+    "elevation_m": 795.1,
+    "slope_permille": -4.7
+  },
+  {
+    "real_m": 5919496.459516123,
+    "elevation_m": 794.2,
+    "slope_permille": -4.2
+  },
+  {
+    "real_m": 5919696.660782424,
+    "elevation_m": 793.4,
+    "slope_permille": -5.5
+  },
+  {
+    "real_m": 5919896.862048724,
+    "elevation_m": 792.3,
+    "slope_permille": -3.6
+  },
+  {
+    "real_m": 5920097.063315024,
+    "elevation_m": 791.6,
+    "slope_permille": -0.2
+  },
+  {
+    "real_m": 5920297.2645813245,
+    "elevation_m": 791.5,
+    "slope_permille": -4.5
+  },
+  {
+    "real_m": 5920497.4658476245,
+    "elevation_m": 790.6,
+    "slope_permille": -0.8
+  },
+  {
+    "real_m": 5920697.667113925,
+    "elevation_m": 790.5,
+    "slope_permille": -0.8
+  },
+  {
+    "real_m": 5920897.868380226,
+    "elevation_m": 790.3,
+    "slope_permille": 3.4
+  },
+  {
+    "real_m": 5921098.069646527,
+    "elevation_m": 791.0,
+    "slope_permille": 0.1
+  },
+  {
+    "real_m": 5921298.270912826,
+    "elevation_m": 791.0,
+    "slope_permille": -4.0
+  },
+  {
+    "real_m": 5921498.472179127,
+    "elevation_m": 790.2,
+    "slope_permille": 0.4
+  },
+  {
+    "real_m": 5921698.673445428,
+    "elevation_m": 790.3,
+    "slope_permille": 6.7
+  },
+  {
+    "real_m": 5921898.874711729,
+    "elevation_m": 791.7,
+    "slope_permille": 0.8
+  },
+  {
+    "real_m": 5922099.075978029,
+    "elevation_m": 791.8,
+    "slope_permille": 2.0
+  },
+  {
+    "real_m": 5922299.277244329,
+    "elevation_m": 792.2,
+    "slope_permille": 3.8
+  },
+  {
+    "real_m": 5922499.47851063,
+    "elevation_m": 793.0,
+    "slope_permille": 2.6
+  },
+  {
+    "real_m": 5922699.679776929,
+    "elevation_m": 793.5,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5922899.88104323,
+    "elevation_m": 793.5,
+    "slope_permille": 1.5
+  },
+  {
+    "real_m": 5923100.082309531,
+    "elevation_m": 793.8,
+    "slope_permille": 6.5
+  },
+  {
+    "real_m": 5923300.283575832,
+    "elevation_m": 795.2,
+    "slope_permille": 8.5
+  },
+  {
+    "real_m": 5923500.484842132,
+    "elevation_m": 796.9,
+    "slope_permille": 8.5
+  },
+  {
+    "real_m": 5923700.686108433,
+    "elevation_m": 798.6,
+    "slope_permille": 5.0
+  },
+  {
+    "real_m": 5923900.887374733,
+    "elevation_m": 799.6,
+    "slope_permille": 6.6
+  },
+  {
+    "real_m": 5924101.0886410335,
+    "elevation_m": 801.0,
+    "slope_permille": 7.0
+  },
+  {
+    "real_m": 5924301.289907333,
+    "elevation_m": 802.4,
+    "slope_permille": 7.0
+  },
+  {
+    "real_m": 5924501.491173634,
+    "elevation_m": 803.8,
+    "slope_permille": 5.8
+  },
+  {
+    "real_m": 5924701.692439935,
+    "elevation_m": 804.9,
+    "slope_permille": 3.1
+  },
+  {
+    "real_m": 5924901.893706236,
+    "elevation_m": 805.5,
+    "slope_permille": -1.2
+  },
+  {
+    "real_m": 5925102.094972536,
+    "elevation_m": 805.2,
+    "slope_permille": 3.6
+  },
+  {
+    "real_m": 5925302.296238836,
+    "elevation_m": 805.9,
+    "slope_permille": 5.8
+  },
+  {
+    "real_m": 5925502.497505137,
+    "elevation_m": 807.1,
+    "slope_permille": 5.8
+  },
+  {
+    "real_m": 5925702.698771437,
+    "elevation_m": 808.3,
+    "slope_permille": 1.4
+  },
+  {
+    "real_m": 5925902.900037738,
+    "elevation_m": 808.6,
+    "slope_permille": 5.9
+  },
+  {
+    "real_m": 5926103.101304038,
+    "elevation_m": 809.8,
+    "slope_permille": 4.8
+  },
+  {
+    "real_m": 5926303.302570339,
+    "elevation_m": 810.8,
+    "slope_permille": -2.9
+  },
+  {
+    "real_m": 5926503.503836638,
+    "elevation_m": 810.2,
+    "slope_permille": -2.9
+  },
+  {
+    "real_m": 5926703.705102939,
+    "elevation_m": 809.6,
+    "slope_permille": -4.1
+  },
+  {
+    "real_m": 5926903.90636924,
+    "elevation_m": 808.8,
+    "slope_permille": -7.6
+  },
+  {
+    "real_m": 5927104.107635541,
+    "elevation_m": 807.3,
+    "slope_permille": -7.6
+  },
+  {
+    "real_m": 5927304.308901841,
+    "elevation_m": 805.8,
+    "slope_permille": -10.2
+  },
+  {
+    "real_m": 5927504.510168142,
+    "elevation_m": 803.8,
+    "slope_permille": -8.1
+  },
+  {
+    "real_m": 5927704.711434443,
+    "elevation_m": 802.1,
+    "slope_permille": 9.4
+  },
+  {
+    "real_m": 5927904.912700742,
+    "elevation_m": 804.0,
+    "slope_permille": 9.7
+  },
+  {
+    "real_m": 5928105.113967042,
+    "elevation_m": 806.0,
+    "slope_permille": 6.8
+  },
+  {
+    "real_m": 5928305.315233343,
+    "elevation_m": 807.3,
+    "slope_permille": 5.4
+  },
+  {
+    "real_m": 5928505.516499644,
+    "elevation_m": 808.4,
+    "slope_permille": 0.7
+  },
+  {
+    "real_m": 5928705.717765944,
+    "elevation_m": 808.6,
+    "slope_permille": 4.4
+  },
+  {
+    "real_m": 5928905.919032245,
+    "elevation_m": 809.5,
+    "slope_permille": 7.6
+  },
+  {
+    "real_m": 5929106.120298545,
+    "elevation_m": 811.0,
+    "slope_permille": 9.9
+  },
+  {
+    "real_m": 5929306.321564846,
+    "elevation_m": 813.0,
+    "slope_permille": 5.5
+  },
+  {
+    "real_m": 5929506.522831146,
+    "elevation_m": 814.2,
+    "slope_permille": 0.0
+  },
+  {
+    "real_m": 5929706.724097447,
+    "elevation_m": 814.2,
+    "slope_permille": -3.0
+  },
+  {
+    "real_m": 5929906.925363747,
+    "elevation_m": 813.7,
+    "slope_permille": -1.9
+  },
+  {
+    "real_m": 5930107.126630047,
+    "elevation_m": 813.4,
+    "slope_permille": -1.6
+  },
+  {
+    "real_m": 5930307.327896348,
+    "elevation_m": 813.1,
+    "slope_permille": -5.4
+  },
+  {
+    "real_m": 5930507.529162648,
+    "elevation_m": 812.1,
+    "slope_permille": -2.0
+  },
+  {
+    "real_m": 5930707.730428949,
+    "elevation_m": 811.7,
+    "slope_permille": -0.1
+  },
+  {
+    "real_m": 5930907.931695249,
+    "elevation_m": 811.7,
+    "slope_permille": -3.5
+  },
+  {
+    "real_m": 5931108.13296155,
+    "elevation_m": 811.0,
+    "slope_permille": 3.3
+  },
+  {
+    "real_m": 5931308.334227851,
+    "elevation_m": 811.7,
+    "slope_permille": 6.4
+  },
+  {
+    "real_m": 5931508.5354941515,
+    "elevation_m": 813.0,
+    "slope_permille": 2.3
+  },
+  {
+    "real_m": 5931708.7367604505,
+    "elevation_m": 813.5,
+    "slope_permille": -2.9
+  },
+  {
+    "real_m": 5931908.938026751,
+    "elevation_m": 812.9,
+    "slope_permille": -4.5
+  },
+  {
+    "real_m": 5932109.139293052,
+    "elevation_m": 812.1,
+    "slope_permille": -4.5
+  },
+  {
+    "real_m": 5932309.340559353,
+    "elevation_m": 811.2,
+    "slope_permille": -4.5
+  },
+  {
+    "real_m": 5932509.541825653,
+    "elevation_m": 810.3,
+    "slope_permille": -7.4
+  },
+  {
+    "real_m": 5932709.743091954,
+    "elevation_m": 808.9,
+    "slope_permille": -11.0
+  },
+  {
+    "real_m": 5932909.944358255,
+    "elevation_m": 806.8,
+    "slope_permille": -11.0
+  },
+  {
+    "real_m": 5933110.145624554,
+    "elevation_m": 804.7,
+    "slope_permille": -10.8
+  },
+  {
+    "real_m": 5933310.346890855,
+    "elevation_m": 802.6,
+    "slope_permille": -5.3
+  },
+  {
+    "real_m": 5933510.5481571555,
+    "elevation_m": 801.6,
+    "slope_permille": 0.7
+  },
+  {
+    "real_m": 5933710.749423456,
+    "elevation_m": 801.8,
+    "slope_permille": 1.3
+  },
+  {
     "real_m": 5933850.0,
     "elevation_m": 800.9,
     "slope_permille": 0.6
