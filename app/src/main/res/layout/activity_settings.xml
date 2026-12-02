@@ -324,6 +324,15 @@
                 android:layout_marginBottom="10dp"
                 android:background="#222222" />
 
+            <!-- Ветка Карымская — Борзя — машинист: "её один раз переключил, и в принципе больше
+                 не надо... делаем ее где-то в меню". По умолчанию всегда "Чернышевск" (сам текст
+                 кнопки показывает текущее положение, как у К1/К2/К3 в шапке). -->
+            <Button
+                android:id="@+id/settingsBranchButton"
+                style="@style/MenuButton"
+                android:layout_width="match_parent"
+                android:text="Маршрут: Чернышевск" />
+
             <!-- "База данных" — машинист: "чтобы она теперь была в настройках в самом низу". -->
             <Button
                 android:id="@+id/settingsDatabaseButton"

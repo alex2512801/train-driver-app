@@ -1,0 +1,402 @@
+[
+  {
+    "segment": "Карымская — Чернышевск-Забайкальский",
+    "direction": "чётное",
+    "source": "Крм-Чернышевск.pdf",
+    "name": "Карымская",
+    "km": 6296,
+    "pk": 2
+  },
+  {
+    "segment": "Карымская — Чернышевск-Забайкальский",
+    "direction": "чётное",
+    "source": "Крм-Чернышевск.pdf",
+    "name": "Тарская",
+    "km": 6306,
+    "pk": 6
+  },
+  {
+    "segment": "Карымская — Чернышевск-Забайкальский",
+    "direction": "нечётное",
+    "source": "Чернышевск-Крм.pdf",
+    "name": "Карымская",
+    "km": 6295,
+    "pk": 2
+  },
+  {
+    "segment": "Карымская — Чернышевск-Забайкальский",
+    "direction": "нечётное",
+    "source": "Чернышевск-Крм.pdf",
+    "name": "Тарская",
+    "km": 6307,
+    "pk": 3
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Адриановка",
+    "km": 6314,
+    "pk": 10
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Адриановка",
+    "km": 6314,
+    "pk": 10
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Седловой",
+    "km": 6330,
+    "pk": 6
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Седловой",
+    "km": 6330,
+    "pk": 6
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Бурятская",
+    "km": 6345,
+    "pk": 1
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Бурятская",
+    "km": 6345,
+    "pk": 1
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Могойтуй",
+    "km": 6371,
+    "pk": 6
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Могойтуй",
+    "km": 6371,
+    "pk": 6
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Остречная",
+    "km": 6385,
+    "pk": 3
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Остречная",
+    "km": 6385,
+    "pk": 3
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Ага",
+    "km": 6394,
+    "pk": 2
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Ага",
+    "km": 6394,
+    "pk": 2
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "разъезд №71",
+    "km": 6406,
+    "pk": 4
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "разъезд №71",
+    "km": 6406,
+    "pk": 4
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Булак",
+    "km": 6418,
+    "pk": 7
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Булак",
+    "km": 6418,
+    "pk": 7
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Степь",
+    "km": 6423,
+    "pk": 9
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Степь",
+    "km": 6423,
+    "pk": 9
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "разъезд №72",
+    "km": 6429,
+    "pk": 10
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "разъезд №72",
+    "km": 6429,
+    "pk": 10
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Оловянная",
+    "km": 6442,
+    "pk": 7
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Оловянная",
+    "km": 6442,
+    "pk": 7
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Ясногорск-Забайкальский",
+    "km": 6454,
+    "pk": 8
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Ясногорск-Забайкальский",
+    "km": 6454,
+    "pk": 8
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Ясная",
+    "km": 6463,
+    "pk": 4
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Ясная",
+    "km": 6463,
+    "pk": 4
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "разъезд №75",
+    "km": 6470,
+    "pk": 1
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "разъезд №75",
+    "km": 6470,
+    "pk": 1
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Бырка",
+    "km": 6479,
+    "pk": 1
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Бырка",
+    "km": 6479,
+    "pk": 1
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Мирная",
+    "km": 6486,
+    "pk": 4
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Мирная",
+    "km": 6486,
+    "pk": 4
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Безречная",
+    "km": 6495,
+    "pk": 10
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Безречная",
+    "km": 6495,
+    "pk": 10
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "разъезд №114",
+    "km": 6501,
+    "pk": 3
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "разъезд №114",
+    "km": 6501,
+    "pk": 3
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Хадабулак",
+    "km": 6509,
+    "pk": 4
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Хадабулак",
+    "km": 6509,
+    "pk": 4
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Шахтерская",
+    "km": 6518,
+    "pk": 2
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Шахтерская",
+    "km": 6518,
+    "pk": 2
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Шерловая",
+    "km": 6524,
+    "pk": 8
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Шерловая",
+    "km": 6524,
+    "pk": 8
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Зун-Торей",
+    "km": 6535,
+    "pk": 9
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Зун-Торей",
+    "km": 6535,
+    "pk": 9
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "чётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Борзя",
+    "km": 6542,
+    "pk": 1
+  },
+  {
+    "segment": "Карымская — Борзя",
+    "direction": "нечётное",
+    "source": "ZB7_karymskaya_borzya.json + машинист (список станций по памяти)",
+    "name": "Борзя",
+    "km": 6542,
+    "pk": 1
+  }
+]

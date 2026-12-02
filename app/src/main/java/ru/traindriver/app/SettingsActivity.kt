@@ -9,6 +9,7 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
 import androidx.appcompat.app.AppCompatActivity
+import ru.traindriver.app.route.RouteBranchStore
 import ru.traindriver.app.route.VoiceSettings
 import ru.traindriver.app.route.VoiceSettingsStore
 
@@ -133,6 +134,19 @@ class SettingsActivity : AppCompatActivity() {
         }
         for (input in orderedInputs) input.addTextChangedListener(watcher)
         setActive(0)
+
+        // Ветка Карымская — Борзя — переключается редко, см. doc-комментарий у RouteBranchStore.
+        // Подпись кнопки сразу показывает текущее положение — MainActivity подхватит смену при
+        // следующем onResume (возврат из "Настроек"), без отдельного механизма передачи обратно.
+        val branchButton = findViewById<Button>(R.id.settingsBranchButton)
+        fun refreshBranchButton() {
+            branchButton.text = if (RouteBranchStore.borzyaBranch) "Маршрут: Борзя" else "Маршрут: Чернышевск"
+        }
+        refreshBranchButton()
+        branchButton.setOnClickListener {
+            RouteBranchStore.borzyaBranch = !RouteBranchStore.borzyaBranch
+            refreshBranchButton()
+        }
 
         findViewById<Button>(R.id.settingsDatabaseButton).setOnClickListener {
             startActivity(Intent(this, DatabaseActivity::class.java))

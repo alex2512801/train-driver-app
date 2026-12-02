@@ -70,6 +70,7 @@ import ru.traindriver.app.route.RestrictionAwareSpeedResolver
 import ru.traindriver.app.route.RestrictionsStore
 import ru.traindriver.app.route.RouteAnchorAssetLoader
 import ru.traindriver.app.route.RouteAssetLoader
+import ru.traindriver.app.route.RouteBranchStore
 import ru.traindriver.app.route.RouteTrack
 import ru.traindriver.app.route.RouteVariant
 import ru.traindriver.app.route.Signal
@@ -247,6 +248,37 @@ class MainActivity : AppCompatActivity() {
         RouteVariant.K1 -> "К1"
         RouteVariant.K2 -> "К2"
         RouteVariant.K3 -> "К3"
+    }
+
+    // Ветка на Борзю (перегон Карымская — Борзя, бригада уходит на неё после Тарской, вместо
+    // того чтобы продолжать на Чернышевск) — переключается РЕДКО (один раз за поездку, не в
+    // движении у самой развилки), поэтому кнопка не в шапке, а в "Настройках" (SettingsActivity),
+    // см. doc-комментарий у reloadRouteData про BORZYA_FORK_M. Сам флаг — в RouteBranchStore
+    // (отдельная Activity, тот же процесс, см. doc-комментарий там), а не отдельное поле здесь,
+    // чтобы переключение в "Настройках" подхватывалось тут же при возврате (onResume ->
+    // reloadRouteData).
+    private var borzyaBranch: Boolean
+        get() = RouteBranchStore.borzyaBranch
+        set(value) {
+            RouteBranchStore.borzyaBranch = value
+        }
+
+    companion object {
+        // За Тарской (км ~6306-6309 по главной линии, и там же по данным ветки) км-нумерация
+        // продолжается независимо на каждом направлении — один и тот же км дальше означает
+        // РАЗНЫЕ физические места (машинист подтвердил на примерах: 6336-6345 — это Урульга на
+        // главной линии, но Седловой/Бурятская на ветке). GPS-линия/рельеф/станции (route_borzya*,
+        // track_relief_borzya.json, track_stations_borzya.json) и сигналы неправильного пути
+        // (track_signals_borzya.json) для ветки — свои отдельные файлы, подменяющие основные
+        // целиком при borzyaBranch==true. А вот остальные km-привязанные категории (скорости,
+        // переезды, КТСМ, пробы тормозов, нейтральные вставки, обрывные места, осмотр поезда,
+        // блок-посты, жёлтые сигналы, оповещения о станциях) своих данных по ветке пока вообще
+        // не имеют (машинист проверил сам: "скорости есть только до Оловянной... пробы тормозов
+        // тоже... дальше нету") — используем main-датасет ТОЛЬКО до развилки (иначе показали бы
+        // то, что относится к главной линии, как будто это относится к ветке — хуже, чем просто
+        // ничего не показать, машинист явно согласился на такой пробел: "все, что есть,
+        // использую... в чём проблема?").
+        private const val BORZYA_FORK_M = 6310000.0
     }
 
     // По тапу на координату (см. onCreate) переключается обычный км+пк / формат КЛУБ-У.
@@ -1133,6 +1165,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** См. doc-комментарий у [BORZYA_FORK_M] — категории без своих данных по ветке остаются
+     *  main-датасетом, но только до развилки: дальше это уже не "то же самое место". */
+    private fun <T> List<T>.cappedAtForkIfBorzya(chainageOf: (T) -> Double): List<T> =
+        if (borzyaBranch) filter { chainageOf(it) < BORZYA_FORK_M } else this
+
     /**
      * (Пере)читает ВСЕ справочные данные (сигналы/станции/скорости/КТСМ/переезды/... — всё, что
      * можно обновить через "База данных", см. DataOverrideStore.Category) и применяет их — к
@@ -1145,30 +1182,61 @@ class MainActivity : AppCompatActivity() {
      * файл (см. doc-комментарий у stations выше про то, почему это больше не "by lazy").
      */
     private fun reloadRouteData() {
-        stations = StationAssetLoader.loadStations(this)
-        signals = SignalAssetLoader.loadSignals(this)
-        blockPosts = BlockPostAssetLoader.loadBlockPosts(this)
-        relief = ReliefAssetLoader.loadRelief(this)
-        crossings = CrossingAssetLoader.loadCrossings(this)
-        airGaps = AirGapAssetLoader.loadAirGaps(this)
-        washouts = WashoutAssetLoader.loadWashouts(this)
-        neutralInserts = NeutralInsertAssetLoader.loadNeutralInserts(this)
-        brakeTests = BrakeTestAssetLoader.loadBrakeTests(this)
-        ktsmPoints = KtsmAssetLoader.loadKtsm(this)
+        stations = if (borzyaBranch) {
+            StationAssetLoader.loadStations(this, "track_stations_borzya.json")
+        } else {
+            StationAssetLoader.loadStations(this)
+        }
+        signals = if (borzyaBranch) {
+            // Основные (track=null) сигналы главной линии — только до развилки (та же логика,
+            // что у cappedAtForkIfBorzya, но сигналы попадают в список уже решёнными по
+            // isVisibleFor/effectiveDirection позже, так что фильтруем здесь явно). "Неправ"-
+            // сигналы ветки — из своего файла, целиком (у них своя км-нумерация за развилкой,
+            // машинист: "я тебе их отправлю по неправильному, по правильному пути").
+            SignalAssetLoader.loadSignals(this).cappedAtForkIfBorzya { it.chainageM } +
+                SignalAssetLoader.loadSignals(this, "track_signals_borzya.json")
+        } else {
+            SignalAssetLoader.loadSignals(this)
+        }
+        blockPosts = BlockPostAssetLoader.loadBlockPosts(this).cappedAtForkIfBorzya { it.chainageM }
+        relief = if (borzyaBranch) {
+            ReliefAssetLoader.loadRelief(this, "track_relief_borzya.json")
+        } else {
+            ReliefAssetLoader.loadRelief(this)
+        }
+        crossings = CrossingAssetLoader.loadCrossings(this).cappedAtForkIfBorzya { it.chainageM }
+        airGaps = AirGapAssetLoader.loadAirGaps(this).cappedAtForkIfBorzya { it.chainageM }
+        washouts = WashoutAssetLoader.loadWashouts(this).cappedAtForkIfBorzya { it.chainageM }
+        neutralInserts = NeutralInsertAssetLoader.loadNeutralInserts(this).cappedAtForkIfBorzya { it.chainageM }
+        brakeTests = BrakeTestAssetLoader.loadBrakeTests(this).cappedAtForkIfBorzya { it.chainageM }
+        ktsmPoints = KtsmAssetLoader.loadKtsm(this).cappedAtForkIfBorzya { it.chainageM }
         yellowSignalWarnings = YellowSignalWarningAssetLoader.loadYellowSignalWarnings(this, signals)
+            .cappedAtForkIfBorzya { it.chainageM }
         stationAnnouncements = StationAnnouncementAssetLoader.loadStationAnnouncements(this)
+            .cappedAtForkIfBorzya { it.chainageM }
         trainInspectionPoints = TrainInspectionAssetLoader.loadTrainInspectionPoints(this)
+            .cappedAtForkIfBorzya { it.chainageM }
 
         // Калибровка — кусочно-линейная по опорным точкам (см. doc-комментарий класса
         // RouteTrack) — оба файла (линия маршрута и опорные точки) пересчитываются друг
         // относительно друга заново при каждой загрузке, так что обновление ЛЮБОГО из них
-        // через "База данных" остаётся согласованным само по себе.
-        routeTrack = RouteTrack(
+        // через "База данных" остаётся согласованным само по себе. route_borzya*.json уже
+        // содержат общий участок (ПЗВ — Карымская) целиком, см. doc-комментарий у
+        // [BORZYA_FORK_M] — отдельного склеивания здесь не нужно.
+        routeTrack = if (borzyaBranch) {
+            RouteTrack(
+                rawPoints = RouteAssetLoader.loadLatLonList(this, "route_borzya.json"),
+                anchors = RouteAnchorAssetLoader.loadAnchors(this, "route_borzya_anchors.json")
+            )
+        } else RouteTrack(
             rawPoints = RouteAssetLoader.loadLatLonList(this, RouteTrack.MAIN_ROUTE_ASSET),
             anchors = RouteAnchorAssetLoader.loadAnchors(this, RouteTrack.MAIN_ANCHORS_ASSET)
         )
 
-        speedLimits = SpeedLimitAssetLoader.loadSpeedLimits(this)
+        // SpeedLimit хранит startM/endM, а не chainageM — свой фильтр, не cappedAtForkIfBorzya.
+        speedLimits = SpeedLimitAssetLoader.loadSpeedLimits(this).let { all ->
+            if (borzyaBranch) all.filter { it.startM < BORZYA_FORK_M && it.endM < BORZYA_FORK_M } else all
+        }
         speedLimitResolver = SpeedLimitResolver(speedLimits)
 
         trackProfileView.setSpeedLimits(speedLimits)
