@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.SoundPool
 import ru.traindriver.app.R
+import ru.traindriver.app.route.BrakeTestSpeedRange
 
 /**
  * Голосовые оповещения (женский голос, ТЗ раздел 6) — короткие mp3, записанные машинистом,
@@ -76,19 +77,28 @@ class VoiceAnnouncer(private val context: Context) {
         return if (id != 0) id else null
     }
 
-    /** "[announcement] со скорости A Б километров в час" — по одной фразе на каждый диапазон
-     *  (машинист: "впереди проба тормозов со скорости 45-50 км/ч", см. doc-комментарий у
-     *  BrakeTest.validSpeedRangesKmh), подряд без паузы, если диапазонов несколько. Диапазон,
-     *  для которого хотя бы одно число не записано, целиком пропускается — лучше без одного
+    /** "[announcement] (с главного/с бокового) со скорости A Б километров в час" — по одной
+     *  фразе на каждый диапазон (машинист: "впереди проба тормозов со скорости 45-50 км/ч", а
+     *  на Туринской — "с главного со скорости 45-50, с бокового 40 км в час", см. doc-
+     *  комментарий у BrakeTestSpeedRange), подряд без паузы, если диапазонов несколько.
+     *  [BrakeTestSpeedRange.track] — null (путь не важен, обычный случай) пропускает "с
+     *  главного/с бокового" совсем; range.first == range.last (одно число, не диапазон) говорит
+     *  его один раз, без повтора ("с бокового 40", не "с бокового 40 40"). Диапазон, для
+     *  которого хотя бы одно число не записано, целиком пропускается — лучше без одного
      *  диапазона, чем оборванная на середине фраза. */
-    fun playWithSpeedRanges(announcement: Announcement, ranges: List<IntRange>) {
+    fun playWithSpeedRanges(announcement: Announcement, ranges: List<BrakeTestSpeedRange>) {
         val resIds = mutableListOf(announcement.rawResId)
-        for (range in ranges) {
+        for (speedRange in ranges) {
+            val range = speedRange.range
             val fromId = numberResId(range.first) ?: continue
-            val toId = numberResId(range.last) ?: continue
+            val toId = if (range.first == range.last) null else numberResId(range.last) ?: continue
+            when (speedRange.track) {
+                "main" -> resIds += R.raw.announce_from_main_track
+                "side" -> resIds += R.raw.announce_from_side_track
+            }
             resIds += R.raw.announce_from_speed
             resIds += fromId
-            resIds += toId
+            if (toId != null) resIds += toId
             resIds += R.raw.announce_km_per_hour
         }
         playSequence(resIds)
