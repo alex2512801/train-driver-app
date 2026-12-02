@@ -140,6 +140,60 @@ class DatabaseActivity : AppCompatActivity() {
                 findViewById(R.id.routeAnchorsStatusText),
                 findViewById(R.id.routeAnchorsUpdateButton),
                 findViewById(R.id.routeAnchorsResetButton)
+            ),
+            Row(
+                DataOverrideStore.Category.ROUTE_BORZYA,
+                findViewById(R.id.routeBorzyaStatusText),
+                findViewById(R.id.routeBorzyaUpdateButton),
+                findViewById(R.id.routeBorzyaResetButton)
+            ),
+            Row(
+                DataOverrideStore.Category.ROUTE_ANCHORS_BORZYA,
+                findViewById(R.id.routeAnchorsBorzyaStatusText),
+                findViewById(R.id.routeAnchorsBorzyaUpdateButton),
+                findViewById(R.id.routeAnchorsBorzyaResetButton)
+            ),
+            Row(
+                DataOverrideStore.Category.RELIEF_BORZYA,
+                findViewById(R.id.reliefBorzyaStatusText),
+                findViewById(R.id.reliefBorzyaUpdateButton),
+                findViewById(R.id.reliefBorzyaResetButton)
+            ),
+            Row(
+                DataOverrideStore.Category.STATIONS_BORZYA,
+                findViewById(R.id.stationsBorzyaStatusText),
+                findViewById(R.id.stationsBorzyaUpdateButton),
+                findViewById(R.id.stationsBorzyaResetButton)
+            ),
+            Row(
+                DataOverrideStore.Category.SIGNALS_BORZYA,
+                findViewById(R.id.signalsBorzyaStatusText),
+                findViewById(R.id.signalsBorzyaUpdateButton),
+                findViewById(R.id.signalsBorzyaResetButton)
+            ),
+            Row(
+                DataOverrideStore.Category.AIR_GAPS_BORZYA,
+                findViewById(R.id.airGapBorzyaStatusText),
+                findViewById(R.id.airGapBorzyaUpdateButton),
+                findViewById(R.id.airGapBorzyaResetButton)
+            ),
+            Row(
+                DataOverrideStore.Category.KTSM_BORZYA,
+                findViewById(R.id.ktsmBorzyaStatusText),
+                findViewById(R.id.ktsmBorzyaUpdateButton),
+                findViewById(R.id.ktsmBorzyaResetButton)
+            ),
+            Row(
+                DataOverrideStore.Category.NEUTRAL_INSERTS_BORZYA,
+                findViewById(R.id.neutralBorzyaStatusText),
+                findViewById(R.id.neutralBorzyaUpdateButton),
+                findViewById(R.id.neutralBorzyaResetButton)
+            ),
+            Row(
+                DataOverrideStore.Category.WASHOUTS_BORZYA,
+                findViewById(R.id.washoutBorzyaStatusText),
+                findViewById(R.id.washoutBorzyaUpdateButton),
+                findViewById(R.id.washoutBorzyaResetButton)
             )
         )
 

@@ -168,6 +168,94 @@
                 <Button android:id="@+id/routeAnchorsResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
             </LinearLayout>
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="6dp"
+                android:background="#222222" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Ветка Карымская — Борзя"
+                android:textColor="#888888"
+                android:fontFamily="monospace"
+                android:textSize="13sp"
+                android:paddingBottom="4dp" />
+
+            <!-- Линия маршрута (GPS) — ветка -->
+            <LinearLayout style="@style/DatabaseRow">
+                <TextView style="@style/DatabaseRowLabel" android:text="Линия маршрута (GPS) — ветка" />
+                <TextView android:id="@+id/routeBorzyaStatusText" style="@style/DatabaseRowStatus" />
+                <Button android:id="@+id/routeBorzyaUpdateButton" style="@style/MenuButtonSmall" android:text="Обновить" />
+                <Button android:id="@+id/routeBorzyaResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
+            </LinearLayout>
+
+            <!-- Опорные точки калибровки маршрута — ветка -->
+            <LinearLayout style="@style/DatabaseRow">
+                <TextView style="@style/DatabaseRowLabel" android:text="Опорные точки калибровки — ветка" />
+                <TextView android:id="@+id/routeAnchorsBorzyaStatusText" style="@style/DatabaseRowStatus" />
+                <Button android:id="@+id/routeAnchorsBorzyaUpdateButton" style="@style/MenuButtonSmall" android:text="Обновить" />
+                <Button android:id="@+id/routeAnchorsBorzyaResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
+            </LinearLayout>
+
+            <!-- Режимная карта — ветка -->
+            <LinearLayout style="@style/DatabaseRow">
+                <TextView style="@style/DatabaseRowLabel" android:text="Режимная карта (профиль пути) — ветка" />
+                <TextView android:id="@+id/reliefBorzyaStatusText" style="@style/DatabaseRowStatus" />
+                <Button android:id="@+id/reliefBorzyaUpdateButton" style="@style/MenuButtonSmall" android:text="Обновить" />
+                <Button android:id="@+id/reliefBorzyaResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
+            </LinearLayout>
+
+            <!-- Станции — ветка -->
+            <LinearLayout style="@style/DatabaseRow">
+                <TextView style="@style/DatabaseRowLabel" android:text="Станции — ветка" />
+                <TextView android:id="@+id/stationsBorzyaStatusText" style="@style/DatabaseRowStatus" />
+                <Button android:id="@+id/stationsBorzyaUpdateButton" style="@style/MenuButtonSmall" android:text="Обновить" />
+                <Button android:id="@+id/stationsBorzyaResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
+            </LinearLayout>
+
+            <!-- Сигналы неправильного пути — ветка -->
+            <LinearLayout style="@style/DatabaseRow">
+                <TextView style="@style/DatabaseRowLabel" android:text="Сигналы неправильного пути — ветка" />
+                <TextView android:id="@+id/signalsBorzyaStatusText" style="@style/DatabaseRowStatus" />
+                <Button android:id="@+id/signalsBorzyaUpdateButton" style="@style/MenuButtonSmall" android:text="Обновить" />
+                <Button android:id="@+id/signalsBorzyaResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
+            </LinearLayout>
+
+            <!-- Воздушные промежутки — ветка -->
+            <LinearLayout style="@style/DatabaseRow">
+                <TextView style="@style/DatabaseRowLabel" android:text="Воздушные промежутки — ветка" />
+                <TextView android:id="@+id/airGapBorzyaStatusText" style="@style/DatabaseRowStatus" />
+                <Button android:id="@+id/airGapBorzyaUpdateButton" style="@style/MenuButtonSmall" android:text="Обновить" />
+                <Button android:id="@+id/airGapBorzyaResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
+            </LinearLayout>
+
+            <!-- КТСМ — ветка -->
+            <LinearLayout style="@style/DatabaseRow">
+                <TextView style="@style/DatabaseRowLabel" android:text="КТСМ — ветка" />
+                <TextView android:id="@+id/ktsmBorzyaStatusText" style="@style/DatabaseRowStatus" />
+                <Button android:id="@+id/ktsmBorzyaUpdateButton" style="@style/MenuButtonSmall" android:text="Обновить" />
+                <Button android:id="@+id/ktsmBorzyaResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
+            </LinearLayout>
+
+            <!-- Нейтральные вставки — ветка -->
+            <LinearLayout style="@style/DatabaseRow">
+                <TextView style="@style/DatabaseRowLabel" android:text="Нейтральные вставки — ветка" />
+                <TextView android:id="@+id/neutralBorzyaStatusText" style="@style/DatabaseRowStatus" />
+                <Button android:id="@+id/neutralBorzyaUpdateButton" style="@style/MenuButtonSmall" android:text="Обновить" />
+                <Button android:id="@+id/neutralBorzyaResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
+            </LinearLayout>
+
+            <!-- Обрывные места — ветка -->
+            <LinearLayout style="@style/DatabaseRow">
+                <TextView style="@style/DatabaseRowLabel" android:text="Обрывные места — ветка" />
+                <TextView android:id="@+id/washoutBorzyaStatusText" style="@style/DatabaseRowStatus" />
+                <Button android:id="@+id/washoutBorzyaUpdateButton" style="@style/MenuButtonSmall" android:text="Обновить" />
+                <Button android:id="@+id/washoutBorzyaResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
+            </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
 

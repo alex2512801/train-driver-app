@@ -45,6 +45,20 @@ object DataOverrideStore {
         TRAIN_INSPECTION("Осмотр поезда бригадой", "train_inspection.json"),
         ROUTE("Линия маршрута (GPS)", RouteTrack.MAIN_ROUTE_ASSET),
         ROUTE_ANCHORS("Опорные точки калибровки маршрута", RouteTrack.MAIN_ANCHORS_ASSET),
+
+        // Ветка Карымская — Борзя (машинист: "нужно чтобы все данные были там" — те же
+        // категории, что у главной линии, своим отдельным набором файлов, см. doc-комментарий
+        // у MainActivity.BORZYA_FORK_M/withBorzyaFile про то, почему это именно отдельные
+        // файлы, а не продолжение основных).
+        ROUTE_BORZYA("Линия маршрута (GPS) — ветка", "route_borzya.json"),
+        ROUTE_ANCHORS_BORZYA("Опорные точки калибровки — ветка", "route_borzya_anchors.json"),
+        RELIEF_BORZYA("Режимная карта (профиль пути) — ветка", "track_relief_borzya.json"),
+        STATIONS_BORZYA("Станции — ветка", "track_stations_borzya.json"),
+        SIGNALS_BORZYA("Сигналы неправильного пути — ветка", "track_signals_borzya.json"),
+        AIR_GAPS_BORZYA("Воздушные промежутки — ветка", "air_gaps_borzya.json"),
+        KTSM_BORZYA("КТСМ — ветка", "ktsm_borzya.json"),
+        NEUTRAL_INSERTS_BORZYA("Нейтральные вставки — ветка", "neutral_inserts_borzya.json"),
+        WASHOUTS_BORZYA("Обрывные места — ветка", "washouts_borzya.json"),
     }
 
     private fun overrideFile(context: Context, assetFileName: String): File =
