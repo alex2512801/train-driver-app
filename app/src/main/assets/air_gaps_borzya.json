@@ -1,0 +1,38 @@
+[
+  {
+    "km": 6314,
+    "pk": 3,
+    "even": true,
+    "odd": true
+  },
+  {
+    "km": 6325,
+    "pk": 10,
+    "even": true,
+    "odd": true
+  },
+  {
+    "km": 6408,
+    "pk": 7,
+    "even": true,
+    "odd": true
+  },
+  {
+    "km": 6417,
+    "pk": 10,
+    "even": true,
+    "odd": true
+  },
+  {
+    "km": 6422,
+    "pk": 8,
+    "even": true,
+    "odd": true
+  },
+  {
+    "km": 6453,
+    "pk": 3,
+    "even": true,
+    "odd": true
+  }
+]

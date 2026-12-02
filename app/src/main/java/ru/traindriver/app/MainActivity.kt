@@ -270,8 +270,10 @@ class MainActivity : AppCompatActivity() {
         // главной линии, но Седловой/Бурятская на ветке). GPS-линия/рельеф/станции (route_borzya*,
         // track_relief_borzya.json, track_stations_borzya.json) и сигналы неправильного пути
         // (track_signals_borzya.json) для ветки — свои отдельные файлы, подменяющие основные
-        // целиком при borzyaBranch==true. А вот остальные km-привязанные категории (скорости,
-        // переезды, КТСМ, пробы тормозов, нейтральные вставки, обрывные места, осмотр поезда,
+        // целиком при borzyaBranch==true. Воздушные промежутки/КТСМ/нейтральные вставки/обрывные
+        // места (2026-12, см. withBorzyaFile) — тоже свои файлы по ветке, но ДОПОЛНЯЮТ main-
+        // датасет до развилки, а не заменяют целиком (общий участок там ещё актуален). Остальные
+        // km-привязанные категории (скорости, переезды, пробы тормозов, осмотр поезда,
         // блок-посты, жёлтые сигналы, оповещения о станциях) своих данных по ветке пока вообще
         // не имеют (машинист проверил сам: "скорости есть только до Оловянной... пробы тормозов
         // тоже... дальше нету") — используем main-датасет ТОЛЬКО до развилки (иначе показали бы
@@ -1170,6 +1172,13 @@ class MainActivity : AppCompatActivity() {
     private fun <T> List<T>.cappedAtForkIfBorzya(chainageOf: (T) -> Double): List<T> =
         if (borzyaBranch) filter { chainageOf(it) < BORZYA_FORK_M } else this
 
+    /** Категории, у которых машинист прислал настоящие данные и для главного хода, и для ветки
+     *  (воздушные промежутки/КТСМ/нейтральные вставки/обрывные места, 2026-12) — общий участок
+     *  до развилки берём из основного файла (как и везде), а за развилкой из отдельного
+     *  "_borzya" файла целиком, вместо того чтобы просто ничего не показывать. */
+    private fun <T> withBorzyaFile(main: List<T>, borzyaList: List<T>, chainageOf: (T) -> Double): List<T> =
+        if (borzyaBranch) main.filter { chainageOf(it) < BORZYA_FORK_M } + borzyaList else main
+
     /**
      * (Пере)читает ВСЕ справочные данные (сигналы/станции/скорости/КТСМ/переезды/... — всё, что
      * можно обновить через "База данных", см. DataOverrideStore.Category) и применяет их — к
@@ -1205,11 +1214,27 @@ class MainActivity : AppCompatActivity() {
             ReliefAssetLoader.loadRelief(this)
         }
         crossings = CrossingAssetLoader.loadCrossings(this).cappedAtForkIfBorzya { it.chainageM }
-        airGaps = AirGapAssetLoader.loadAirGaps(this).cappedAtForkIfBorzya { it.chainageM }
-        washouts = WashoutAssetLoader.loadWashouts(this).cappedAtForkIfBorzya { it.chainageM }
-        neutralInserts = NeutralInsertAssetLoader.loadNeutralInserts(this).cappedAtForkIfBorzya { it.chainageM }
+        airGaps = withBorzyaFile(
+            AirGapAssetLoader.loadAirGaps(this),
+            AirGapAssetLoader.loadAirGaps(this, "air_gaps_borzya.json"),
+            AirGap::chainageM
+        )
+        washouts = withBorzyaFile(
+            WashoutAssetLoader.loadWashouts(this),
+            WashoutAssetLoader.loadWashouts(this, "washouts_borzya.json"),
+            Washout::chainageM
+        )
+        neutralInserts = withBorzyaFile(
+            NeutralInsertAssetLoader.loadNeutralInserts(this),
+            NeutralInsertAssetLoader.loadNeutralInserts(this, "neutral_inserts_borzya.json"),
+            NeutralInsert::chainageM
+        )
         brakeTests = BrakeTestAssetLoader.loadBrakeTests(this).cappedAtForkIfBorzya { it.chainageM }
-        ktsmPoints = KtsmAssetLoader.loadKtsm(this).cappedAtForkIfBorzya { it.chainageM }
+        ktsmPoints = withBorzyaFile(
+            KtsmAssetLoader.loadKtsm(this),
+            KtsmAssetLoader.loadKtsm(this, "ktsm_borzya.json"),
+            Ktsm::chainageM
+        )
         yellowSignalWarnings = YellowSignalWarningAssetLoader.loadYellowSignalWarnings(this, signals)
             .cappedAtForkIfBorzya { it.chainageM }
         stationAnnouncements = StationAnnouncementAssetLoader.loadStationAnnouncements(this)
