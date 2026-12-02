@@ -488,7 +488,14 @@ class MainActivity : AppCompatActivity() {
             // GpsLocationProvider может вообще не сработать). Поэтому тикаем отсюда, тем же
             // раз-в-секунду хендлером, а не только из GPS-колбэка — так же ловятся и
             // чисто временные переходы (5 минут после отправления, 25 минут стоянки).
-            if (arrivalDepartureTracker.onUpdate(lastSpeedKmh, now.time, lastChainageM)) {
+            //
+            // hasGpsFix — иначе до первого реального фикса lastSpeedKmh так и остаётся
+            // значением по умолчанию 0.0, трекер принимает это за "поезд стоит" и запускает
+            // отсчёт стоянки прямо с момента запуска приложения, а не с момента реальной
+            // остановки — машинист: "запустил ты его, не надо, чтобы сразу включался таймер...
+            // он не ловит долго GPS, потом через 25 минут начинает сильно громко кричать о
+            // том, что отстояли 25 минут".
+            if (hasGpsFix && arrivalDepartureTracker.onUpdate(lastSpeedKmh, now.time, lastChainageM)) {
                 playStopAlarm()
             }
             refreshArrivalWindow()
