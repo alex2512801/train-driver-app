@@ -322,6 +322,16 @@ class MainActivity : AppCompatActivity() {
     private val maxPlausibleSpeedKmh = 160.0
     private val backwardToleranceM = 150.0
 
+    // Сглаживание принятого GPS-фикса (машинист: "Пикеты то отстают то вперед убегают" — видно
+    // на обычном шуме точности, не только на отбракованных isPlausibleGpsFix скачках). Раньше
+    // lastChainageM ПОЛНОСТЬЮ перезаписывался сырой проекцией каждого принятого фикса — любой
+    // шум в пределах maxGpsAccuracyM/backwardToleranceM был виден на экране как скачок вперёд
+    // или назад. Теперь новый фикс не заменяет позицию целиком, а только подтягивает к себе
+    // текущую оценку "от головы поезда" (estimatedChainageM) на долю CHAINAGE_SMOOTHING_ALPHA —
+    // случайный шум одного фикса гасится, а настоящее движение (повторяющиеся фиксы в одну
+    // сторону) всё равно быстро утягивает сглаженную позицию за собой.
+    private val chainageSmoothingAlpha = 0.3
+
     private fun isPlausibleGpsFix(location: Location, candidateChainageM: Double): Boolean {
         if (location.hasAccuracy() && location.accuracy > maxGpsAccuracyM) return false
         if (!hasGpsFix) return true
@@ -1443,16 +1453,20 @@ class MainActivity : AppCompatActivity() {
                 val accuracyM = if (location.hasAccuracy()) " ±${location.accuracy.toInt()}м" else ""
                 gpsStatusText.text = "нет GPS$accuracyM"
             } else if (isPlausibleGpsFix(location, chainageM)) {
-                // Только запоминаем настоящую GPS-точку — график/объявления/статусную строку
-                // отсюда больше не трогаем, они теперь считаются "от головы поезда" раз в
-                // секунду из timeUpdater (см. estimatedChainageM/updateTrainPositionDerivedState
-                // и doc-комментарий у lastChainageM) — это даёт им продолжать двигаться
-                // по инерции, даже если GPS на несколько секунд пропадёт.
-                lastChainageM = chainageM
+                // Запоминаем не сырую проекцию, а её сглаживание с текущей оценкой "от головы
+                // поезда" (см. doc-комментарий у chainageSmoothingAlpha) — график/объявления/
+                // статусную строку отсюда больше не трогаем, они теперь считаются "от головы
+                // поезда" раз в секунду из timeUpdater (см. estimatedChainageM/
+                // updateTrainPositionDerivedState и doc-комментарий у lastChainageM) — это даёт
+                // им продолжать двигаться по инерции, даже если GPS на несколько секунд пропадёт.
+                val now = System.currentTimeMillis()
+                val predictedM = estimatedChainageM(now) ?: chainageM
+                val smoothedChainageM = predictedM + chainageSmoothingAlpha * (chainageM - predictedM)
+                lastChainageM = smoothedChainageM
                 if (location.hasSpeed()) lastSpeedKmh = location.speed * 3.6
-                lastGpsFixAtMs = System.currentTimeMillis()
+                lastGpsFixAtMs = now
                 hasGpsFix = true
-                coordinateText.text = formatCoordinate(chainageM)
+                coordinateText.text = formatCoordinate(smoothedChainageM)
                 gpsStatusText.text = ""
             }
             // else: плохая точность или неправдоподобный скачок пикетажа — фикс просто

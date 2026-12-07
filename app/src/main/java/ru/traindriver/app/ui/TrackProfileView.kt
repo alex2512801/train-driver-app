@@ -483,9 +483,12 @@ class TrackProfileView @JvmOverloads constructor(
     }
     // Крупнее и жирным — Vф (факт. скорость) машинист попросил сделать самым заметным
     // показателем на экране ("самый важный... крупными буквами, чтобы я его хорошо видел").
+    // Машинист позже попросил уменьшить само окошко примерно в половину ("окно фактической
+    // скорости нужно сделать меньше. Наверное в половину") — размер текста и отступы в
+    // drawCurrentSpeedLabel уменьшены вместе с ним, якорь (правый верхний угол) не менялся.
     private val actualSpeedTextPaint = Paint().apply {
         color = Color.WHITE
-        textSize = dp(48f)
+        textSize = dp(24f)
         typeface = Typeface.DEFAULT_BOLD
         textAlign = Paint.Align.LEFT
         isAntiAlias = true
@@ -1793,14 +1796,14 @@ class TrackProfileView @JvmOverloads constructor(
         val limitText = if (speedKmh != null) "V=$speedKmh км/ч" else "V=?"
         val actualText = actualSpeedKmh?.let { "Vф=${it.toInt()}" } ?: "Vф=?"
 
-        val paddingH = dp(14f)
-        val paddingV = dp(10f)
+        val paddingH = dp(7f)
+        val paddingV = dp(5f)
         val metrics = actualSpeedTextPaint.fontMetrics
         val boxRight = width - dp(8f)
         val boxTop = dp(104f)
         val boxLeft = boxRight - actualSpeedTextPaint.measureText(actualText) - paddingH * 2
         val boxBottom = boxTop + (metrics.descent - metrics.ascent) + paddingV * 2
-        val cornerRadius = dp(10f)
+        val cornerRadius = dp(5f)
         canvas.drawRoundRect(boxLeft, boxTop, boxRight, boxBottom, cornerRadius, cornerRadius, speedWindowBgPaint)
         canvas.drawRoundRect(boxLeft, boxTop, boxRight, boxBottom, cornerRadius, cornerRadius, speedWindowBorderPaint)
         canvas.drawText(actualText, boxLeft + paddingH, boxTop + paddingV - metrics.ascent, actualSpeedTextPaint)
