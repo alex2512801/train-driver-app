@@ -51,21 +51,26 @@ object RestrictionInputParser {
                 setOf(RestrictionField.START_PK)
             )
         }
-        val startM = ChainageFormatter.toMeters(startKm, startPk)
+        val enteredStartM = ChainageFormatter.toMeters(startKm, startPk)
 
-        val endM = when {
+        val enteredEndM = when {
             f.endKm.isNotBlank() && f.endPk.isNotBlank() ->
                 ChainageFormatter.toMeters(f.endKm.toInt(), f.endPk.toInt()) + PICKET_LENGTH_M
             f.endKm.isBlank() && f.endPk.isNotBlank() ->
                 ChainageFormatter.toMeters(startKm, f.endPk.toInt()) + PICKET_LENGTH_M
-            else -> startM
+            else -> enteredStartM
         }
-        if (endM < startM) {
-            return RestrictionInputResult.Error(
-                "Конец раньше начала",
-                setOf(RestrictionField.END_KM, RestrictionField.END_PK)
-            )
-        }
+
+        // "Начало"/"конец" — поля формы, НЕ обязательно меньший/больший км: машинист заполняет
+        // их в том порядке, в котором реально встречает предупреждение по ходу движения, а при
+        // нечётном направлении (едет в сторону УБЫВАНИЯ км) это "начало" с бОльшим км и "конец"
+        // с меньшим. Restriction.startM/endM, наоборот, ВСЕГДА меньший/бОльший — направление в
+        // нём не хранится (см. doc-комментарий у Restriction) — поэтому нормализуем сами, а не
+        // отказываем: раньше здесь была ошибка "Конец раньше начала", машинист столкнулся с ней
+        // именно в этом случае ("когда я в обратную сторону еду... он мне пишет, что...") —
+        // отрезок-то один и тот же физически, порядок ввода просто зависит от направления.
+        val startM = minOf(enteredStartM, enteredEndM)
+        val endM = maxOf(enteredStartM, enteredEndM)
 
         val path = f.path.toIntOrNull()
         return RestrictionInputResult.Success(Restriction(startM, endM, speed, path))

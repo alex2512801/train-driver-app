@@ -80,11 +80,18 @@ class RestrictionInputParserTest {
     }
 
     @Test
-    fun `end before start is rejected`() {
+    fun `end entered smaller than start is normalized, not rejected`() {
+        // Машинист при нечётном направлении (едет в сторону убывания км) заполняет "начало" и
+        // "конец" в том порядке, в котором реально встречает предупреждение — у "начала" км
+        // может оказаться БОЛЬШЕ, чем у "конца". Restriction.startM/endM всегда меньший/бОльший
+        // (направление в нём не хранится), поэтому результат нормализуется, а не отклоняется.
         val result = RestrictionInputParser.parse(
             RestrictionFormFields(startKm = "6315", startPk = "5", endKm = "6310", endPk = "2", speed = "40")
         )
-        assertTrue(result is RestrictionInputResult.Error)
+        assertTrue(result is RestrictionInputResult.Success)
+        val r = (result as RestrictionInputResult.Success).restriction
+        assertEquals(ChainageFormatter.toMeters(6310, 2) + 100.0, r.startM, 0.001)
+        assertEquals(ChainageFormatter.toMeters(6315, 5), r.endM, 0.001)
     }
 
     @Test
