@@ -1605,15 +1605,36 @@ class TrackProfileView @JvmOverloads constructor(
         // к поезду точке ВНУТРИ окна (т.е. у ближнего к поезду края) — плавно, без скачка в
         // момент выхода из видимости (clamp, а не резкое переключение на середину окна), и
         // масштаб [FIXED_RELIEF_RANGE_M] при этом остаётся тем же самым, как и просил машинист.
+        //
+        // УТОЧНЕНИЕ машиниста позже: "когда поезд находится в видимом положении... не двигает
+        // окно вверх-вниз. Но когда поезд скрывается за границами экрана, тогда профиль
+        // поднимался и опускался, как при максимальной, минимальной высоте" — т.е. ровно два
+        // режима: пока голова поезда видна в [fromM, toM] — всё как описано выше (фиксированный
+        // масштаб, привязка к высоте поезда); как только голова ушла за край экрана — honest
+        // автомасштаб по min/max ИМЕННО видимого сейчас куска (relief.minHeightInRange/
+        // maxHeightInRange — тот самый механизм, что был до перехода на фиксированный масштаб,
+        // не выброшен, просто не использовался последние правки). ВАЖНО: в момент, когда голова
+        // поезда пересекает край окна, кривая может визуально "скакнуть" — два масштаба не
+        // обязаны совпасть в этой точке (машинист раньше просил "без скачка" именно для СТАРОГО
+        // поведения внутри одного режима, не для перехода между этими двумя новыми режимами —
+        // если скачок будет заметен и помешает, нужно отдельно сглаживать переход).
+        val trainVisible = trainPositionM in fromM..toM
         val anchorM = trainPositionM.coerceIn(fromM, toM)
+        val rangeMinH = if (!trainVisible) relief.minHeightInRange(direction, fromM, toM) else null
+        val rangeMaxH = if (!trainVisible) relief.maxHeightInRange(direction, fromM, toM) else null
         fun reliefY(m: Double): Float {
             val h = relief.heightAt(direction, m)
                 // Вне покрытия (км5930-6604, README шаг 15) — ровная линия у пола полосы, а не
                 // выдуманная синусоида (в отличие от HTML-макета — там это было нужно для
                 // наглядности пропорций, здесь настоящему приложению это не нужно).
                 ?: return floorY
-            val anchorH = relief.heightAt(direction, anchorM) ?: return floorY
             val bandPx = floorY - ceilY
+            if (!trainVisible && rangeMinH != null && rangeMaxH != null) {
+                val range = (rangeMaxH - rangeMinH).coerceAtLeast(1.0)
+                val t = (h - rangeMinH) / range
+                return (floorY - t * bandPx).toFloat()
+            }
+            val anchorH = relief.heightAt(direction, anchorM) ?: return floorY
             val centerY = ceilY + bandPx * RELIEF_ANCHOR_FRACTION
             val scale = bandPx / FIXED_RELIEF_RANGE_M
             return (centerY - (h - anchorH) * scale).toFloat()
