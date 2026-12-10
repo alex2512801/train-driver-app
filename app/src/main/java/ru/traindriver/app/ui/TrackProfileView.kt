@@ -1963,7 +1963,7 @@ class TrackProfileView @JvmOverloads constructor(
         val totalWindowM = CURVE_LOOKAHEAD_M + CURVE_LOOKBEHIND_M
         val pxPerMeterY = (2.0 * usableHalfHeightPx) / totalWindowM
         val topScreenY = cy - usableHalfHeightPx
-        val selfScreenY = topScreenY + CURVE_LOOKAHEAD_M * pxPerMeterY
+        val selfScreenY = (topScreenY + CURVE_LOOKAHEAD_M * pxPerMeterY).toFloat()
 
         fun screenX(localX: Double): Float = (cx + localX * pxPerMeterY * CURVE_LATERAL_GAIN).toFloat()
         fun screenY(localY: Double): Float = (selfScreenY - localY * pxPerMeterY).toFloat()
