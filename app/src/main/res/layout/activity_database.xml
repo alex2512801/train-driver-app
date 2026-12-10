@@ -256,6 +256,14 @@
                 <Button android:id="@+id/washoutBorzyaResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
             </LinearLayout>
 
+            <!-- Скорости (постоянные ограничения) — ветка -->
+            <LinearLayout style="@style/DatabaseRow">
+                <TextView style="@style/DatabaseRowLabel" android:text="Скорости — ветка" />
+                <TextView android:id="@+id/speedBorzyaStatusText" style="@style/DatabaseRowStatus" />
+                <Button android:id="@+id/speedBorzyaUpdateButton" style="@style/MenuButtonSmall" android:text="Обновить" />
+                <Button android:id="@+id/speedBorzyaResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
+            </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
 

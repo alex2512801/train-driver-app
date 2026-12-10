@@ -59,6 +59,7 @@ object DataOverrideStore {
         KTSM_BORZYA("КТСМ — ветка", "ktsm_borzya.json"),
         NEUTRAL_INSERTS_BORZYA("Нейтральные вставки — ветка", "neutral_inserts_borzya.json"),
         WASHOUTS_BORZYA("Обрывные места — ветка", "washouts_borzya.json"),
+        SPEED_LIMITS_BORZYA("Скорости (постоянные ограничения) — ветка", "speed_limits_borzya.json"),
     }
 
     private fun overrideFile(context: Context, assetFileName: String): File =

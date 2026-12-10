@@ -1280,9 +1280,15 @@ class MainActivity : AppCompatActivity() {
             anchors = RouteAnchorAssetLoader.loadAnchors(this, RouteTrack.MAIN_ANCHORS_ASSET)
         )
 
-        // SpeedLimit хранит startM/endM, а не chainageM — свой фильтр, не cappedAtForkIfBorzya.
+        // SpeedLimit хранит startM/endM, а не chainageM — свой фильтр, не cappedAtForkIfBorzya,
+        // но тот же смысл: общий участок ниже развилки из главного файла + свои записи ветки
+        // выше неё (speed_limits_borzya.json, из присланных машинистом точных данных — раньше
+        // скоростей для ветки не было вообще, см. ОТЛОЖЕНО.md "скоростя на борзю").
         speedLimits = SpeedLimitAssetLoader.loadSpeedLimits(this).let { all ->
-            if (borzyaBranch) all.filter { it.startM < BORZYA_FORK_M && it.endM < BORZYA_FORK_M } else all
+            if (borzyaBranch) {
+                all.filter { it.startM < BORZYA_FORK_M && it.endM < BORZYA_FORK_M } +
+                    SpeedLimitAssetLoader.loadSpeedLimits(this, "speed_limits_borzya.json")
+            } else all
         }
         speedLimitResolver = SpeedLimitResolver(speedLimits)
 
