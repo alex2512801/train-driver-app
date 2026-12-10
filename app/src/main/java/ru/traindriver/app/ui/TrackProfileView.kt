@@ -1536,8 +1536,17 @@ class TrackProfileView @JvmOverloads constructor(
             // в пикселях, а не фиксированным числом метров, чтобы правило было верным при любом
             // масштабе графика). Жёлтый и зелёный щиты остаются на тех же местах — за км до
             // начала и через км после конца, их это решение не касается.
-            val yellowM = r.startM - SHIELD_OFFSET_M
-            val greenM = r.endM + SHIELD_OFFSET_M
+            //
+            // "За км ДО начала"/"через км ПОСЛЕ конца" — по ХОДУ ДВИЖЕНИЯ, не по возрастанию км
+            // (Restriction.startM/endM всегда меньший/бОльший, направление не хранят — см.
+            // doc-комментарий у Restriction/RestrictionInputParser). Машинист: "если включаю
+            // чётный, у меня жёлтый-начало-конец-зелёный. Если нечётный, тот же отрезок, но
+            // ПЕРЕД ним жёлтый, а ПОСЛЕ него зелёный" — при rawDirection == ODD (едет в сторону
+            // убывания км) поезд подъезжает со стороны endM, значит жёлтый (предупреждающий,
+            // "перед") там, а зелёный ("после") — со стороны startM; то же переключение, что уже
+            // сделано для нейтральной вставки чуть выше (signChainageM).
+            val yellowM = if (rawDirection == Direction.ODD) r.endM + SHIELD_OFFSET_M else r.startM - SHIELD_OFFSET_M
+            val greenM = if (rawDirection == Direction.ODD) r.startM - SHIELD_OFFSET_M else r.endM + SHIELD_OFFSET_M
             if (r.startM in fromM..toM) result.add(Pictogram(r.startM, PictogramKind.OPASNOE_START))
             if (r.endM in fromM..toM) {
                 val pxGap = kotlin.math.abs(xFor(r.endM) - xFor(r.startM))
