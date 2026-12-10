@@ -25,6 +25,7 @@ import ru.traindriver.app.route.Direction
 import ru.traindriver.app.route.NeutralInsert
 import ru.traindriver.app.route.Restriction
 import ru.traindriver.app.route.ReliefProfile
+import ru.traindriver.app.route.RouteTrack
 import ru.traindriver.app.route.RouteVariant
 import ru.traindriver.app.route.ShortSegmentSpeedResolver
 import ru.traindriver.app.route.Signal
@@ -87,7 +88,15 @@ class TrackProfileView @JvmOverloads constructor(
         private const val SAMPLE_STEP_M = 20.0
         private const val KM_LINE_LENGTH_M = 1000.0
         private const val PICKET_LENGTH_M = 100.0
-        private const val CURVE_SEVERITY_REF_M = 600.0
+
+        // Индикатор кривой (см. doc-комментарий у upcomingPath/drawCurveIndicator) — окно
+        // предпросмотра и преувеличение бокового отклонения. Значения такие же в
+        // MainActivity.routeTrack.previewPath (там же используются CURVE_LOOKAHEAD_M/
+        // CURVE_LOOKBEHIND_M как константы вызова, здесь — ТЕ ЖЕ числа для расчёта масштаба
+        // отрисовки; если поменять, менять в обоих местах).
+        const val CURVE_LOOKAHEAD_M = 900.0
+        const val CURVE_LOOKBEHIND_M = 150.0
+        private const val CURVE_LATERAL_GAIN = 8.0
 
         // Высота серой шкалы скорости (0..100) — ФИКСИРОВАННАЯ доля высоты всего View, та же
         // величина, что раньше получалась при жёстком делении верх:низ=2,5:1 (см. историю ниже)
@@ -252,13 +261,16 @@ class TrackProfileView @JvmOverloads constructor(
     // нижней строке статуса).
     private var actualSpeedKmh: Double? = null
 
-    // Индикатор кривой (02_Кривые.xlsx) — машинист: "кривые я хочу использовать... чтоб сверху
-    // показывало как мы едем по кривым", "в кружке как у навигаторов". null — сейчас прямой
-    // участок (данных о кривой в этой точке нет) — тогда кружок вообще не рисуется (см.
-    // drawCurveIndicator), чтобы не загромождать экран на большей части маршрута, где кривых нет.
-    // Стороны поворота (влево/вправо) в присланных данных нет вообще — только радиус, поэтому
-    // кружок показывает лишь КРУТИЗНУ (чем меньше радиус, тем больше дуга закрашена), не сторону.
-    private var currentCurveRadiusM: Int? = null
+    // Индикатор кривой (02_Кривые.xlsx + геометрия самой GPS-линии маршрута) — машинист
+    // прислал референс ("как вроде вот в Double GIS... стрелка всегда смотрит вверх, а дорога
+    // показывает, в какую сторону мы будем сейчас поворачивать... серая полоса... на самых
+    // кривых участках закрашивается немного красной"). Координаты уже повёрнуты и готовы к
+    // отрисовке "как есть" — см. RouteTrack.previewPath/PreviewPoint, MainActivity вызывает его
+    // раз в секунду вместе с остальными показателями "от головы поезда". Пустой список — прямой
+    // участок без данных или положение вне калибровки (см. doc-комментарий у previewPath) —
+    // тогда кружок вообще не рисуется (см. drawCurveIndicator), не загромождает экран там, где
+    // предпросмотр показать нечем.
+    private var upcomingPath: List<RouteTrack.PreviewPoint> = emptyList()
 
     private var restrictions: List<Restriction> = emptyList()
     private var trainLengthM: Double = 0.0
@@ -518,8 +530,8 @@ class TrackProfileView @JvmOverloads constructor(
         isAntiAlias = true
     }
 
-    // Кружок-индикатор кривой (см. doc-комментарий у currentCurveRadiusM) — тот же стиль
-    // непрозрачного чёрного окна с белой каёмкой, что и у Vф.
+    // Кружок-индикатор кривой (см. doc-комментарий у upcomingPath) — тот же стиль непрозрачного
+    // чёрного окна с белой каёмкой, что и у Vф.
     private val curveBgPaint = Paint().apply {
         color = Color.BLACK
         style = Paint.Style.FILL
@@ -531,20 +543,28 @@ class TrackProfileView @JvmOverloads constructor(
         strokeWidth = dp(2f)
         isAntiAlias = true
     }
-    private val curveArcPaint = Paint().apply {
-        color = Color.WHITE
+    // Сама "дорога" внутри кружка — серая полоса, цвет каждого отрезка подмешивается к красному
+    // (см. curveRoadColor) по степени крутизны (PreviewPoint.curveSeverity), а не фиксированный.
+    private val curveRoadPaint = Paint().apply {
         style = Paint.Style.STROKE
-        strokeWidth = dp(5f)
+        strokeWidth = dp(7f)
         isAntiAlias = true
         strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
     }
-    private val curveTextPaint = Paint().apply {
+    // Концы градиента "прямая — крутая кривая" для curveRoadPaint (см. doc-комментарий там же) —
+    // отдельные поля, не одна только color у Paint, т.к. нужно подмешивать между ДВУМЯ цветами
+    // по PreviewPoint.curveSeverity, а не красить всю полосу одним цветом.
+    private var curveRoadBaseColor = Color.rgb(170, 170, 170)
+    private var curveRoadSharpColor = Color.rgb(220, 40, 40)
+    // "Поезд" (фиксированная метка своего места, всегда смотрит вверх) — узкая белая полоска со
+    // стрелкой на конце, НЕ привязана к масштабу графика/длине состава (это схема, не карта).
+    private val curveSelfPaint = Paint().apply {
         color = Color.WHITE
-        textSize = dp(16f)
-        textAlign = Paint.Align.CENTER
+        style = Paint.Style.FILL
         isAntiAlias = true
     }
-    private val curveIndicatorRadiusPx = dp(28f)
+    private val curveIndicatorRadiusPx = dp(64f)
 
     // Штриховка временных ограничений (ТЗ раздел 11, "/") И короткого участка раздела 9 ("\",
     // reverse) — тот же угол 45°, в разные стороны, см. [drawHatch]. Машинист: поле ограничения
@@ -671,8 +691,9 @@ class TrackProfileView @JvmOverloads constructor(
         speedWindowBorderPaint.color = c(Color.WHITE)
         curveBgPaint.color = c(Color.BLACK)
         curveRingPaint.color = c(Color.WHITE)
-        curveArcPaint.color = c(Color.WHITE)
-        curveTextPaint.color = c(Color.WHITE)
+        curveSelfPaint.color = c(Color.WHITE)
+        curveRoadBaseColor = c(Color.rgb(170, 170, 170))
+        curveRoadSharpColor = c(Color.rgb(220, 40, 40))
         restrictionFillPaint.color = c(Color.rgb(195, 194, 199))
         hatchLinePaint.color = c(Color.rgb(108, 107, 112))
         hatchBorderPaint.color = c(Color.WHITE)
@@ -759,10 +780,10 @@ class TrackProfileView @JvmOverloads constructor(
         invalidate()
     }
 
-    /** Текущая кривая под головой поезда (null — прямой участок), см. doc-комментарий у
-     *  [currentCurveRadiusM]/[drawCurveIndicator]. */
-    fun setCurrentCurveRadiusM(radiusM: Int?) {
-        currentCurveRadiusM = radiusM
+    /** Форма дороги вокруг головы поезда (пусто — прямой участок/вне калибровки), см.
+     *  doc-комментарий у [upcomingPath]/[drawCurveIndicator]. */
+    fun setUpcomingPath(points: List<RouteTrack.PreviewPoint>) {
+        upcomingPath = points
         invalidate()
     }
 
@@ -1862,32 +1883,73 @@ class TrackProfileView @JvmOverloads constructor(
     }
 
     /**
-     * Кружок-индикатор текущей кривой (верхний левый угол, см. doc-комментарий у
-     * [currentCurveRadiusM]) — "как у навигаторов": дуга закрашивается тем сильнее, чем круче
-     * (меньше радиус) кривая. [CURVE_SEVERITY_REF_M] — радиус, при котором дуга уже полностью
-     * закрашена (круче уже некуда показать) — подобран так, чтобы типичные для этого участка
-     * крутые кривые (минимум в данных — 118м) выглядели "почти полный круг", а пологие
-     * (от ~2000-3000м, то есть почти прямая) — едва заметной дугой. Ничего не рисуется, если
-     * кривой сейчас нет (прямой участок) — см. вызов в onDraw.
+     * Кружок-предпросмотр дороги впереди (верхний левый угол) — машинист прислал референс
+     * (2ГИС-подобный "пак": стрелка/метка своя всегда смотрит вверх, дорога вокруг неё реально
+     * гнётся влево/вправо, круче — краснее). [upcomingPath] уже в местных координатах (метры,
+     * курс головы поезда направлен на +Y) — см. RouteTrack.previewPath. Масштаб по Y истинный
+     * (метр в метр, в масштабе самого кружка), а по X — с преувеличением [LATERAL_GAIN]:
+     * настоящее боковое отклонение на кривой (единицы-десятки метров на фоне сотен метров пути)
+     * иначе было бы почти незаметно на маленьком кружке — те же навигаторы тоже не масштабируют
+     * схему 1:1. Ничего не рисуется, если данных нет (прямой участок вне калибровки или пустой
+     * список от RouteTrack.previewPath).
      */
     private fun drawCurveIndicator(canvas: Canvas) {
-        val radiusM = currentCurveRadiusM ?: return
-        val severity = (CURVE_SEVERITY_REF_M / radiusM.toDouble()).coerceIn(0.0, 1.0)
+        val path = upcomingPath
+        if (path.size < 2) return
 
         val cx = dp(8f) + curveIndicatorRadiusPx
         val cy = dp(104f) + curveIndicatorRadiusPx
         canvas.drawCircle(cx, cy, curveIndicatorRadiusPx, curveBgPaint)
+
+        canvas.save()
+        canvas.clipPath(android.graphics.Path().apply {
+            addCircle(cx, cy, curveIndicatorRadiusPx - curveRingPaint.strokeWidth / 2f, android.graphics.Path.Direction.CW)
+        })
+
+        val usableHalfHeightPx = curveIndicatorRadiusPx * 0.88
+        val totalWindowM = CURVE_LOOKAHEAD_M + CURVE_LOOKBEHIND_M
+        val pxPerMeterY = (2.0 * usableHalfHeightPx) / totalWindowM
+        val topScreenY = cy - usableHalfHeightPx
+        val selfScreenY = topScreenY + CURVE_LOOKAHEAD_M * pxPerMeterY
+
+        fun screenX(localX: Double): Float = (cx + localX * pxPerMeterY * CURVE_LATERAL_GAIN).toFloat()
+        fun screenY(localY: Double): Float = (selfScreenY - localY * pxPerMeterY).toFloat()
+
+        for (i in 1 until path.size) {
+            val a = path[i - 1]
+            val b = path[i]
+            val severity = ((a.curveSeverity + b.curveSeverity) / 2.0).coerceIn(0.0, 1.0)
+            curveRoadPaint.color = blendColor(curveRoadBaseColor, curveRoadSharpColor, severity)
+            canvas.drawLine(screenX(a.xM), screenY(a.yM), screenX(b.xM), screenY(b.yM), curveRoadPaint)
+        }
+
+        canvas.restore()
         canvas.drawCircle(cx, cy, curveIndicatorRadiusPx, curveRingPaint)
 
-        val arcInset = curveArcPaint.strokeWidth / 2f
-        val arcRect = android.graphics.RectF(
-            cx - curveIndicatorRadiusPx + arcInset,
-            cy - curveIndicatorRadiusPx + arcInset,
-            cx + curveIndicatorRadiusPx - arcInset,
-            cy + curveIndicatorRadiusPx - arcInset
+        // "Поезд" — своё место, фиксированное, всегда смотрит вверх (курс головы поезда уже
+        // повёрнут на +Y в самих координатах upcomingPath, поэтому метка рисуется БЕЗ поворота).
+        val selfW = dp(10f)
+        val selfH = dp(18f)
+        canvas.drawRoundRect(
+            cx - selfW / 2f, selfScreenY - selfH / 2f, cx + selfW / 2f, selfScreenY + selfH / 2f,
+            selfW / 2f, selfW / 2f, curveSelfPaint
         )
-        canvas.drawArc(arcRect, -90f, (severity * 360.0).toFloat(), false, curveArcPaint)
+        val arrowPath = android.graphics.Path().apply {
+            moveTo(cx, selfScreenY - selfH / 2f - dp(7f))
+            lineTo(cx - dp(6f), selfScreenY - selfH / 2f + dp(2f))
+            lineTo(cx + dp(6f), selfScreenY - selfH / 2f + dp(2f))
+            close()
+        }
+        canvas.drawPath(arrowPath, curveSelfPaint)
+    }
 
-        canvas.drawText("R$radiusM", cx, cy + curveTextPaint.textSize / 3f, curveTextPaint)
+    private fun blendColor(from: Int, to: Int, t: Double): Int {
+        val tt = t.coerceIn(0.0, 1.0)
+        fun mix(a: Int, b: Int): Int = (a + (b - a) * tt).toInt()
+        return Color.rgb(
+            mix(Color.red(from), Color.red(to)),
+            mix(Color.green(from), Color.green(to)),
+            mix(Color.blue(from), Color.blue(to))
+        )
     }
 }

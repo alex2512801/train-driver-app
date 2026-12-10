@@ -86,6 +86,101 @@ class RouteTrack(
     val endChainageM: Double get() = toReal(nodes.last().rawChainageM)
 
     /**
+     * Точка "дороги впереди/позади" для индикатора кривых (CurveIndicatorView, машинист: "как
+     * вроде вот в Double GIS... стрелка всегда смотрит вверх, а дорога... показывает, в какую
+     * сторону мы будем сейчас поворачивать"). [xM]/[yM] — МЕСТНЫЕ координаты в метрах, в системе
+     * отсчёта, повёрнутой так, чтобы курс поезда В ТЕКУЩЕЙ ТОЧКЕ смотрел строго вверх (+Y) —
+     * см. [previewPath]. Поворот ВПРАВО по ходу движения даёт xM>0 (и наоборот), т.к. toXY даёт
+     * (восток,север), а базис (hy,-hx)/(hx,hy) для курса h=(hx,hy) — ровно это (проверено на
+     * примере: курс на север (0,1), смещение на восток (dx>0) → xM=dx>0 — вправо). [curveSeverity]
+     * — 0..1, подтягивается снаружи (curves.json, через переданный [curveSeverityAt]), а не
+     * считается по кривизне самой линии — та более шумная (линия — цифровая трасса, не точная
+     * геометрия пути), а числа в curves.json уже проверенные настоящие радиусы.
+     */
+    data class PreviewPoint(val xM: Double, val yM: Double, val curveSeverity: Double)
+
+    /**
+     * Форма пути вокруг позиции [currentRealM] — [lookbehindM] назад и [lookaheadM] вперёд ПО
+     * ХОДУ ДВИЖЕНИЯ ([forward] — чётное/растущий пикетаж или нет, см. DirectionSelection.
+     * picketsGrowing), для отрисовки в [TrackProfileView]. Пустой список — currentRealM вне
+     * калибровки (toRaw не нашёл его) или на линии меньше 2 узлов в итоговом окне (самое начало/
+     * конец маршрута).
+     */
+    fun previewPath(
+        currentRealM: Double,
+        lookbehindM: Double,
+        lookaheadM: Double,
+        forward: Boolean,
+        curveSeverityAt: (Double) -> Double
+    ): List<PreviewPoint> {
+        val rawStart = toRaw(currentRealM) ?: return emptyList()
+        val startIdx = lowerIndexAtLeast(rawStart)
+        val step = if (forward) 1 else -1
+
+        val ahead = mutableListOf<Node>()
+        run {
+            var i = startIdx
+            val limitRaw = nodes[startIdx].rawChainageM + step * lookaheadM
+            while (i in nodes.indices && (if (forward) nodes[i].rawChainageM <= limitRaw else nodes[i].rawChainageM >= limitRaw)) {
+                ahead.add(nodes[i])
+                i += step
+            }
+        }
+        val behind = mutableListOf<Node>()
+        run {
+            var i = startIdx - step
+            val limitRaw = nodes[startIdx].rawChainageM - step * lookbehindM
+            while (i in nodes.indices && (if (forward) nodes[i].rawChainageM >= limitRaw else nodes[i].rawChainageM <= limitRaw)) {
+                behind.add(nodes[i])
+                i -= step
+            }
+        }
+        behind.reverse()
+        val collected = behind + ahead
+        if (collected.size < 2 || ahead.size < 2) return emptyList()
+
+        val originXY = toXY(ahead[0].lat, ahead[0].lon)
+        val nextXY = toXY(ahead[1].lat, ahead[1].lon)
+        val headingX = nextXY.first - originXY.first
+        val headingY = nextXY.second - originXY.second
+        val headingLen = sqrt(headingX * headingX + headingY * headingY)
+        if (headingLen == 0.0) return emptyList()
+        val hx = headingX / headingLen
+        val hy = headingY / headingLen
+
+        return collected.map { node ->
+            val xy = toXY(node.lat, node.lon)
+            val dx = xy.first - originXY.first
+            val dy = xy.second - originXY.second
+            val localX = dx * hy - dy * hx
+            val localY = dx * hx + dy * hy
+            PreviewPoint(localX, localY, curveSeverityAt(toReal(node.rawChainageM)))
+        }
+    }
+
+    /** Обратное к [toReal] (см. doc-комментарий там же) — сырой пикетаж, соответствующий
+     *  настоящему [real]. Калибровка должна быть монотонна по ОБОИМ координатам (это уже
+     *  обязательное условие для самого [toReal]/[init] — опорные точки иначе были бы неправильно
+     *  отсортированы), поэтому тот же бинарный поиск, только по [Pair.second] вместо
+     *  [Pair.first]. Null, если real за пределами диапазона покрытия (единственный вызывающий —
+     *  [previewPath] — зовёт только с уже известной настоящей позицией головы поезда, которая
+     *  физически не может быть за пределами маршрута, но на всякий случай не экстраполируем). */
+    private fun toRaw(real: Double): Double? {
+        if (real < calibration.first().second || real > calibration.last().second) return null
+        var lo = 0
+        var hi = calibration.size - 1
+        while (lo < hi - 1) {
+            val mid = (lo + hi) / 2
+            if (calibration[mid].second <= real) lo = mid else hi = mid
+        }
+        val a = calibration[lo]
+        val b = calibration[hi]
+        if (b.second == a.second) return a.first
+        val t = (real - a.second) / (b.second - a.second)
+        return a.first + (b.first - a.first) * t
+    }
+
+    /**
      * Проецирует точку [lat]/[lon] на ближайший отрезок пути и возвращает настоящий пикетаж
      * (в метрах РЖД) этой проекции — ЖИВОЕ слежение за GPS (см. MainActivity.startLocationUpdates).
      *

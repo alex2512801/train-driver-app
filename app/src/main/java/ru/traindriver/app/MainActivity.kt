@@ -220,6 +220,15 @@ class MainActivity : AppCompatActivity() {
     private var curves: List<Curve> = emptyList()
     private var curveResolver: CurveResolver = CurveResolver(emptyList())
 
+    // CURVE_SEVERITY_REF_M — радиус, при котором дуга/цвет на предпросмотре уже "максимально
+    // круто" (дальше уже некуда показать) — подобран так, чтобы типичные для этого участка
+    // крутые кривые (минимум в данных — 118м) выглядели максимально красными, а пологие
+    // (от ~2000-3000м, то есть почти прямая) — едва заметно подкрашенными.
+    private fun curveSeverityAt(realM: Double): Double {
+        val radiusM = curveResolver.curveAt(realM)?.radiusM ?: return 0.0
+        return (CURVE_SEVERITY_REF_M / radiusM).coerceIn(0.0, 1.0)
+    }
+
     // "Ограничения" (ТЗ раздел 11) — временные ограничения скорости, введённые машинистом.
     // Живут только в памяти на время сессии (ни ТЗ, ни макет не говорят о сохранении между
     // запусками — см. Restriction.kt). Рисуются на графике (штриховка + пиктограммы, ТЗ
@@ -292,6 +301,8 @@ class MainActivity : AppCompatActivity() {
         // относится к ветке — хуже, чем просто ничего не показать, машинист явно согласился на
         // такой пробел: "все, что есть, использую... в чём проблема?").
         private const val BORZYA_FORK_M = 6310000.0
+
+        private const val CURVE_SEVERITY_REF_M = 600.0
     }
 
     // По тапу на координату (см. onCreate) переключается обычный км+пк / формат КЛУБ-У.
@@ -610,7 +621,15 @@ class MainActivity : AppCompatActivity() {
     private fun updateTrainPositionDerivedState(chainageM: Double) {
         trackProfileView.setTrainPositionM(chainageM)
         trackProfileView.setActualSpeedKmh(lastSpeedKmh)
-        trackProfileView.setCurrentCurveRadiusM(curveResolver.curveAt(chainageM)?.radiusM)
+        trackProfileView.setUpcomingPath(
+            routeTrack.previewPath(
+                currentRealM = chainageM,
+                lookbehindM = TrackProfileView.CURVE_LOOKBEHIND_M,
+                lookaheadM = TrackProfileView.CURVE_LOOKAHEAD_M,
+                forward = directionSelection.picketsGrowing,
+                curveSeverityAt = ::curveSeverityAt
+            )
+        )
         refreshStatusBar(chainageM)
         updateDestinationText(chainageM)
 
