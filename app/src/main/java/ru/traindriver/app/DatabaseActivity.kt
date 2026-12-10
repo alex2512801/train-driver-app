@@ -194,12 +194,6 @@ class DatabaseActivity : AppCompatActivity() {
                 findViewById(R.id.washoutBorzyaStatusText),
                 findViewById(R.id.washoutBorzyaUpdateButton),
                 findViewById(R.id.washoutBorzyaResetButton)
-            ),
-            Row(
-                DataOverrideStore.Category.SPEED_LIMITS_BORZYA,
-                findViewById(R.id.speedBorzyaStatusText),
-                findViewById(R.id.speedBorzyaUpdateButton),
-                findViewById(R.id.speedBorzyaResetButton)
             )
         )
 
