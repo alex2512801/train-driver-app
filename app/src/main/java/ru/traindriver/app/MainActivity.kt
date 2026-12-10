@@ -57,6 +57,9 @@ import ru.traindriver.app.route.KtsmAssetLoader
 import ru.traindriver.app.route.ChainageFormatter
 import ru.traindriver.app.route.Crossing
 import ru.traindriver.app.route.CrossingAssetLoader
+import ru.traindriver.app.route.Curve
+import ru.traindriver.app.route.CurveAssetLoader
+import ru.traindriver.app.route.CurveResolver
 import ru.traindriver.app.route.Direction
 import ru.traindriver.app.route.DirectionSelection
 import ru.traindriver.app.route.PathStatus
@@ -210,6 +213,12 @@ class MainActivity : AppCompatActivity() {
     private var airGaps: List<AirGap> = emptyList()
     private var washouts: List<Washout> = emptyList()
     private var neutralInserts: List<NeutralInsert> = emptyList()
+
+    // Кривые (02_Кривые.xlsx) — машинист: "кривые я хочу использовать... чтоб сверху показывало
+    // как мы едем по кривым" (CurveIndicatorView в TrackProfileView). Та же пара
+    // список+резолвер, что у speedLimits/speedLimitResolver.
+    private var curves: List<Curve> = emptyList()
+    private var curveResolver: CurveResolver = CurveResolver(emptyList())
 
     // "Ограничения" (ТЗ раздел 11) — временные ограничения скорости, введённые машинистом.
     // Живут только в памяти на время сессии (ни ТЗ, ни макет не говорят о сохранении между
@@ -601,6 +610,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateTrainPositionDerivedState(chainageM: Double) {
         trackProfileView.setTrainPositionM(chainageM)
         trackProfileView.setActualSpeedKmh(lastSpeedKmh)
+        trackProfileView.setCurrentCurveRadiusM(curveResolver.curveAt(chainageM)?.radiusM)
         refreshStatusBar(chainageM)
         updateDestinationText(chainageM)
 
@@ -1218,6 +1228,12 @@ class MainActivity : AppCompatActivity() {
             StationAssetLoader.loadStations(this, "track_stations_borzya.json"),
             Station::chainageM
         )
+        curves = withBorzyaFile(
+            CurveAssetLoader.loadCurves(this),
+            CurveAssetLoader.loadCurves(this, "curves_borzya.json"),
+            Curve::startM
+        )
+        curveResolver = CurveResolver(curves)
         signals = if (borzyaBranch) {
             // Основные (track=null) сигналы главной линии — только до развилки (та же логика,
             // что у cappedAtForkIfBorzya, но сигналы попадают в список уже решёнными по

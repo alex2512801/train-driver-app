@@ -142,6 +142,12 @@ class DatabaseActivity : AppCompatActivity() {
                 findViewById(R.id.routeAnchorsResetButton)
             ),
             Row(
+                DataOverrideStore.Category.CURVES,
+                findViewById(R.id.curvesStatusText),
+                findViewById(R.id.curvesUpdateButton),
+                findViewById(R.id.curvesResetButton)
+            ),
+            Row(
                 DataOverrideStore.Category.ROUTE_BORZYA,
                 findViewById(R.id.routeBorzyaStatusText),
                 findViewById(R.id.routeBorzyaUpdateButton),
@@ -194,6 +200,12 @@ class DatabaseActivity : AppCompatActivity() {
                 findViewById(R.id.washoutBorzyaStatusText),
                 findViewById(R.id.washoutBorzyaUpdateButton),
                 findViewById(R.id.washoutBorzyaResetButton)
+            ),
+            Row(
+                DataOverrideStore.Category.CURVES_BORZYA,
+                findViewById(R.id.curvesBorzyaStatusText),
+                findViewById(R.id.curvesBorzyaUpdateButton),
+                findViewById(R.id.curvesBorzyaResetButton)
             )
         )
 

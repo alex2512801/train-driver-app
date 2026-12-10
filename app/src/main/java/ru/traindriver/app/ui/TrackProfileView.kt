@@ -87,6 +87,7 @@ class TrackProfileView @JvmOverloads constructor(
         private const val SAMPLE_STEP_M = 20.0
         private const val KM_LINE_LENGTH_M = 1000.0
         private const val PICKET_LENGTH_M = 100.0
+        private const val CURVE_SEVERITY_REF_M = 600.0
 
         // Высота серой шкалы скорости (0..100) — ФИКСИРОВАННАЯ доля высоты всего View, та же
         // величина, что раньше получалась при жёстком делении верх:низ=2,5:1 (см. историю ниже)
@@ -250,6 +251,14 @@ class TrackProfileView @JvmOverloads constructor(
     // место отдали самому важному показателю, который раньше был только маленьким текстом в
     // нижней строке статуса).
     private var actualSpeedKmh: Double? = null
+
+    // Индикатор кривой (02_Кривые.xlsx) — машинист: "кривые я хочу использовать... чтоб сверху
+    // показывало как мы едем по кривым", "в кружке как у навигаторов". null — сейчас прямой
+    // участок (данных о кривой в этой точке нет) — тогда кружок вообще не рисуется (см.
+    // drawCurveIndicator), чтобы не загромождать экран на большей части маршрута, где кривых нет.
+    // Стороны поворота (влево/вправо) в присланных данных нет вообще — только радиус, поэтому
+    // кружок показывает лишь КРУТИЗНУ (чем меньше радиус, тем больше дуга закрашена), не сторону.
+    private var currentCurveRadiusM: Int? = null
 
     private var restrictions: List<Restriction> = emptyList()
     private var trainLengthM: Double = 0.0
@@ -509,6 +518,34 @@ class TrackProfileView @JvmOverloads constructor(
         isAntiAlias = true
     }
 
+    // Кружок-индикатор кривой (см. doc-комментарий у currentCurveRadiusM) — тот же стиль
+    // непрозрачного чёрного окна с белой каёмкой, что и у Vф.
+    private val curveBgPaint = Paint().apply {
+        color = Color.BLACK
+        style = Paint.Style.FILL
+        isAntiAlias = true
+    }
+    private val curveRingPaint = Paint().apply {
+        color = Color.WHITE
+        style = Paint.Style.STROKE
+        strokeWidth = dp(2f)
+        isAntiAlias = true
+    }
+    private val curveArcPaint = Paint().apply {
+        color = Color.WHITE
+        style = Paint.Style.STROKE
+        strokeWidth = dp(5f)
+        isAntiAlias = true
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val curveTextPaint = Paint().apply {
+        color = Color.WHITE
+        textSize = dp(16f)
+        textAlign = Paint.Align.CENTER
+        isAntiAlias = true
+    }
+    private val curveIndicatorRadiusPx = dp(28f)
+
     // Штриховка временных ограничений (ТЗ раздел 11, "/") И короткого участка раздела 9 ("\",
     // reverse) — тот же угол 45°, в разные стороны, см. [drawHatch]. Машинист: поле ограничения
     // должно быть серым (на тон светлее самой ступени скорости, чтобы отличалось, но было
@@ -632,6 +669,10 @@ class TrackProfileView @JvmOverloads constructor(
         actualSpeedTextPaint.color = c(Color.WHITE)
         speedWindowBgPaint.color = c(Color.BLACK)
         speedWindowBorderPaint.color = c(Color.WHITE)
+        curveBgPaint.color = c(Color.BLACK)
+        curveRingPaint.color = c(Color.WHITE)
+        curveArcPaint.color = c(Color.WHITE)
+        curveTextPaint.color = c(Color.WHITE)
         restrictionFillPaint.color = c(Color.rgb(195, 194, 199))
         hatchLinePaint.color = c(Color.rgb(108, 107, 112))
         hatchBorderPaint.color = c(Color.WHITE)
@@ -715,6 +756,13 @@ class TrackProfileView @JvmOverloads constructor(
     /** Vф — крупная цифра факт. скорости в углу графика (см. doc-комментарий у [actualSpeedKmh]). */
     fun setActualSpeedKmh(speedKmh: Double?) {
         actualSpeedKmh = speedKmh
+        invalidate()
+    }
+
+    /** Текущая кривая под головой поезда (null — прямой участок), см. doc-комментарий у
+     *  [currentCurveRadiusM]/[drawCurveIndicator]. */
+    fun setCurrentCurveRadiusM(radiusM: Int?) {
+        currentCurveRadiusM = radiusM
         invalidate()
     }
 
@@ -925,6 +973,7 @@ class TrackProfileView @JvmOverloads constructor(
         drawTrainMarker(canvas, ::xFor)
         drawHeadMarkers(canvas, ::xFor, lineY)
         drawCurrentSpeedLabel(canvas)
+        drawCurveIndicator(canvas)
     }
 
     private fun computeSegments(fromM: Double, toM: Double): List<Segment> {
@@ -1810,5 +1859,35 @@ class TrackProfileView @JvmOverloads constructor(
 
         val limitTextW = speedTextPaint.measureText(limitText)
         canvas.drawText(limitText, boxRight - limitTextW, boxBottom + dp(34f), speedTextPaint)
+    }
+
+    /**
+     * Кружок-индикатор текущей кривой (верхний левый угол, см. doc-комментарий у
+     * [currentCurveRadiusM]) — "как у навигаторов": дуга закрашивается тем сильнее, чем круче
+     * (меньше радиус) кривая. [CURVE_SEVERITY_REF_M] — радиус, при котором дуга уже полностью
+     * закрашена (круче уже некуда показать) — подобран так, чтобы типичные для этого участка
+     * крутые кривые (минимум в данных — 118м) выглядели "почти полный круг", а пологие
+     * (от ~2000-3000м, то есть почти прямая) — едва заметной дугой. Ничего не рисуется, если
+     * кривой сейчас нет (прямой участок) — см. вызов в onDraw.
+     */
+    private fun drawCurveIndicator(canvas: Canvas) {
+        val radiusM = currentCurveRadiusM ?: return
+        val severity = (CURVE_SEVERITY_REF_M / radiusM.toDouble()).coerceIn(0.0, 1.0)
+
+        val cx = dp(8f) + curveIndicatorRadiusPx
+        val cy = dp(104f) + curveIndicatorRadiusPx
+        canvas.drawCircle(cx, cy, curveIndicatorRadiusPx, curveBgPaint)
+        canvas.drawCircle(cx, cy, curveIndicatorRadiusPx, curveRingPaint)
+
+        val arcInset = curveArcPaint.strokeWidth / 2f
+        val arcRect = android.graphics.RectF(
+            cx - curveIndicatorRadiusPx + arcInset,
+            cy - curveIndicatorRadiusPx + arcInset,
+            cx + curveIndicatorRadiusPx - arcInset,
+            cy + curveIndicatorRadiusPx - arcInset
+        )
+        canvas.drawArc(arcRect, -90f, (severity * 360.0).toFloat(), false, curveArcPaint)
+
+        canvas.drawText("R$radiusM", cx, cy + curveTextPaint.textSize / 3f, curveTextPaint)
     }
 }

@@ -168,6 +168,14 @@
                 <Button android:id="@+id/routeAnchorsResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
             </LinearLayout>
 
+            <!-- Кривые (радиус поворота) -->
+            <LinearLayout style="@style/DatabaseRow">
+                <TextView style="@style/DatabaseRowLabel" android:text="Кривые (радиус поворота)" />
+                <TextView android:id="@+id/curvesStatusText" style="@style/DatabaseRowStatus" />
+                <Button android:id="@+id/curvesUpdateButton" style="@style/MenuButtonSmall" android:text="Обновить" />
+                <Button android:id="@+id/curvesResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
+            </LinearLayout>
+
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
@@ -254,6 +262,14 @@
                 <TextView android:id="@+id/washoutBorzyaStatusText" style="@style/DatabaseRowStatus" />
                 <Button android:id="@+id/washoutBorzyaUpdateButton" style="@style/MenuButtonSmall" android:text="Обновить" />
                 <Button android:id="@+id/washoutBorzyaResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
+            </LinearLayout>
+
+            <!-- Кривые (радиус поворота) — ветка -->
+            <LinearLayout style="@style/DatabaseRow">
+                <TextView style="@style/DatabaseRowLabel" android:text="Кривые — ветка" />
+                <TextView android:id="@+id/curvesBorzyaStatusText" style="@style/DatabaseRowStatus" />
+                <Button android:id="@+id/curvesBorzyaUpdateButton" style="@style/MenuButtonSmall" android:text="Обновить" />
+                <Button android:id="@+id/curvesBorzyaResetButton" style="@style/MenuButtonSmall" android:text="Сбросить" android:layout_marginStart="6dp" />
             </LinearLayout>
 
         </LinearLayout>
