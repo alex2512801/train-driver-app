@@ -402,6 +402,22 @@ class TrackProfileView @JvmOverloads constructor(
     private val washoutBitmap = BitmapFactory.decodeResource(resources, R.drawable.pic_washout)
     private val bitmapPaint = Paint().apply { isAntiAlias = true; isFilterBitmap = true }
 
+    // Штриховка временных ограничений — машинист нашёл настоящий тайл (15×15, разобрал
+    // monitor.exe реального локомотивного прибора) и сказал "очень хорошие, мне очень
+    // понравились" — вместо своих рисованных линий (см. drawHatch) теперь мозаика этим тайлом
+    // через BitmapShader. Тайл свой, нейтрально-серый — на ночной (обычной) палитре рисуется как
+    // есть, а на дневной (полный цветовой негатив, см. negate()/applyPalette) инвертируется
+    // (см. hatchInvertFilter), чтобы на одной картинке работали оба режима, без отдельного
+    // варианта тайла на тему (в присланном архиве их было 4 — по одному направлению диагонали на
+    // тему — здесь взято одно направление, второе получаем зеркалом через Matrix, а не второй
+    // картинкой).
+    private val hatchBitmap = BitmapFactory.decodeResource(resources, R.drawable.hatch_diagonal)
+    private val hatchShaderPaint = Paint().apply { isAntiAlias = true }
+    // Во сколько раз крупнее родных пикселей тайла рисуем штриховку — родные 15px с экрана
+    // 800×600 на телефоне выглядели бы исчезающе мелко (масштаб подобран на глаз, машинист
+    // может попросить поменять после первой сборки, на экране это не проверить без устройства).
+    private val hatchTileScale = dp(1f)
+
     /** Рисует [bitmap] с центром в (cx,cy), высотой 2×[targetHalfHeight], ширина — по
      *  собственной пропорции картинки (не растягиваем в чужой прямоугольник, иначе фигура
      *  искажается — у присланных PNG соотношение сторон у каждого своё). */
@@ -572,11 +588,6 @@ class TrackProfileView @JvmOverloads constructor(
     // видно, что это то же семейство), а штриховка внутри — тоже серой, темнее этого поля, а
     // не белыми линиями (раньше штриховка шла прямо по тёмному фону без заливки вообще).
     private val restrictionFillPaint = Paint().apply { style = Paint.Style.FILL }
-    private val hatchLinePaint = Paint().apply {
-        strokeWidth = dp(2f)
-        style = Paint.Style.STROKE
-        isAntiAlias = true
-    }
     private val hatchBorderPaint = Paint().apply {
         color = Color.WHITE
         strokeWidth = dp(1.5f)
@@ -695,7 +706,6 @@ class TrackProfileView @JvmOverloads constructor(
         curveRoadBaseColor = c(Color.rgb(170, 170, 170))
         curveRoadSharpColor = c(Color.rgb(220, 40, 40))
         restrictionFillPaint.color = c(Color.rgb(195, 194, 199))
-        hatchLinePaint.color = c(Color.rgb(108, 107, 112))
         hatchBorderPaint.color = c(Color.WHITE)
         restrictionNumberPaint.color = c(Color.WHITE)
         signalLinePaint.color = c(Color.WHITE)
@@ -1113,21 +1123,34 @@ class TrackProfileView @JvmOverloads constructor(
         }
     }
 
+    // Инверсия яркости тайла для дневного режима (см. doc-комментарий у hatchBitmap) — та же
+    // идея, что и в negate()/applyPalette (день — полный цветовой негатив), но ColorMatrix, а
+    // не PorterDuff.SRC_IN: SRC_IN заливает ВСЕ непрозрачные пиксели одним цветом и убивает
+    // собственный сглаженный (не бинарный) градиент тайла по диагонали — ColorMatrix вместо
+    // этого честно инвертирует яркость, сохраняя сглаживание.
+    private val hatchInvertFilter = android.graphics.ColorMatrixColorFilter(
+        floatArrayOf(
+            -1f, 0f, 0f, 0f, 255f,
+            0f, -1f, 0f, 0f, 255f,
+            0f, 0f, -1f, 0f, 255f,
+            0f, 0f, 0f, 1f, 0f
+        )
+    )
+
     /** reverse=false — "/" (временные ограничения), reverse=true — "\" (раздел 9). */
     private fun drawHatch(canvas: Canvas, x: Float, y: Float, w: Float, h: Float, reverse: Boolean) {
         if (w <= 0f || h <= 0f) return
-        canvas.save()
-        canvas.clipRect(x, y, x + w, y + h)
-        var d = -h
-        while (d < w) {
-            if (reverse) {
-                canvas.drawLine(x + d, y, x + d + h, y + h, hatchLinePaint)
-            } else {
-                canvas.drawLine(x + d, y + h, x + d + h, y, hatchLinePaint)
-            }
-            d += dp(12f)
-        }
-        canvas.restore()
+        hatchShaderPaint.colorFilter = if (isDayMode) hatchInvertFilter else null
+        val shader = android.graphics.BitmapShader(
+            hatchBitmap, android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT
+        )
+        val matrix = android.graphics.Matrix()
+        // Зеркалим тайл по X для второго направления диагонали (см. doc-комментарий у
+        // hatchBitmap) — reverse=true и reverse=false делят один и тот же файл.
+        matrix.postScale(if (reverse) -hatchTileScale else hatchTileScale, hatchTileScale)
+        shader.setLocalMatrix(matrix)
+        hatchShaderPaint.shader = shader
+        canvas.drawRect(x, y, x + w, y + h, hatchShaderPaint)
     }
 
     /** Засечки пикетов/км и номера км — ПРЯМО на линии сигналов (не отдельной полосой-линейкой). */
