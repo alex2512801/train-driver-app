@@ -33,11 +33,23 @@ class ChainageFormatterTest {
         assertEquals("0км 1пк", ChainageFormatter.format(-100.0))
     }
 
-    // КЛУБ-У — отдельный формат, включается по тапу, +1 к км. Примеры из ТЗ раздел 7.
+    // КЛУБ-У — настоящий формат с реального прибора (машинист объяснил по факту): km-1 и
+    // непрерывный счётчик метров (0-999) внутри настоящего км, не пикет.
     @Test
-    fun `formatKlubU matches the spec examples`() {
-        assertEquals("1км 1пк", ChainageFormatter.formatKlubU(50.0))
-        assertEquals("6235км 7пк", ChainageFormatter.formatKlubU(6_234_670.0))
+    fun `formatKlubU is km-1 plus a continuous 0-999 meter counter`() {
+        assertEquals("-1.050", ChainageFormatter.formatKlubU(50.0))
+        assertEquals("6234.670", ChainageFormatter.formatKlubU(6_234_670.0))
+    }
+
+    @Test
+    fun `formatKlubU does not jump at picket boundaries, only at km boundaries`() {
+        // Машинист: "едем по 6271 километру, 6-му пикету... показывается 6270 точка 500...
+        // 599, и после уже 600 — заехали на 7-й пикет" — km-часть (6270) не меняется, пока не
+        // пересечём границу целого км, только счётчик метров растёт непрерывно.
+        assertEquals("6270.500", ChainageFormatter.formatKlubU(ChainageFormatter.toMeters(6271, 6)))
+        assertEquals("6270.599", ChainageFormatter.formatKlubU(ChainageFormatter.toMeters(6271, 6) + 99.0))
+        assertEquals("6270.600", ChainageFormatter.formatKlubU(ChainageFormatter.toMeters(6271, 7)))
+        assertEquals("6271.000", ChainageFormatter.formatKlubU(ChainageFormatter.toMeters(6272, 1)))
     }
 
     // toMeters — обратное к обычному км+пк (не к КЛУБ-У), т.к. именно в этом формате
