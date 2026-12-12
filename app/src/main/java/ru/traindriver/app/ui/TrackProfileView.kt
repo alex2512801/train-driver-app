@@ -139,7 +139,6 @@ class TrackProfileView @JvmOverloads constructor(
         // на глаз по HTML-макету на экране компьютера — на настоящем телефоне с другой
         // плотностью экрана они оказались почти нечитаемо мелкими (машинист: "там вообще
         // ничего не видно"). Значения увеличены и переведены в dp, чтобы исправить это разом.
-        private const val MIN_SEGMENT_DP_FOR_LABEL = 50f
         private const val PICTOGRAM_MIN_HATCH_WIDTH_DP = 6f
 
         // Метка места (см. doc-комментарий у headMarkers): исчезает, когда хвост поезда отъедет
@@ -365,7 +364,6 @@ class TrackProfileView @JvmOverloads constructor(
 
     private val tapTolerancePx = dp(10f)
     private val headMarkerTapTolerancePx = dp(HEAD_MARKER_TAP_TOLERANCE_DP)
-    private val minSegmentPxForLabel = dp(MIN_SEGMENT_DP_FOR_LABEL)
     private val pictogramMinHatchWidthPx = dp(PICTOGRAM_MIN_HATCH_WIDTH_DP)
     private val iconHalfPx = dp(ICON_HALF_DP)
     private val iconGapPx = dp(ICON_GAP_DP)
@@ -1053,9 +1051,7 @@ class TrackProfileView @JvmOverloads constructor(
             // startM < endM всегда (реальный пикетаж), но при нечётном направлении xFor
             // зеркалит экран — xFor(startM) оказывается БОЛЬШЕ xFor(endM), не меньше. Без
             // min/max получался "перевёрнутый" прямоугольник (left>right) — Android такое не
-            // рисует вообще (или рисует вырожденно), из-за чего и сами ступени пропадали, и
-            // проверка ширины "короткого участка" (minSegmentPxForLabel и т.п. ниже) всегда
-            // ложно срабатывала на отрицательной "ширине", втискивая цифры друг на друга
+            // рисует вообще (или рисует вырожденно), из-за чего и сами ступени пропадали
             // (машинист прислал скриншот именно такой путаницы в нечётном направлении).
             val x0 = minOf(xFor(segment.startM), xFor(segment.endM))
             val x1 = maxOf(xFor(segment.startM), xFor(segment.endM))
@@ -1075,11 +1071,16 @@ class TrackProfileView @JvmOverloads constructor(
             }
             result.add(StepRegionBottom(segment.startM, segment.endM, bottomY))
 
-            if (x1 - x0 >= minSegmentPxForLabel) {
-                val metrics = stepNumberPaint.fontMetrics
-                val textY = (scaleTop + y) / 2f - (metrics.ascent + metrics.descent) / 2f
-                canvas.drawText(segment.speedKmh.toString(), (x0 + x1) / 2f, textY, stepNumberPaint)
-            }
+            // Раньше цифра вообще не рисовалась на узких (< minSegmentPxForLabel) участках —
+            // машинист заметил по факту вождения: "есть скорость 55, и она не обозначена...
+            // нужно либо смотреть, либо догадываться" (видно в V= внизу статусной строки, а на
+            // самой ступени — нет). Цифра важнее, чем занятое место — рисуем всегда, просто
+            // центр подписи не даём сжаться у́же minSegmentPxForLabel (та же идея, что и у
+            // ширины штриховки ограничений, см. drawRestrictionHatching).
+            val labelCx = (x0 + x1) / 2f
+            val metrics = stepNumberPaint.fontMetrics
+            val textY = (scaleTop + y) / 2f - (metrics.ascent + metrics.descent) / 2f
+            canvas.drawText(segment.speedKmh.toString(), labelCx, textY, stepNumberPaint)
         }
         return result
     }
@@ -1608,20 +1609,17 @@ class TrackProfileView @JvmOverloads constructor(
         //
         // УТОЧНЕНИЕ машиниста позже: "когда поезд находится в видимом положении... не двигает
         // окно вверх-вниз. Но когда поезд скрывается за границами экрана, тогда профиль
-        // поднимался и опускался, как при максимальной, минимальной высоте" — т.е. ровно два
-        // режима: пока голова поезда видна в [fromM, toM] — всё как описано выше (фиксированный
-        // масштаб, привязка к высоте поезда); как только голова ушла за край экрана — honest
-        // автомасштаб по min/max ИМЕННО видимого сейчас куска (relief.minHeightInRange/
-        // maxHeightInRange — тот самый механизм, что был до перехода на фиксированный масштаб,
-        // не выброшен, просто не использовался последние правки). ВАЖНО: в момент, когда голова
-        // поезда пересекает край окна, кривая может визуально "скакнуть" — два масштаба не
-        // обязаны совпасть в этой точке (машинист раньше просил "без скачка" именно для СТАРОГО
-        // поведения внутри одного режима, не для перехода между этими двумя новыми режимами —
-        // если скачок будет заметен и помешает, нужно отдельно сглаживать переход).
-        val trainVisible = trainPositionM in fromM..toM
+        // поднимался и опускался, как при максимальной, минимальной высоте" — ПОПРОБОВАЛИ (честный
+        // автомасштаб по min/max видимого окна, когда голова поезда вне [fromM, toM]), но на
+        // практике машинисту не понравилось: "когда начинаю прокручивать вперёд... бугры
+        // начинают увеличиваться... профиль не поднимается-опускается, а вытягивается и
+        // сужается... нужно пропорционально, вся линия поднимается, а не растягивается" — т.е.
+        // при НЕПРЕРЫВНОМ пролистывании вне видимости поезда масштаб таким способом постоянно
+        // пересчитывался заново под каждое новое окно, а не только один раз в момент выхода из
+        // видимости, как ожидалось. Откатили обратно на единственный режим — фиксированный
+        // масштаб всегда, привязка к высоте поезда в его РЕАЛЬНОЙ точке, пока она видна, иначе в
+        // БЛИЖАЙШЕЙ к поезду точке внутри окна (как было до этого уточнения).
         val anchorM = trainPositionM.coerceIn(fromM, toM)
-        val rangeMinH = if (!trainVisible) relief.minHeightInRange(direction, fromM, toM) else null
-        val rangeMaxH = if (!trainVisible) relief.maxHeightInRange(direction, fromM, toM) else null
         fun reliefY(m: Double): Float {
             val h = relief.heightAt(direction, m)
                 // Вне покрытия (км5930-6604, README шаг 15) — ровная линия у пола полосы, а не
@@ -1629,11 +1627,6 @@ class TrackProfileView @JvmOverloads constructor(
                 // наглядности пропорций, здесь настоящему приложению это не нужно).
                 ?: return floorY
             val bandPx = floorY - ceilY
-            if (!trainVisible && rangeMinH != null && rangeMaxH != null) {
-                val range = (rangeMaxH - rangeMinH).coerceAtLeast(1.0)
-                val t = (h - rangeMinH) / range
-                return (floorY - t * bandPx).toFloat()
-            }
             val anchorH = relief.heightAt(direction, anchorM) ?: return floorY
             val centerY = ceilY + bandPx * RELIEF_ANCHOR_FRACTION
             val scale = bandPx / FIXED_RELIEF_RANGE_M
