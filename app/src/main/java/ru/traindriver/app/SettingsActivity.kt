@@ -148,6 +148,10 @@ class SettingsActivity : AppCompatActivity() {
             refreshBranchButton()
         }
 
+        findViewById<Button>(R.id.settingsVoiceAnnouncementsButton).setOnClickListener {
+            startActivity(Intent(this, VoiceAnnouncementSettingsActivity::class.java))
+        }
+
         findViewById<Button>(R.id.settingsDatabaseButton).setOnClickListener {
             startActivity(Intent(this, DatabaseActivity::class.java))
         }

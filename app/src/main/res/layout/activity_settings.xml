@@ -333,6 +333,16 @@
                 android:layout_width="match_parent"
                 android:text="Маршрут: Чернышевск" />
 
+            <!-- "Голосовые оповещения" — машинист: "сделай еще где-то в настройках пункт
+                 голосовые оповещения... можно было отключить какие-нибудь... осмотр поезда...
+                 пробу тормозов". Отдельный экран (VoiceAnnouncementSettingsActivity), та же
+                 причина, что у "Базы данных" — список длинный, не влезет сюда строкой. -->
+            <Button
+                android:id="@+id/settingsVoiceAnnouncementsButton"
+                style="@style/MenuButton"
+                android:layout_width="match_parent"
+                android:text="Голосовые оповещения" />
+
             <!-- "База данных" — машинист: "чтобы она теперь была в настройках в самом низу". -->
             <Button
                 android:id="@+id/settingsDatabaseButton"

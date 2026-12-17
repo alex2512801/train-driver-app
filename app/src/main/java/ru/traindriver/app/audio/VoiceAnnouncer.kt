@@ -41,14 +41,21 @@ class VoiceAnnouncer(private val context: Context) {
     // только один клип за раз и не умеет сказать "начни этот клип ровно когда закончился
     // предыдущий" — для очереди нужен MediaPlayer с [MediaPlayer.setOnCompletionListener],
     // который и запускает следующий клип строго по завершении, а не по таймеру/оценке длины.
+    //
+    // Раньше playSequence ВСЕГДА обрывала то, что уже играло (stopSequence), и начинала заново —
+    // машинист поймал это по факту: "у нас есть 2 пробы тормозов... она начинает говорить впереди
+    // проба тормозов обычно, и... подходит срок пробы сдвоенного поезда, и она прерывается и
+    // говорит следующую фразу. Надо, чтобы она договаривала полностью". Теперь новая фраза
+    // ДОБАВЛЯЕТСЯ в конец очереди, если что-то уже звучит, а не обрывает его — предыдущая фраза
+    // всегда договаривается целиком, следующая просто ждёт своей очереди.
     private var sequencePlayer: MediaPlayer? = null
     private val sequenceQueue = ArrayDeque<Int>()
 
     private fun playSequence(resIds: List<Int>) {
         if (resIds.isEmpty()) return
-        stopSequence()
+        val wasIdle = sequencePlayer == null
         sequenceQueue.addAll(resIds)
-        playNextInSequence()
+        if (wasIdle) playNextInSequence()
     }
 
     private fun playNextInSequence() {
@@ -56,6 +63,7 @@ class VoiceAnnouncer(private val context: Context) {
         sequencePlayer = MediaPlayer.create(context, resId)?.apply {
             setOnCompletionListener {
                 it.release()
+                sequencePlayer = null
                 playNextInSequence()
             }
             start()

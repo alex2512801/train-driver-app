@@ -24,7 +24,23 @@ data class VoiceSettings(
     val washoutM: Double,
     val brakeTestM: Double,
     val neutralM: Double,
-    val airGapM: Double
+    val airGapM: Double,
+    // Включено/выключено по категориям (экран "Голосовые оповещения", отдельная кнопка в
+    // "Настройках") — машинист: "чтобы можно было отключить какие-нибудь, ну, любые... осмотр
+    // поезда... пробу тормозов, потому что... она мне дальше не нужна... чтобы прямо конкретно
+    // этот отключить". По умолчанию всё включено (как было раньше, до появления этого экрана).
+    // Осмотр поезда и жёлтый сигнал сюда входят, хотя порога расстояния у них в этом классе нет
+    // (осмотр — ровно в точке, жёлтый сигнал — переменная фраза) — машинист просил именно "все".
+    val crossingEnabled: Boolean = true,
+    val ktsmEnabled: Boolean = true,
+    val stationEnabled: Boolean = true,
+    val tempLimitEnabled: Boolean = true,
+    val washoutEnabled: Boolean = true,
+    val brakeTestEnabled: Boolean = true,
+    val neutralEnabled: Boolean = true,
+    val airGapEnabled: Boolean = true,
+    val trainInspectionEnabled: Boolean = true,
+    val yellowSignalEnabled: Boolean = true
 ) {
     companion object {
         val DEFAULT = VoiceSettings(
@@ -59,7 +75,17 @@ class VoiceSettingsStore(context: Context) {
         washoutM = prefs.getFloat(KEY_WASHOUT, VoiceSettings.DEFAULT.washoutM.toFloat()).toDouble(),
         brakeTestM = prefs.getFloat(KEY_BRAKE_TEST, VoiceSettings.DEFAULT.brakeTestM.toFloat()).toDouble(),
         neutralM = prefs.getFloat(KEY_NEUTRAL, VoiceSettings.DEFAULT.neutralM.toFloat()).toDouble(),
-        airGapM = prefs.getFloat(KEY_AIR_GAP, VoiceSettings.DEFAULT.airGapM.toFloat()).toDouble()
+        airGapM = prefs.getFloat(KEY_AIR_GAP, VoiceSettings.DEFAULT.airGapM.toFloat()).toDouble(),
+        crossingEnabled = prefs.getBoolean(KEY_CROSSING_ENABLED, true),
+        ktsmEnabled = prefs.getBoolean(KEY_KTSM_ENABLED, true),
+        stationEnabled = prefs.getBoolean(KEY_STATION_ENABLED, true),
+        tempLimitEnabled = prefs.getBoolean(KEY_TEMP_LIMIT_ENABLED, true),
+        washoutEnabled = prefs.getBoolean(KEY_WASHOUT_ENABLED, true),
+        brakeTestEnabled = prefs.getBoolean(KEY_BRAKE_TEST_ENABLED, true),
+        neutralEnabled = prefs.getBoolean(KEY_NEUTRAL_ENABLED, true),
+        airGapEnabled = prefs.getBoolean(KEY_AIR_GAP_ENABLED, true),
+        trainInspectionEnabled = prefs.getBoolean(KEY_TRAIN_INSPECTION_ENABLED, true),
+        yellowSignalEnabled = prefs.getBoolean(KEY_YELLOW_SIGNAL_ENABLED, true)
     )
 
     fun save(settings: VoiceSettings) {
@@ -75,6 +101,16 @@ class VoiceSettingsStore(context: Context) {
             .putFloat(KEY_BRAKE_TEST, settings.brakeTestM.toFloat())
             .putFloat(KEY_NEUTRAL, settings.neutralM.toFloat())
             .putFloat(KEY_AIR_GAP, settings.airGapM.toFloat())
+            .putBoolean(KEY_CROSSING_ENABLED, settings.crossingEnabled)
+            .putBoolean(KEY_KTSM_ENABLED, settings.ktsmEnabled)
+            .putBoolean(KEY_STATION_ENABLED, settings.stationEnabled)
+            .putBoolean(KEY_TEMP_LIMIT_ENABLED, settings.tempLimitEnabled)
+            .putBoolean(KEY_WASHOUT_ENABLED, settings.washoutEnabled)
+            .putBoolean(KEY_BRAKE_TEST_ENABLED, settings.brakeTestEnabled)
+            .putBoolean(KEY_NEUTRAL_ENABLED, settings.neutralEnabled)
+            .putBoolean(KEY_AIR_GAP_ENABLED, settings.airGapEnabled)
+            .putBoolean(KEY_TRAIN_INSPECTION_ENABLED, settings.trainInspectionEnabled)
+            .putBoolean(KEY_YELLOW_SIGNAL_ENABLED, settings.yellowSignalEnabled)
             .apply()
     }
 
@@ -91,5 +127,15 @@ class VoiceSettingsStore(context: Context) {
         private const val KEY_BRAKE_TEST = "brake_test_m"
         private const val KEY_NEUTRAL = "neutral_m"
         private const val KEY_AIR_GAP = "air_gap_m"
+        private const val KEY_CROSSING_ENABLED = "crossing_enabled"
+        private const val KEY_KTSM_ENABLED = "ktsm_enabled"
+        private const val KEY_STATION_ENABLED = "station_enabled"
+        private const val KEY_TEMP_LIMIT_ENABLED = "temp_limit_enabled"
+        private const val KEY_WASHOUT_ENABLED = "washout_enabled"
+        private const val KEY_BRAKE_TEST_ENABLED = "brake_test_enabled"
+        private const val KEY_NEUTRAL_ENABLED = "neutral_enabled"
+        private const val KEY_AIR_GAP_ENABLED = "air_gap_enabled"
+        private const val KEY_TRAIN_INSPECTION_ENABLED = "train_inspection_enabled"
+        private const val KEY_YELLOW_SIGNAL_ENABLED = "yellow_signal_enabled"
     }
 }

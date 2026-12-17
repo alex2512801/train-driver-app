@@ -633,8 +633,13 @@ class MainActivity : AppCompatActivity() {
         refreshStatusBar(chainageM)
         updateDestinationText(chainageM)
 
+        // scheduler.update(...) ВСЕГДА вызываем, даже если категория выключена в "Голосовых
+        // оповещениях" (voiceSettings.xEnabled) — у него своя внутренняя память "уже объявили
+        // эту точку", и если не звать update() пока выключено, при обратном включении он решит,
+        // что точка ещё не пройдена, и озвучит задним числом. Выключение убирает только сам
+        // voiceAnnouncer.play(...).
         val brakeTest = brakeTestScheduler.update(chainageM, directionSelection.picketsGrowing)
-        if (brakeTest != null) {
+        if (brakeTest != null && voiceSettings.brakeTestEnabled) {
             // Машинист: "впереди проба тормозов со скорости 45-50 км/ч" — называет вслух годные
             // диапазоны скорости самой пробы, см. doc-комментарий у BrakeTest.validSpeedRangesKmh.
             voiceAnnouncer.playWithSpeedRanges(
@@ -644,30 +649,42 @@ class MainActivity : AppCompatActivity() {
         }
 
         val forward = directionSelection.picketsGrowing
-        if (crossingFarScheduler.update(chainageM, forward) != null) voiceAnnouncer.play(Announcement.CROSSING_FAR)
-        if (crossingNear800Scheduler.update(chainageM, forward) != null) voiceAnnouncer.play(Announcement.CROSSING_NEAR)
-        if (crossingNear300Scheduler.update(chainageM, forward) != null) voiceAnnouncer.play(Announcement.CROSSING_NEAR)
+        val crossingFar = crossingFarScheduler.update(chainageM, forward) != null
+        val crossingNear800 = crossingNear800Scheduler.update(chainageM, forward) != null
+        val crossingNear300 = crossingNear300Scheduler.update(chainageM, forward) != null
+        if (voiceSettings.crossingEnabled) {
+            if (crossingFar) voiceAnnouncer.play(Announcement.CROSSING_FAR)
+            if (crossingNear800) voiceAnnouncer.play(Announcement.CROSSING_NEAR)
+            if (crossingNear300) voiceAnnouncer.play(Announcement.CROSSING_NEAR)
+        }
         // Машинист: "впереди временное ограничение скорости" + сама цифра (например, "40
         // километров в час") — см. doc-комментарий у VoiceAnnouncer.playWithSpeed.
         val tempLimit = tempLimitScheduler.update(chainageM, forward)
-        if (tempLimit != null) voiceAnnouncer.playWithSpeed(Announcement.TEMP_LIMIT, tempLimit.speedKmh)
-        if (washoutScheduler.update(chainageM, forward) != null) voiceAnnouncer.play(Announcement.WASHOUT)
-        if (ktsmScheduler.update(chainageM, forward) != null) voiceAnnouncer.play(Announcement.KTSM)
-        if (airGapScheduler.update(chainageM, forward) != null) voiceAnnouncer.play(Announcement.AIR_GAP)
-        if (neutralInsertScheduler.update(chainageM, forward) != null) voiceAnnouncer.play(Announcement.NEUTRAL)
+        if (tempLimit != null && voiceSettings.tempLimitEnabled) voiceAnnouncer.playWithSpeed(Announcement.TEMP_LIMIT, tempLimit.speedKmh)
+        val washout = washoutScheduler.update(chainageM, forward) != null
+        if (washout && voiceSettings.washoutEnabled) voiceAnnouncer.play(Announcement.WASHOUT)
+        val ktsm = ktsmScheduler.update(chainageM, forward) != null
+        if (ktsm && voiceSettings.ktsmEnabled) voiceAnnouncer.play(Announcement.KTSM)
+        val airGap = airGapScheduler.update(chainageM, forward) != null
+        if (airGap && voiceSettings.airGapEnabled) voiceAnnouncer.play(Announcement.AIR_GAP)
+        val neutral = neutralInsertScheduler.update(chainageM, forward) != null
+        if (neutral && voiceSettings.neutralEnabled) voiceAnnouncer.play(Announcement.NEUTRAL)
         // Машинист: "скорость проследования сигнала с жёлтым показанием не более N км/ч" —
         // та же составная фраза с числом, что и у временного ограничения (playWithSpeed).
         val yellowSignal = yellowSignalScheduler.update(chainageM, forward)
-        if (yellowSignal != null) voiceAnnouncer.playWithSpeed(Announcement.YELLOW_SIGNAL, yellowSignal.speedKmh)
+        if (yellowSignal != null && voiceSettings.yellowSignalEnabled) voiceAnnouncer.playWithSpeed(Announcement.YELLOW_SIGNAL, yellowSignal.speedKmh)
 
-        if (stationScheduler.update(chainageM, directionSelection.picketsGrowing) != null) {
+        val station = stationScheduler.update(chainageM, directionSelection.picketsGrowing) != null
+        if (station && voiceSettings.stationEnabled) {
             voiceAnnouncer.play(Announcement.STATION)
         }
 
-        if (trainInspectionMachinistScheduler.update(chainageM, forward) != null) {
+        val trainInspectionMachinist = trainInspectionMachinistScheduler.update(chainageM, forward) != null
+        if (trainInspectionMachinist && voiceSettings.trainInspectionEnabled) {
             voiceAnnouncer.play(Announcement.TRAIN_INSPECTION_MACHINIST)
         }
-        if (trainInspectionAssistantScheduler.update(chainageM, forward) != null) {
+        val trainInspectionAssistant = trainInspectionAssistantScheduler.update(chainageM, forward) != null
+        if (trainInspectionAssistant && voiceSettings.trainInspectionEnabled) {
             voiceAnnouncer.play(Announcement.TRAIN_INSPECTION_ASSISTANT)
         }
     }

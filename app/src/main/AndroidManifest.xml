@@ -87,6 +87,14 @@
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout" />
 
+        <!-- "Голосовые оповещения" (кнопка в "Настройках") — вкл/выкл по категориям, см.
+             doc-комментарий в VoiceAnnouncementSettingsActivity.kt. -->
+        <activity
+            android:name=".VoiceAnnouncementSettingsActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout" />
+
         <!-- GpsForegroundService — см. doc-комментарий в GpsForegroundService.kt. -->
         <service
             android:name=".location.GpsForegroundService"
