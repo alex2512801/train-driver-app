@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    "Ввод координаты" (ManualPositionActivity, кнопка в "Меню") — машинист: "чтобы можно было
+    вручную ввести координату и пикет. То есть, если нет GPS, вводишь координату пикет, и он
+    подтягивается на эту координату" — тот же механизм, что уже есть у кнопки "Сигнал" в нижней
+    статусной строке MainActivity (syncToNearestSignal/chainageOffsetM), только к координате,
+    введённой вручную, а не к ближайшему сигналу.
+
+    Макет — тот же приём, что у "Параметров"/"Ограничений"/"Настроек": слева подписанные поля
+    (км, пк) в столбик, справа цифровая клавиатура на всю высоту, ↑/↓ переключают поле (та же
+    логика курсора/перехода, что в TrainParamsActivity — см. ManualPositionActivity.kt).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#000000">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#333333"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:text="Ввод координаты"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="3"
+            android:orientation="vertical"
+            android:paddingEnd="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="КООРДИНАТА"
+                android:textColor="#5AAADC"
+                android:textSize="12sp"
+                android:layout_marginBottom="4dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="10dp">
+                <TextView
+                    android:layout_width="70dp"
+                    android:layout_height="wrap_content"
+                    android:text="Км:"
+                    android:textColor="#CCCCCC"
+                    android:textSize="13sp" />
+                <EditText
+                    android:id="@+id/mpKmInput"
+                    style="@style/RestrictionDigitBox"
+                    android:layout_width="80dp"
+                    android:textSize="20sp"
+                    android:inputType="number"
+                    android:maxLength="4" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="70dp"
+                    android:layout_height="wrap_content"
+                    android:text="Пк:"
+                    android:textColor="#CCCCCC"
+                    android:textSize="13sp" />
+                <EditText
+                    android:id="@+id/mpPkInput"
+                    style="@style/RestrictionDigitBox"
+                    android:layout_width="80dp"
+                    android:textSize="20sp"
+                    android:inputType="number"
+                    android:maxLength="2" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/mpErrorText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Пикет должен быть от 1 до 10"
+                android:textColor="#FF6666"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+        <!-- Правая колонка: клавиатура на всю высоту (та же причина, что в "Параметрах"). -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="2"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <Button android:id="@+id/mpKey1" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="1" />
+                <Button android:id="@+id/mpKey2" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="2" />
+                <Button android:id="@+id/mpKey3" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="3" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <Button android:id="@+id/mpKey4" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="4" />
+                <Button android:id="@+id/mpKey5" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="5" />
+                <Button android:id="@+id/mpKey6" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="6" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <Button android:id="@+id/mpKey7" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="7" />
+                <Button android:id="@+id/mpKey8" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="8" />
+                <Button android:id="@+id/mpKey9" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="9" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <Button android:id="@+id/mpKeyUp" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="↑" />
+                <Button android:id="@+id/mpKey0" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="0" />
+                <Button android:id="@+id/mpKeyDown" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="↓" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:layout_marginTop="3dp"
+                android:orientation="horizontal">
+                <Button
+                    android:id="@+id/mpBackspaceButton"
+                    style="@style/RestrictionKeypadButton"
+                    android:layout_height="match_parent"
+                    android:text="Стереть" />
+                <Button
+                    android:id="@+id/mpClearButton"
+                    style="@style/RestrictionKeypadButton"
+                    android:layout_height="match_parent"
+                    android:text="Очистить" />
+                <Button
+                    android:id="@+id/mpApplyButton"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_margin="3dp"
+                    android:text="Применить" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/mpCloseButton"
+        style="@style/HeaderToggleButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_margin="12dp"
+        android:text="ЗАКРЫТЬ" />
+
+</LinearLayout>

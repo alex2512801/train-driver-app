@@ -63,6 +63,7 @@ import ru.traindriver.app.route.CurveResolver
 import ru.traindriver.app.route.Direction
 import ru.traindriver.app.route.DirectionSelection
 import ru.traindriver.app.route.PathStatus
+import ru.traindriver.app.route.ManualPositionStore
 import ru.traindriver.app.route.NeutralInsert
 import ru.traindriver.app.route.NeutralInsertAssetLoader
 import ru.traindriver.app.route.PointAnnouncementScheduler
@@ -942,6 +943,13 @@ class MainActivity : AppCompatActivity() {
         voiceSettings = settingsStore.load()
         trackProfileView.setDayMode(voiceSettings.dayMode)
         reloadRouteData()
+        // "Ввод координаты" (ManualPositionActivity) — одноразовый запрос, обнуляем сразу же,
+        // иначе он применился бы заново при любом следующем onResume (например, после выхода
+        // из "Параметров"), см. doc-комментарий у ManualPositionStore.
+        ManualPositionStore.pending?.let { request ->
+            ManualPositionStore.pending = null
+            applyManualPosition(request.km, request.pk)
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -1578,6 +1586,27 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(
             this,
             "Привязано к сигналу ${nearest.name}, ${ChainageFormatter.format(nearest.chainageM)}",
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
+    /** "Ввод координаты" (ManualPositionActivity, кнопка в "Меню") — машинист: "если нет GPS,
+     *  вводишь координату пикет, и он подтягивается на эту координату". Тот же механизм, что и
+     *  у [syncToNearestSignal] (chainageOffsetM — держится постоянно, а не один раз), только
+     *  целевая точка — введённая вручную км+пк, а не ближайший сигнал. Вызывается из onResume()
+     *  (см. там же), когда ManualPositionStore.pending не пуст. */
+    private fun applyManualPosition(km: Int, pk: Int) {
+        val targetM = ChainageFormatter.toMeters(km, pk)
+        val currentM = estimatedChainageM(System.currentTimeMillis()) ?: lastChainageM
+        chainageOffsetM += targetM - currentM
+        lastChainageM = targetM
+        lastGpsFixAtMs = System.currentTimeMillis()
+        hasGpsFix = true
+        coordinateText.text = formatCoordinate(targetM)
+        updateTrainPositionDerivedState(targetM)
+        Toast.makeText(
+            this,
+            "Координата установлена: ${ChainageFormatter.format(targetM)}",
             Toast.LENGTH_LONG
         ).show()
     }

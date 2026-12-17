@@ -38,6 +38,14 @@
         android:id="@+id/appMenuSettingsButton"
         style="@style/MenuButton"
         android:text="Настройки"
+        android:layout_marginBottom="20dp" />
+
+    <!-- "Ввод координаты" — машинист: "если нет GPS, вводишь координату пикет, и он
+         подтягивается на эту координату" (ManualPositionActivity). -->
+    <Button
+        android:id="@+id/appMenuManualPositionButton"
+        style="@style/MenuButton"
+        android:text="Ввод координаты"
         android:layout_marginBottom="40dp" />
 
     <Button

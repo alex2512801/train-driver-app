@@ -95,6 +95,14 @@
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout" />
 
+        <!-- "Ввод координаты" (кнопка в "Меню") — см. doc-комментарий в
+             ManualPositionActivity.kt. -->
+        <activity
+            android:name=".ManualPositionActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout" />
+
         <!-- GpsForegroundService — см. doc-комментарий в GpsForegroundService.kt. -->
         <service
             android:name=".location.GpsForegroundService"

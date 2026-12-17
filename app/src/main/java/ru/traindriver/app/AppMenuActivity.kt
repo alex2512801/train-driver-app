@@ -26,6 +26,9 @@ class AppMenuActivity : AppCompatActivity() {
         findViewById<Button>(R.id.appMenuSettingsButton).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
+        findViewById<Button>(R.id.appMenuManualPositionButton).setOnClickListener {
+            startActivity(Intent(this, ManualPositionActivity::class.java))
+        }
         findViewById<Button>(R.id.appMenuCloseButton).setOnClickListener { finish() }
     }
 
