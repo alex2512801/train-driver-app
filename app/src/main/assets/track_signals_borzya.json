@@ -2,7 +2,7 @@
   {
     "segment": "Тарская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6310,
     "pk": 2
@@ -10,7 +10,7 @@
   {
     "segment": "перегон Тарская – Адриановка",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6",
     "km": 6311,
     "pk": 3
@@ -18,7 +18,7 @@
   {
     "segment": "перегон Тарская – Адриановка",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4Т",
     "km": 6312,
     "pk": 3
@@ -26,7 +26,7 @@
   {
     "segment": "перегон Тарская – Адриановка",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6313,
     "pk": 4
@@ -34,7 +34,7 @@
   {
     "segment": "Адриановка",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6314,
     "pk": 4
@@ -42,7 +42,7 @@
   {
     "segment": "Адриановка",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6316,
     "pk": 2
@@ -50,7 +50,7 @@
   {
     "segment": "перегон Адриановка – Седловой",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "20Т",
     "km": 6318,
     "pk": 6
@@ -58,7 +58,7 @@
   {
     "segment": "перегон Адриановка – Седловой",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "18Т",
     "km": 6319,
     "pk": 7
@@ -66,7 +66,7 @@
   {
     "segment": "перегон Адриановка – Седловой",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "16Т",
     "km": 6320,
     "pk": 9
@@ -74,7 +74,7 @@
   {
     "segment": "перегон Адриановка – Седловой",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "14Т",
     "km": 6322,
     "pk": 2
@@ -82,7 +82,7 @@
   {
     "segment": "перегон Адриановка – Седловой",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "12Т",
     "km": 6323,
     "pk": 3
@@ -90,7 +90,7 @@
   {
     "segment": "перегон Адриановка – Седловой",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "10Т",
     "km": 6324,
     "pk": 7
@@ -98,7 +98,7 @@
   {
     "segment": "перегон Адриановка – Седловой",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "8Т",
     "km": 6325,
     "pk": 8
@@ -106,7 +106,7 @@
   {
     "segment": "перегон Адриановка – Седловой",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6Т",
     "km": 6326,
     "pk": 9
@@ -114,7 +114,7 @@
   {
     "segment": "перегон Адриановка – Седловой",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4Т",
     "km": 6328,
     "pk": 2
@@ -122,7 +122,7 @@
   {
     "segment": "перегон Адриановка – Седловой",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6329,
     "pk": 3
@@ -130,7 +130,7 @@
   {
     "segment": "Седловой",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6330,
     "pk": 4
@@ -138,7 +138,7 @@
   {
     "segment": "Седловой",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6332,
     "pk": 4
@@ -146,7 +146,7 @@
   {
     "segment": "перегон Седловой – Бурятская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "12Т",
     "km": 6333,
     "pk": 7
@@ -154,7 +154,7 @@
   {
     "segment": "перегон Седловой – Бурятская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "10Т",
     "km": 6334,
     "pk": 8
@@ -162,7 +162,7 @@
   {
     "segment": "перегон Седловой – Бурятская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "8",
     "km": 6336,
     "pk": 1
@@ -170,7 +170,7 @@
   {
     "segment": "перегон Седловой – Бурятская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6",
     "km": 6337,
     "pk": 7
@@ -178,7 +178,7 @@
   {
     "segment": "перегон Седловой – Бурятская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6339,
     "pk": 6
@@ -186,7 +186,7 @@
   {
     "segment": "перегон Седловой – Бурятская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6344,
     "pk": 5
@@ -194,7 +194,7 @@
   {
     "segment": "Бурятская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6346,
     "pk": 6
@@ -202,7 +202,7 @@
   {
     "segment": "Бурятская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6348,
     "pk": 9
@@ -210,7 +210,7 @@
   {
     "segment": "перегон Бурятская – Могойтуй",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "22",
     "km": 6350,
     "pk": 9
@@ -218,7 +218,7 @@
   {
     "segment": "перегон Бурятская – Могойтуй",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "20",
     "km": 6352,
     "pk": 7
@@ -226,7 +226,7 @@
   {
     "segment": "перегон Бурятская – Могойтуй",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "18",
     "km": 6354,
     "pk": 6
@@ -234,7 +234,7 @@
   {
     "segment": "перегон Бурятская – Могойтуй",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "16",
     "km": 6356,
     "pk": 5
@@ -242,7 +242,7 @@
   {
     "segment": "перегон Бурятская – Могойтуй",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "14",
     "km": 6358,
     "pk": 3
@@ -250,7 +250,7 @@
   {
     "segment": "перегон Бурятская – Могойтуй",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "12",
     "km": 6360,
     "pk": 2
@@ -258,7 +258,7 @@
   {
     "segment": "перегон Бурятская – Могойтуй",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "10",
     "km": 6361,
     "pk": 9
@@ -266,7 +266,7 @@
   {
     "segment": "перегон Бурятская – Могойтуй",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "8",
     "km": 6363,
     "pk": 10
@@ -274,7 +274,7 @@
   {
     "segment": "перегон Бурятская – Могойтуй",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6",
     "km": 6366,
     "pk": 2
@@ -282,7 +282,7 @@
   {
     "segment": "перегон Бурятская – Могойтуй",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6368,
     "pk": 2
@@ -290,7 +290,7 @@
   {
     "segment": "перегон Бурятская – Могойтуй",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6369,
     "pk": 10
@@ -298,7 +298,7 @@
   {
     "segment": "Могойтуй",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6371,
     "pk": 6
@@ -306,7 +306,7 @@
   {
     "segment": "Могойтуй",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6373,
     "pk": 3
@@ -314,7 +314,7 @@
   {
     "segment": "перегон Могойтуй – Остречная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "10",
     "km": 6375,
     "pk": 2
@@ -322,7 +322,7 @@
   {
     "segment": "перегон Могойтуй – Остречная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "8",
     "km": 6377,
     "pk": 1
@@ -330,7 +330,7 @@
   {
     "segment": "перегон Могойтуй – Остречная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6",
     "km": 6378,
     "pk": 10
@@ -338,7 +338,7 @@
   {
     "segment": "перегон Могойтуй – Остречная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6380,
     "pk": 6
@@ -346,7 +346,7 @@
   {
     "segment": "перегон Могойтуй – Остречная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6382,
     "pk": 7
@@ -354,7 +354,7 @@
   {
     "segment": "Остречная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6384,
     "pk": 8
@@ -362,7 +362,7 @@
   {
     "segment": "Остречная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "ЧМ2",
     "km": 6386,
     "pk": 4
@@ -370,7 +370,7 @@
   {
     "segment": "Остречная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2Г",
     "km": 6387,
     "pk": 4
@@ -378,7 +378,7 @@
   {
     "segment": "перегон Остречная – Ага",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6",
     "km": 6388,
     "pk": 8
@@ -386,7 +386,7 @@
   {
     "segment": "перегон Остречная – Ага",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6390,
     "pk": 3
@@ -394,7 +394,7 @@
   {
     "segment": "перегон Остречная – Ага",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6391,
     "pk": 7
@@ -402,7 +402,7 @@
   {
     "segment": "Ага",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6393,
     "pk": 7
@@ -410,7 +410,7 @@
   {
     "segment": "Ага",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6395,
     "pk": 5
@@ -418,7 +418,7 @@
   {
     "segment": "перегон Ага – Разъезд №71",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "12",
     "km": 6396,
     "pk": 7
@@ -426,7 +426,7 @@
   {
     "segment": "перегон Ага – Разъезд №71",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "10",
     "km": 6398,
     "pk": 4
@@ -434,7 +434,7 @@
   {
     "segment": "перегон Ага – Разъезд №71",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "8",
     "km": 6399,
     "pk": 9
@@ -442,7 +442,7 @@
   {
     "segment": "перегон Ага – Разъезд №71",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6",
     "km": 6401,
     "pk": 5
@@ -450,7 +450,7 @@
   {
     "segment": "перегон Ага – Разъезд №71",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6403,
     "pk": 1
@@ -458,7 +458,7 @@
   {
     "segment": "перегон Ага – Разъезд №71",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6404,
     "pk": 9
@@ -466,7 +466,7 @@
   {
     "segment": "Разъезд №71",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6406,
     "pk": 3
@@ -474,7 +474,7 @@
   {
     "segment": "Разъезд №71",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6407,
     "pk": 7
@@ -482,7 +482,7 @@
   {
     "segment": "перегон Разъезд №71 – Булак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "12",
     "km": 6409,
     "pk": 2
@@ -490,7 +490,7 @@
   {
     "segment": "перегон Разъезд №71 – Булак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "10",
     "km": 6410,
     "pk": 5
@@ -498,7 +498,7 @@
   {
     "segment": "перегон Разъезд №71 – Булак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "8",
     "km": 6411,
     "pk": 9
@@ -506,7 +506,7 @@
   {
     "segment": "перегон Разъезд №71 – Булак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6",
     "km": 6413,
     "pk": 3
@@ -514,7 +514,7 @@
   {
     "segment": "перегон Разъезд №71 – Булак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6414,
     "pk": 7
@@ -522,7 +522,7 @@
   {
     "segment": "перегон Разъезд №71 – Булак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6416,
     "pk": 5
@@ -530,7 +530,7 @@
   {
     "segment": "Булак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6418,
     "pk": 6
@@ -538,7 +538,7 @@
   {
     "segment": "Булак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6420,
     "pk": 3
@@ -546,7 +546,7 @@
   {
     "segment": "перегон Булак – Степь",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6421,
     "pk": 8
@@ -554,7 +554,7 @@
   {
     "segment": "Степь",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6423,
     "pk": 6
@@ -562,7 +562,7 @@
   {
     "segment": "Степь",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6425,
     "pk": 1
@@ -570,7 +570,7 @@
   {
     "segment": "перегон Степь – Разъезд №72",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6426,
     "pk": 10
@@ -578,7 +578,7 @@
   {
     "segment": "перегон Степь – Разъезд №72",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6428,
     "pk": 8
@@ -586,7 +586,7 @@
   {
     "segment": "Разъезд №72",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6429,
     "pk": 9
@@ -594,7 +594,7 @@
   {
     "segment": "Разъезд №72",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6431,
     "pk": 4
@@ -602,7 +602,7 @@
   {
     "segment": "перегон Разъезд №72 – Оловянная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "8",
     "km": 6432,
     "pk": 9
@@ -610,7 +610,7 @@
   {
     "segment": "перегон Разъезд №72 – Оловянная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6Т",
     "km": 6434,
     "pk": 1
@@ -618,7 +618,7 @@
   {
     "segment": "перегон Разъезд №72 – Оловянная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6435,
     "pk": 10
@@ -626,7 +626,7 @@
   {
     "segment": "перегон Разъезд №72 – Оловянная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6437,
     "pk": 10
@@ -634,7 +634,7 @@
   {
     "segment": "Оловянная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6439,
     "pk": 10
@@ -642,7 +642,7 @@
   {
     "segment": "Оловянная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "ЧМ21",
     "km": 6441,
     "pk": 9
@@ -650,7 +650,7 @@
   {
     "segment": "Оловянная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "ЧМ31",
     "km": 6442,
     "pk": 6
@@ -658,7 +658,7 @@
   {
     "segment": "Оловянная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "ЧМ3",
     "km": 6444,
     "pk": 1
@@ -666,7 +666,7 @@
   {
     "segment": "перегон Оловянная – Ясногорск-Забайкальский",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "10",
     "km": 6447,
     "pk": 1
@@ -674,7 +674,7 @@
   {
     "segment": "перегон Оловянная – Ясногорск-Забайкальский",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "8",
     "km": 6448,
     "pk": 5
@@ -682,7 +682,7 @@
   {
     "segment": "перегон Оловянная – Ясногорск-Забайкальский",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6",
     "km": 6450,
     "pk": 2
@@ -690,7 +690,7 @@
   {
     "segment": "перегон Оловянная – Ясногорск-Забайкальский",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6451,
     "pk": 7
@@ -698,7 +698,7 @@
   {
     "segment": "перегон Оловянная – Ясногорск-Забайкальский",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6453,
     "pk": 1
@@ -706,7 +706,7 @@
   {
     "segment": "Ясногорск-Забайкальский",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6454,
     "pk": 4
@@ -714,7 +714,7 @@
   {
     "segment": "Ясногорск-Забайкальский",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6456,
     "pk": 3
@@ -722,7 +722,7 @@
   {
     "segment": "перегон Ясногорск-Забайкальский – Ясная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6",
     "km": 6458,
     "pk": 3
@@ -730,7 +730,7 @@
   {
     "segment": "перегон Ясногорск-Забайкальский – Ясная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6460,
     "pk": 1
@@ -738,7 +738,7 @@
   {
     "segment": "перегон Ясногорск-Забайкальский – Ясная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6461,
     "pk": 9
@@ -746,7 +746,7 @@
   {
     "segment": "Ясная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6463,
     "pk": 4
@@ -754,7 +754,7 @@
   {
     "segment": "Ясная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6465,
     "pk": 1
@@ -762,7 +762,7 @@
   {
     "segment": "перегон Ясная – Разъезд №75",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6466,
     "pk": 10
@@ -770,7 +770,7 @@
   {
     "segment": "перегон Ясная – Разъезд №75",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6468,
     "pk": 5
@@ -778,7 +778,7 @@
   {
     "segment": "Разъезд №75",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6469,
     "pk": 10
@@ -786,7 +786,7 @@
   {
     "segment": "Разъезд №75",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6471,
     "pk": 4
@@ -794,7 +794,7 @@
   {
     "segment": "перегон Разъезд №75 – Бырка",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6",
     "km": 6473,
     "pk": 6
@@ -802,7 +802,7 @@
   {
     "segment": "перегон Разъезд №75 – Бырка",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6475,
     "pk": 3
@@ -810,7 +810,7 @@
   {
     "segment": "перегон Разъезд №75 – Бырка",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6477,
     "pk": 3
@@ -818,7 +818,7 @@
   {
     "segment": "Бырка",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6478,
     "pk": 8
@@ -826,7 +826,7 @@
   {
     "segment": "перегон Бырка – Мирная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6",
     "km": 6481,
     "pk": 9
@@ -834,7 +834,7 @@
   {
     "segment": "перегон Бырка – Мирная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6483,
     "pk": 4
@@ -842,7 +842,7 @@
   {
     "segment": "перегон Бырка – Мирная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6484,
     "pk": 9
@@ -850,7 +850,7 @@
   {
     "segment": "Мирная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6486,
     "pk": 4
@@ -858,7 +858,7 @@
   {
     "segment": "перегон Мирная – Безречная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "8",
     "km": 6490,
     "pk": 6
@@ -866,7 +866,7 @@
   {
     "segment": "перегон Мирная – Безречная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6Т",
     "km": 6491,
     "pk": 9
@@ -874,7 +874,7 @@
   {
     "segment": "перегон Мирная – Безречная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4Т",
     "km": 6493,
     "pk": 2
@@ -882,7 +882,7 @@
   {
     "segment": "перегон Мирная – Безречная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6494,
     "pk": 6
@@ -890,7 +890,7 @@
   {
     "segment": "Безречная",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6496,
     "pk": 1
@@ -898,7 +898,7 @@
   {
     "segment": "перегон Безречная – Разъезд №114",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4Т",
     "km": 6499,
     "pk": 3
@@ -906,7 +906,7 @@
   {
     "segment": "перегон Безречная – Разъезд №114",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6500,
     "pk": 6
@@ -914,7 +914,7 @@
   {
     "segment": "Разъезд №114",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6501,
     "pk": 10
@@ -922,7 +922,7 @@
   {
     "segment": "перегон Разъезд №114 – Хадабулак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "8Т",
     "km": 6503,
     "pk": 4
@@ -930,7 +930,7 @@
   {
     "segment": "перегон Разъезд №114 – Хадабулак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6Т",
     "km": 6504,
     "pk": 4
@@ -938,7 +938,7 @@
   {
     "segment": "перегон Разъезд №114 – Хадабулак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4Т",
     "km": 6505,
     "pk": 6
@@ -946,7 +946,7 @@
   {
     "segment": "перегон Разъезд №114 – Хадабулак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6507,
     "pk": 1
@@ -954,7 +954,7 @@
   {
     "segment": "Хадабулак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6509,
     "pk": 3
@@ -962,7 +962,7 @@
   {
     "segment": "Хадабулак",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6510,
     "pk": 10
@@ -970,7 +970,7 @@
   {
     "segment": "перегон Хадабулак – Шахтерская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6512,
     "pk": 4
@@ -978,7 +978,7 @@
   {
     "segment": "перегон Хадабулак – Шахтерская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6513,
     "pk": 9
@@ -986,7 +986,7 @@
   {
     "segment": "Шахтерская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6515,
     "pk": 4
@@ -994,7 +994,7 @@
   {
     "segment": "Шахтерская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "ЧМ2",
     "km": 6517,
     "pk": 6
@@ -1002,7 +1002,7 @@
   {
     "segment": "Шахтерская",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6518,
     "pk": 10
@@ -1010,7 +1010,7 @@
   {
     "segment": "перегон Шахтерская – Шерловая",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6520,
     "pk": 10
@@ -1018,7 +1018,7 @@
   {
     "segment": "перегон Шахтерская – Шерловая",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6523,
     "pk": 2
@@ -1026,7 +1026,7 @@
   {
     "segment": "Шерловая",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6524,
     "pk": 7
@@ -1034,7 +1034,7 @@
   {
     "segment": "перегон Шерловая – Зун-Торей",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "10",
     "km": 6527,
     "pk": 9
@@ -1042,7 +1042,7 @@
   {
     "segment": "перегон Шерловая – Зун-Торей",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "8",
     "km": 6529,
     "pk": 3
@@ -1050,7 +1050,7 @@
   {
     "segment": "перегон Шерловая – Зун-Торей",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "6",
     "km": 6530,
     "pk": 6
@@ -1058,7 +1058,7 @@
   {
     "segment": "перегон Шерловая – Зун-Торей",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6531,
     "pk": 10
@@ -1066,7 +1066,7 @@
   {
     "segment": "перегон Шерловая – Зун-Торей",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6533,
     "pk": 7
@@ -1074,7 +1074,7 @@
   {
     "segment": "Зун-Торей",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6535,
     "pk": 7
@@ -1082,7 +1082,7 @@
   {
     "segment": "перегон Зун-Торей – Борзя",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "4",
     "km": 6538,
     "pk": 9
@@ -1090,7 +1090,7 @@
   {
     "segment": "перегон Зун-Торей – Борзя",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "2",
     "km": 6540,
     "pk": 2
@@ -1098,7 +1098,7 @@
   {
     "segment": "Борзя",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч",
     "km": 6541,
     "pk": 5
@@ -1106,7 +1106,7 @@
   {
     "segment": "Борзя",
     "direction": "чётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Ч2",
     "km": 6543,
     "pk": 6
@@ -1114,7 +1114,7 @@
   {
     "segment": "Борзя",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6544,
     "pk": 6
@@ -1122,7 +1122,7 @@
   {
     "segment": "Борзя",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6542,
     "pk": 6
@@ -1130,7 +1130,7 @@
   {
     "segment": "перегон Борзя – Зун-Торей",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6540,
     "pk": 6
@@ -1138,7 +1138,7 @@
   {
     "segment": "перегон Борзя – Зун-Торей",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6539,
     "pk": 4
@@ -1146,7 +1146,7 @@
   {
     "segment": "Зун-Торей",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6537,
     "pk": 9
@@ -1154,7 +1154,7 @@
   {
     "segment": "Зун-Торей",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6536,
     "pk": 1
@@ -1162,7 +1162,7 @@
   {
     "segment": "перегон Зун-Торей – Шерловая",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "9",
     "km": 6534,
     "pk": 7
@@ -1170,7 +1170,7 @@
   {
     "segment": "перегон Зун-Торей – Шерловая",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "7",
     "km": 6533,
     "pk": 3
@@ -1178,7 +1178,7 @@
   {
     "segment": "перегон Зун-Торей – Шерловая",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5",
     "km": 6531,
     "pk": 8
@@ -1186,7 +1186,7 @@
   {
     "segment": "перегон Зун-Торей – Шерловая",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6529,
     "pk": 10
@@ -1194,7 +1194,7 @@
   {
     "segment": "перегон Зун-Торей – Шерловая",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6528,
     "pk": 2
@@ -1202,7 +1202,7 @@
   {
     "segment": "Шерловая",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6526,
     "pk": 7
@@ -1210,7 +1210,7 @@
   {
     "segment": "Шерловая",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6525,
     "pk": 3
@@ -1218,7 +1218,7 @@
   {
     "segment": "перегон Шерловая – Шахтерская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6523,
     "pk": 3
@@ -1226,7 +1226,7 @@
   {
     "segment": "перегон Шерловая – Шахтерская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6521,
     "pk": 1
@@ -1234,7 +1234,7 @@
   {
     "segment": "Шахтерская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6519,
     "pk": 6
@@ -1242,7 +1242,7 @@
   {
     "segment": "Шахтерская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "НМ1",
     "km": 6517,
     "pk": 9
@@ -1250,7 +1250,7 @@
   {
     "segment": "Шахтерская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6515,
     "pk": 9
@@ -1258,7 +1258,7 @@
   {
     "segment": "перегон Шахтерская – Хадабулак",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6513,
     "pk": 5
@@ -1266,7 +1266,7 @@
   {
     "segment": "Хадабулак",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6511,
     "pk": 5
@@ -1274,7 +1274,7 @@
   {
     "segment": "Хадабулак",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6509,
     "pk": 9
@@ -1282,7 +1282,7 @@
   {
     "segment": "перегон Хадабулак – Разъезд №114",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5",
     "km": 6508,
     "pk": 4
@@ -1290,7 +1290,7 @@
   {
     "segment": "перегон Хадабулак – Разъезд №114",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6506,
     "pk": 8
@@ -1298,7 +1298,7 @@
   {
     "segment": "перегон Хадабулак – Разъезд №114",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6504,
     "pk": 8
@@ -1306,7 +1306,7 @@
   {
     "segment": "Разъезд №114",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6502,
     "pk": 7
@@ -1314,7 +1314,7 @@
   {
     "segment": "перегон Разъезд №114 – Безречная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6500,
     "pk": 7
@@ -1322,7 +1322,7 @@
   {
     "segment": "Безречная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6498,
     "pk": 4
@@ -1330,7 +1330,7 @@
   {
     "segment": "Безречная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6496,
     "pk": 5
@@ -1338,7 +1338,7 @@
   {
     "segment": "перегон Безречная – Мирная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5",
     "km": 6494,
     "pk": 10
@@ -1346,7 +1346,7 @@
   {
     "segment": "перегон Безречная – Мирная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6493,
     "pk": 3
@@ -1354,7 +1354,7 @@
   {
     "segment": "перегон Безречная – Мирная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6491,
     "pk": 2
@@ -1362,7 +1362,7 @@
   {
     "segment": "Мирная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6489,
     "pk": 5
@@ -1370,7 +1370,7 @@
   {
     "segment": "Мирная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6487,
     "pk": 10
@@ -1378,7 +1378,7 @@
   {
     "segment": "перегон Мирная – Бырка",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5",
     "km": 6486,
     "pk": 9
@@ -1386,7 +1386,7 @@
   {
     "segment": "перегон Мирная – Бырка",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6484,
     "pk": 9
@@ -1394,7 +1394,7 @@
   {
     "segment": "перегон Мирная – Бырка",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6482,
     "pk": 8
@@ -1402,7 +1402,7 @@
   {
     "segment": "Бырка",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6481,
     "pk": 2
@@ -1410,7 +1410,7 @@
   {
     "segment": "Бырка",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6479,
     "pk": 4
@@ -1418,7 +1418,7 @@
   {
     "segment": "перегон Бырка – Разъезд №75",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5",
     "km": 6477,
     "pk": 4
@@ -1426,7 +1426,7 @@
   {
     "segment": "перегон Бырка – Разъезд №75",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6475,
     "pk": 4
@@ -1434,7 +1434,7 @@
   {
     "segment": "перегон Бырка – Разъезд №75",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6473,
     "pk": 6
@@ -1442,7 +1442,7 @@
   {
     "segment": "Разъезд №75",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6472,
     "pk": 2
@@ -1450,7 +1450,7 @@
   {
     "segment": "Разъезд №75",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6470,
     "pk": 6
@@ -1458,7 +1458,7 @@
   {
     "segment": "перегон Разъезд №75 – Ясная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6468,
     "pk": 6
@@ -1466,7 +1466,7 @@
   {
     "segment": "перегон Разъезд №75 – Ясная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6467,
     "pk": 1
@@ -1474,7 +1474,7 @@
   {
     "segment": "Ясная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6465,
     "pk": 5
@@ -1482,7 +1482,7 @@
   {
     "segment": "Ясная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6463,
     "pk": 10
@@ -1490,7 +1490,7 @@
   {
     "segment": "перегон Ясная – Ясногорск-Забайкальский",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5",
     "km": 6461,
     "pk": 10
@@ -1498,7 +1498,7 @@
   {
     "segment": "перегон Ясная – Ясногорск-Забайкальский",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6459,
     "pk": 9
@@ -1506,7 +1506,7 @@
   {
     "segment": "перегон Ясная – Ясногорск-Забайкальский",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6458,
     "pk": 4
@@ -1514,7 +1514,7 @@
   {
     "segment": "Ясногорск-Забайкальский",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6456,
     "pk": 9
@@ -1522,7 +1522,7 @@
   {
     "segment": "Ясногорск-Забайкальский",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6455,
     "pk": 3
@@ -1530,7 +1530,7 @@
   {
     "segment": "перегон Ясногорск-Забайкальский – Оловянная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "7",
     "km": 6453,
     "pk": 1
@@ -1538,7 +1538,7 @@
   {
     "segment": "перегон Ясногорск-Забайкальский – Оловянная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5",
     "km": 6451,
     "pk": 1
@@ -1546,7 +1546,7 @@
   {
     "segment": "перегон Ясногорск-Забайкальский – Оловянная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6449,
     "pk": 2
@@ -1554,7 +1554,7 @@
   {
     "segment": "перегон Ясногорск-Забайкальский – Оловянная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6447,
     "pk": 3
@@ -1562,7 +1562,7 @@
   {
     "segment": "Оловянная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6445,
     "pk": 8
@@ -1570,7 +1570,7 @@
   {
     "segment": "Оловянная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "НМ4А",
     "km": 6444,
     "pk": 2
@@ -1578,7 +1578,7 @@
   {
     "segment": "Оловянная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "НМ1",
     "km": 6443,
     "pk": 3
@@ -1586,7 +1586,7 @@
   {
     "segment": "Оловянная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "НМ33",
     "km": 6441,
     "pk": 10
@@ -1594,7 +1594,7 @@
   {
     "segment": "Оловянная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н23",
     "km": 6440,
     "pk": 10
@@ -1602,7 +1602,7 @@
   {
     "segment": "перегон Оловянная – Разъезд №72",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "9Т",
     "km": 6439,
     "pk": 3
@@ -1610,7 +1610,7 @@
   {
     "segment": "перегон Оловянная – Разъезд №72",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "7Т",
     "km": 6437,
     "pk": 10
@@ -1618,7 +1618,7 @@
   {
     "segment": "перегон Оловянная – Разъезд №72",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5Т",
     "km": 6436,
     "pk": 6
@@ -1626,7 +1626,7 @@
   {
     "segment": "перегон Оловянная – Разъезд №72",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3Т",
     "km": 6435,
     "pk": 3
@@ -1634,7 +1634,7 @@
   {
     "segment": "перегон Оловянная – Разъезд №72",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6433,
     "pk": 8
@@ -1642,7 +1642,7 @@
   {
     "segment": "Разъезд №72",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6432,
     "pk": 3
@@ -1650,7 +1650,7 @@
   {
     "segment": "Разъезд №72",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6430,
     "pk": 3
@@ -1658,7 +1658,7 @@
   {
     "segment": "перегон Разъезд №72 – Степь",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6428,
     "pk": 8
@@ -1666,7 +1666,7 @@
   {
     "segment": "перегон Разъезд №72 – Степь",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6427,
     "pk": 1
@@ -1674,7 +1674,7 @@
   {
     "segment": "Степь",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6425,
     "pk": 8
@@ -1682,7 +1682,7 @@
   {
     "segment": "Степь",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6424,
     "pk": 2
@@ -1690,7 +1690,7 @@
   {
     "segment": "перегон Степь – Булак",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6422,
     "pk": 7
@@ -1698,7 +1698,7 @@
   {
     "segment": "Булак",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6421,
     "pk": 2
@@ -1706,7 +1706,7 @@
   {
     "segment": "Булак",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6419,
     "pk": 2
@@ -1714,7 +1714,7 @@
   {
     "segment": "перегон Булак – Разъезд №71",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "9Т",
     "km": 6417,
     "pk": 6
@@ -1722,7 +1722,7 @@
   {
     "segment": "перегон Булак – Разъезд №71",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "7Т",
     "km": 6416,
     "pk": 2
@@ -1730,7 +1730,7 @@
   {
     "segment": "перегон Булак – Разъезд №71",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5",
     "km": 6414,
     "pk": 8
@@ -1738,7 +1738,7 @@
   {
     "segment": "перегон Булак – Разъезд №71",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6412,
     "pk": 10
@@ -1746,7 +1746,7 @@
   {
     "segment": "перегон Булак – Разъезд №71",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6410,
     "pk": 7
@@ -1754,7 +1754,7 @@
   {
     "segment": "Разъезд №71",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6408,
     "pk": 5
@@ -1762,7 +1762,7 @@
   {
     "segment": "Разъезд №71",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6406,
     "pk": 7
@@ -1770,7 +1770,7 @@
   {
     "segment": "перегон Разъезд №71 – Ага",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "9",
     "km": 6404,
     "pk": 7
@@ -1778,7 +1778,7 @@
   {
     "segment": "перегон Разъезд №71 – Ага",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "7",
     "km": 6403,
     "pk": 1
@@ -1786,7 +1786,7 @@
   {
     "segment": "перегон Разъезд №71 – Ага",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5",
     "km": 6401,
     "pk": 7
@@ -1794,7 +1794,7 @@
   {
     "segment": "перегон Разъезд №71 – Ага",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6399,
     "pk": 10
@@ -1802,7 +1802,7 @@
   {
     "segment": "перегон Разъезд №71 – Ага",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6398,
     "pk": 1
@@ -1810,7 +1810,7 @@
   {
     "segment": "Ага",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6396,
     "pk": 5
@@ -1818,7 +1818,7 @@
   {
     "segment": "Ага",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6394,
     "pk": 5
@@ -1826,7 +1826,7 @@
   {
     "segment": "перегон Ага – Остречная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5",
     "km": 6393,
     "pk": 2
@@ -1834,7 +1834,7 @@
   {
     "segment": "перегон Ага – Остречная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6391,
     "pk": 8
@@ -1842,7 +1842,7 @@
   {
     "segment": "перегон Ага – Остречная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6389,
     "pk": 10
@@ -1850,7 +1850,7 @@
   {
     "segment": "Остречная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6387,
     "pk": 10
@@ -1858,7 +1858,7 @@
   {
     "segment": "Остречная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "НМ1Г",
     "km": 6386,
     "pk": 7
@@ -1866,7 +1866,7 @@
   {
     "segment": "Остречная",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6385,
     "pk": 4
@@ -1874,7 +1874,7 @@
   {
     "segment": "перегон Остречная – Могойтуй",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "11",
     "km": 6383,
     "pk": 8
@@ -1882,7 +1882,7 @@
   {
     "segment": "перегон Остречная – Могойтуй",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "9Т",
     "km": 6382,
     "pk": 2
@@ -1890,7 +1890,7 @@
   {
     "segment": "перегон Остречная – Могойтуй",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "7",
     "km": 6380,
     "pk": 8
@@ -1898,7 +1898,7 @@
   {
     "segment": "перегон Остречная – Могойтуй",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5",
     "km": 6378,
     "pk": 8
@@ -1906,7 +1906,7 @@
   {
     "segment": "перегон Остречная – Могойтуй",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6377,
     "pk": 2
@@ -1914,7 +1914,7 @@
   {
     "segment": "перегон Остречная – Могойтуй",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6375,
     "pk": 5
@@ -1922,7 +1922,7 @@
   {
     "segment": "Могойтуй",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6373,
     "pk": 10
@@ -1930,7 +1930,7 @@
   {
     "segment": "Могойтуй",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6372,
     "pk": 3
@@ -1938,7 +1938,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "29",
     "km": 6370,
     "pk": 8
@@ -1946,7 +1946,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "27",
     "km": 6369,
     "pk": 3
@@ -1954,7 +1954,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "25",
     "km": 6367,
     "pk": 9
@@ -1962,7 +1962,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "23",
     "km": 6366,
     "pk": 4
@@ -1970,7 +1970,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "21",
     "km": 6364,
     "pk": 9
@@ -1978,7 +1978,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "19",
     "km": 6363,
     "pk": 5
@@ -1986,7 +1986,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "17",
     "km": 6362,
     "pk": 1
@@ -1994,7 +1994,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "15",
     "km": 6360,
     "pk": 6
@@ -2002,7 +2002,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "13Т",
     "km": 6359,
     "pk": 3
@@ -2010,7 +2010,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "11",
     "km": 6357,
     "pk": 9
@@ -2018,7 +2018,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "9",
     "km": 6356,
     "pk": 5
@@ -2026,7 +2026,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "7",
     "km": 6355,
     "pk": 1
@@ -2034,7 +2034,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5",
     "km": 6353,
     "pk": 7
@@ -2042,7 +2042,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6352,
     "pk": 3
@@ -2050,7 +2050,7 @@
   {
     "segment": "перегон Могойтуй – Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6350,
     "pk": 9
@@ -2058,7 +2058,7 @@
   {
     "segment": "Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6349,
     "pk": 5
@@ -2066,7 +2066,7 @@
   {
     "segment": "Бурятская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6347,
     "pk": 8
@@ -2074,7 +2074,7 @@
   {
     "segment": "перегон Бурятская – Седловой",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "15",
     "km": 6346,
     "pk": 4
@@ -2082,7 +2082,7 @@
   {
     "segment": "перегон Бурятская – Седловой",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "13",
     "km": 6345,
     "pk": 3
@@ -2090,7 +2090,7 @@
   {
     "segment": "перегон Бурятская – Седловой",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "11",
     "km": 6340,
     "pk": 9
@@ -2098,7 +2098,7 @@
   {
     "segment": "перегон Бурятская – Седловой",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "9",
     "km": 6339,
     "pk": 8
@@ -2106,7 +2106,7 @@
   {
     "segment": "перегон Бурятская – Седловой",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "7",
     "km": 6338,
     "pk": 6
@@ -2114,7 +2114,7 @@
   {
     "segment": "перегон Бурятская – Седловой",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "5",
     "km": 6337,
     "pk": 5
@@ -2122,7 +2122,7 @@
   {
     "segment": "перегон Бурятская – Седловой",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6336,
     "pk": 5
@@ -2130,7 +2130,7 @@
   {
     "segment": "перегон Бурятская – Седловой",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6335,
     "pk": 1
@@ -2138,7 +2138,7 @@
   {
     "segment": "Седловой",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6333,
     "pk": 3
@@ -2146,7 +2146,7 @@
   {
     "segment": "Седловой",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6331,
     "pk": 4
@@ -2154,7 +2154,7 @@
   {
     "segment": "перегон Седловой – Адриановка",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6329,
     "pk": 3
@@ -2162,7 +2162,7 @@
   {
     "segment": "перегон Седловой – Адриановка",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6327,
     "pk": 6
@@ -2170,7 +2170,7 @@
   {
     "segment": "перегон Седловой – Адриановка",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6325,
     "pk": 8
@@ -2178,7 +2178,7 @@
   {
     "segment": "перегон Седловой – Адриановка",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6324,
     "pk": 2
@@ -2186,7 +2186,7 @@
   {
     "segment": "перегон Седловой – Адриановка",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6322,
     "pk": 4
@@ -2194,7 +2194,7 @@
   {
     "segment": "Адриановка",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6320,
     "pk": 6
@@ -2202,7 +2202,7 @@
   {
     "segment": "Адриановка",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н",
     "km": 6317,
     "pk": 8
@@ -2210,7 +2210,7 @@
   {
     "segment": "Адриановка",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "Н1",
     "km": 6315,
     "pk": 6
@@ -2218,7 +2218,7 @@
   {
     "segment": "перегон Адриановка – Тарская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "3",
     "km": 6313,
     "pk": 10
@@ -2226,7 +2226,7 @@
   {
     "segment": "перегон Адриановка – Тарская",
     "direction": "нечётное",
-    "source": "signaly_sravnenie.xlsx",
+    "source": "Сигналы.xlsx",
     "name": "1",
     "km": 6312,
     "pk": 3
