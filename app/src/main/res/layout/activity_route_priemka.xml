@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Вкладка "Приёмка" (RoutePriemkaActivity) — одна из четырёх вкладок "Нового маршрута" (см.
+    doc-комментарий в activity_route_entry.xml). Время явки/приёмки эл-за/выхода КП + сами
+    данные электровоза (№, серия, вес, оси, усл. длина) — машинист: "приёмка... заполняешь
+    номер электровоза, вес, оси и так далее".
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#000000">
+
+    <TextView
+        android:id="@+id/rpHeaderText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#333333"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:text="Приёмка"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView style="@style/RouteSectionLabel" android:text="ВРЕМЯ" />
+            <LinearLayout android:id="@+id/rpYavkaRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <LinearLayout android:id="@+id/rpPriemkaStartRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <LinearLayout android:id="@+id/rpPriemkaEndRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <LinearLayout android:id="@+id/rpKpVyhodRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+            <TextView style="@style/RouteSectionLabel" android:text="ЭЛЕКТРОВОЗ" android:layout_marginTop="10dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="№ электровоза" android:textColor="#CCCCCC" android:textSize="13sp" />
+                <EditText android:id="@+id/rpLocoNumberInput" style="@style/RestrictionDigitBox" android:layout_width="90dp" android:textSize="16sp" android:inputType="number" android:maxLength="5" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Серия" android:textColor="#CCCCCC" android:textSize="13sp" />
+                <Spinner android:id="@+id/rpSeriesSpinner" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_header_toggle" android:popupBackground="#222222" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Вес брутто, т" android:textColor="#CCCCCC" android:textSize="13sp" />
+                <EditText android:id="@+id/rpBruttoInput" style="@style/RestrictionDigitBox" android:layout_width="90dp" android:textSize="16sp" android:inputType="number" android:maxLength="5" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Вес нетто, т" android:textColor="#CCCCCC" android:textSize="13sp" />
+                <EditText android:id="@+id/rpNettoInput" style="@style/RestrictionDigitBox" android:layout_width="90dp" android:textSize="16sp" android:inputType="number" android:maxLength="5" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Оси" android:textColor="#CCCCCC" android:textSize="13sp" />
+                <EditText android:id="@+id/rpAxlesInput" style="@style/RestrictionDigitBox" android:layout_width="70dp" android:textSize="16sp" android:inputType="number" android:maxLength="3" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Усл. длина, в. в." android:textColor="#CCCCCC" android:textSize="13sp" />
+                <EditText android:id="@+id/rpCondLengthInput" style="@style/RestrictionDigitBox" android:layout_width="70dp" android:textSize="16sp" android:inputType="number" android:maxLength="3" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/keypad_panel" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:padding="8dp">
+        <Button android:id="@+id/rpDoneButton" style="@style/HeaderToggleButton" android:layout_margin="6dp" android:text="ГОТОВО" />
+    </LinearLayout>
+
+</LinearLayout>

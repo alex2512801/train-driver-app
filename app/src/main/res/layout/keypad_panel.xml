@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Общая цифровая клавиатура для экранов-вкладок "Нового маршрута" (Приёмка/Электроэнергия/
+    В пути следования/Следование пассажиром) — тот же набор кнопок, что раньше был прямо в
+    activity_route_entry.xml, вынесен сюда через <include>, чтобы не копировать разметку в
+    каждый из четырёх экранов. Безопасно подключать через <include> (в отличие от
+    row_time_field.xml) — тут всего ОДНА клавиатура на экран, а не повторяющийся ряд, так что
+    коллизии id нет.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#000000"
+    android:padding="8dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/keypadKey1" style="@style/RestrictionKeypadButton" android:text="1" />
+        <Button android:id="@+id/keypadKey2" style="@style/RestrictionKeypadButton" android:text="2" />
+        <Button android:id="@+id/keypadKey3" style="@style/RestrictionKeypadButton" android:text="3" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/keypadKey4" style="@style/RestrictionKeypadButton" android:text="4" />
+        <Button android:id="@+id/keypadKey5" style="@style/RestrictionKeypadButton" android:text="5" />
+        <Button android:id="@+id/keypadKey6" style="@style/RestrictionKeypadButton" android:text="6" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/keypadKey7" style="@style/RestrictionKeypadButton" android:text="7" />
+        <Button android:id="@+id/keypadKey8" style="@style/RestrictionKeypadButton" android:text="8" />
+        <Button android:id="@+id/keypadKey9" style="@style/RestrictionKeypadButton" android:text="9" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/keypadUp" style="@style/RestrictionKeypadButton" android:text="↑" />
+        <Button android:id="@+id/keypadKey0" style="@style/RestrictionKeypadButton" android:text="0" />
+        <Button android:id="@+id/keypadDown" style="@style/RestrictionKeypadButton" android:text="↓" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/keypadBackspace" style="@style/RestrictionKeypadButton" android:text="Стереть" android:textSize="13sp" />
+        <Button android:id="@+id/keypadClear" style="@style/RestrictionKeypadButton" android:text="Очистить" android:textSize="13sp" />
+    </LinearLayout>
+
+</LinearLayout>

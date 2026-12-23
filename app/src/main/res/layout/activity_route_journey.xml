@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Вкладка "В пути следования" (RouteJourneyActivity) — сам маршрут (откуда-куда/
+    направление), список остановок в пути и хвост поездки (заход КП, сдача электровоза,
+    сдача окончательная).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#000000">
+
+    <TextView
+        android:id="@+id/rjHeaderText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#333333"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:text="В пути следования"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView style="@style/RouteSectionLabel" android:text="МАРШРУТ" />
+            <Button android:id="@+id/rjRouteTypeToggle" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="По станциям" android:layout_marginBottom="6dp" />
+
+            <LinearLayout android:id="@+id/rjStationsBlock" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="4dp">
+                    <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:text="Откуда" android:textColor="#CCCCCC" android:textSize="13sp" />
+                    <Spinner android:id="@+id/rjFromStationSpinner" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_header_toggle" android:popupBackground="#222222" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                    <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:text="Куда" android:textColor="#CCCCCC" android:textSize="13sp" />
+                    <Spinner android:id="@+id/rjToStationSpinner" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_header_toggle" android:popupBackground="#222222" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/rjKmBlock" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="От" android:textColor="#CCCCCC" android:textSize="13sp" android:layout_marginEnd="4dp" />
+                <EditText android:id="@+id/rjFromKmInput" style="@style/RestrictionDigitBox" android:layout_width="70dp" android:textSize="15sp" android:inputType="number" android:maxLength="4" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="км  до" android:textColor="#CCCCCC" android:textSize="13sp" android:layout_marginStart="8dp" android:layout_marginEnd="4dp" />
+                <EditText android:id="@+id/rjToKmInput" style="@style/RestrictionDigitBox" android:layout_width="70dp" android:textSize="15sp" android:inputType="number" android:maxLength="4" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="км" android:textColor="#CCCCCC" android:textSize="13sp" android:layout_marginStart="4dp" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/rjDirectionText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="12sp" android:layout_marginTop="4dp" android:text="Направление: чётное" />
+
+            <TextView style="@style/RouteSectionLabel" android:text="ОСТАНОВКИ" android:layout_marginTop="10dp" />
+            <LinearLayout android:id="@+id/rjStopsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <Button android:id="@+id/rjAddStopButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="+ Добавить остановку" />
+
+            <TextView style="@style/RouteSectionLabel" android:text="ЗАВЕРШЕНИЕ" android:layout_marginTop="10dp" />
+            <LinearLayout android:id="@+id/rjKpZahodRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <LinearLayout android:id="@+id/rjSdachaStartRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <LinearLayout android:id="@+id/rjSdachaEndRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <LinearLayout android:id="@+id/rjSdachaFinalRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/keypad_panel" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:padding="8dp">
+        <Button android:id="@+id/rjDoneButton" style="@style/HeaderToggleButton" android:layout_margin="6dp" android:text="ГОТОВО" />
+    </LinearLayout>
+
+</LinearLayout>

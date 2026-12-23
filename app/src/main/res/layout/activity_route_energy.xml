@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Вкладка "Электроэнергия" (RouteEnergyActivity) — 4 счётчика тяги + 4 счётчика
+    рекуперации, "принято"/"сдано" у каждого (машинист: "счётчики... нужно сделать по 4
+    счётчика, так же, как и там [в файле]" — там же в файле ровно такая структура: "тяга" 1-4
+    и "рекуп" 1-4, каждый со своим принято/сдано).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#000000">
+
+    <TextView
+        android:id="@+id/reeHeaderText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#333333"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:text="Электроэнергия"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="6dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="" />
+        <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:text="Принято" android:textColor="#CCCCCC" android:textSize="11sp" android:gravity="center" />
+        <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:text="Сдано" android:textColor="#CCCCCC" android:textSize="11sp" android:gravity="center" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView style="@style/RouteSectionLabel" android:text="ТЯГА" />
+            <LinearLayout android:id="@+id/reeTractionContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+
+            <TextView style="@style/RouteSectionLabel" android:text="РЕКУПЕРАЦИЯ" android:layout_marginTop="10dp" />
+            <LinearLayout android:id="@+id/reeRegenContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/keypad_panel" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:padding="8dp">
+        <Button android:id="@+id/reeDoneButton" style="@style/HeaderToggleButton" android:layout_margin="6dp" android:text="ГОТОВО" />
+    </LinearLayout>
+
+</LinearLayout>

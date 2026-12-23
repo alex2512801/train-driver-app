@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Один счётчик электроэнергии (тяга или рекуперация) для RouteEnergyActivity — надувается в
+    коде через LayoutInflater по 4 раза на каждую группу (см. doc-комментарий в
+    activity_route_entry.xml про то, почему не через <include>).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:layout_marginBottom="6dp">
+
+    <TextView
+        android:id="@+id/meterLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="#CCCCCC"
+        android:textSize="13sp" />
+
+    <EditText
+        android:id="@+id/meterPrinyato"
+        style="@style/RestrictionDigitBox"
+        android:layout_width="60dp"
+        android:textSize="14sp"
+        android:inputType="number"
+        android:maxLength="6"
+        android:layout_marginEnd="4dp" />
+
+    <EditText
+        android:id="@+id/meterSdano"
+        style="@style/RestrictionDigitBox"
+        android:layout_width="60dp"
+        android:textSize="14sp"
+        android:inputType="number"
+        android:maxLength="6" />
+
+</LinearLayout>
