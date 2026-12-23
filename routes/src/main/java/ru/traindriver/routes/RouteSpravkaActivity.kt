@@ -14,6 +14,7 @@ import android.widget.TextView
 import ru.traindriver.routes.route.BrakeShoeCategories
 import ru.traindriver.routes.route.BrakeShoeRow
 import ru.traindriver.routes.route.BrakeTest
+import ru.traindriver.routes.route.ChoiceList
 import ru.traindriver.routes.route.DensityTable
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.LocomotiveTable
@@ -56,7 +57,7 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
     private data class OrderRow(
         val root: View,
         val number: EditText,
-        val subject: EditText,
+        val subject: ChoiceButton,
         val confirmersContainer: LinearLayout,
         val confirmers: MutableList<ConfirmerRow>
     )
@@ -75,7 +76,7 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
     private lateinit var autopilotInput: EditText
     private lateinit var dokInput: EditText
 
-    private val kindOptions = listOf(TractionLeg.KIND_SPLOTKA, TractionLeg.KIND_TOLKACH, TractionLeg.KIND_DOUBLE)
+    private val kindOptions = listOf(TractionLeg.KIND_SPLOTKA, TractionLeg.KIND_PERESYLKA, TractionLeg.KIND_TOLKACH, TractionLeg.KIND_DOUBLE)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -151,7 +152,7 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
                 orders = orderRows.map { row ->
                     OrderItem(
                         number = row.number.text.toString(),
-                        subject = row.subject.text.toString(),
+                        subject = row.subject.value,
                         confirmers = row.confirmers.map { it.name.text.toString() }
                     )
                 },
@@ -221,7 +222,7 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         val root = LayoutInflater.from(this).inflate(R.layout.row_order, container, false)
         container.addView(root)
         val number = root.findViewById<EditText>(R.id.orderNumber).apply { setText(saved.number) }
-        val subject = root.findViewById<EditText>(R.id.orderSubject).apply { setText(saved.subject) }
+        val subject = ChoiceButton(root.findViewById(R.id.orderSubject), ChoiceList.ORDER_SUBJECTS, saved.subject, "На что приказ")
         val confirmersContainer = root.findViewById<LinearLayout>(R.id.orderConfirmersContainer)
         val row = OrderRow(root, number, subject, confirmersContainer, mutableListOf())
         for (name in saved.confirmers) addConfirmerRow(row, name)

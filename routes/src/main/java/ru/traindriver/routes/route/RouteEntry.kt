@@ -45,6 +45,7 @@ data class TractionLeg(
 ) {
     companion object {
         const val KIND_SPLOTKA = "Сплотка"
+        const val KIND_PERESYLKA = "Пересылка"
         const val KIND_TOLKACH = "Толкач"
         const val KIND_DOUBLE = "Двойная тяга"
     }
@@ -276,6 +277,13 @@ data class RouteEntry(
         return BrakeShoeTotals(totalAxles, totalForce, totalAxles / 4.0, trainAxles?.let { it - totalAxles })
     }
 
+    /** Какая система стоит с этим прибором — формула AX4 настоящего маршрутного листа. */
+    private fun safetySystem(): String? = when (safetyDeviceType) {
+        "" -> null
+        "БИЛ-УТ", "БИЛ-В", "БИЛ-У" -> "КЛУБ, САУТ"
+        else -> "АЛСН, САУТ"
+    }
+
     private fun routeLabel(): String =
         if (byStations) "${fromStation.ifBlank { "?" }} - ${toStation.ifBlank { "?" }}"
         else "${fromKm.ifBlank { "?" }} км - ${toKm.ifBlank { "?" }} км"
@@ -299,6 +307,7 @@ data class RouteEntry(
                 append(safetyDeviceType)
                 if (safetyDeviceNumber.isNotBlank()) append(" №$safetyDeviceNumber")
             }
+            safetySystem()?.let { append("; приб. безоп.: $it") }
             if (cassetteNumber.isNotBlank()) append(if (isEmpty()) "Кассета №$cassetteNumber" else "; КР/МП №$cassetteNumber")
             if (usavpNumber.isNotBlank()) append(if (isEmpty()) "УСАВП №$usavpNumber" else "; УСАВП №$usavpNumber")
             if (cardNumber.isNotBlank()) append(if (isEmpty()) "ЭК К:$cardNumber" else "; ЭК К:$cardNumber")

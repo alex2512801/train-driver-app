@@ -66,16 +66,16 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         axlesInput = findViewById(R.id.rpAxlesInput)
         condLengthInput = findViewById(R.id.rpCondLengthInput)
         seriesSpinner = findViewById(R.id.rpSeriesSpinner)
-        val depotInput = findViewById<EditText>(R.id.rpDepotInput)
+        val depotChoice = ChoiceButton(findViewById(R.id.rpDepotButton), ChoiceList.DEPOTS, draft.depotAssignment)
         val trainNumberInput = findViewById<EditText>(R.id.rpTrainNumberInput)
         val temperatureInput = findViewById<EditText>(R.id.rpTemperatureInput)
         val safetyDeviceChoice = ChoiceButton(findViewById(R.id.rpSafetyDeviceButton), ChoiceList.SAFETY_DEVICES, draft.safetyDeviceType)
         val safetyDeviceNumberInput = findViewById<EditText>(R.id.rpSafetyDeviceNumberInput)
-        val cassetteInput = findViewById<EditText>(R.id.rpCassetteInput)
-        val usavpInput = findViewById<EditText>(R.id.rpUsavpInput)
-        val cardChoice = ChoiceButton(findViewById(R.id.rpCardButton), ChoiceList.CARDS, draft.cardNumber)
-        val assistantInput = findViewById<EditText>(R.id.rpAssistantInput)
-        val handoverRoleInput = findViewById<EditText>(R.id.rpHandoverRoleInput)
+        val cassetteChoice = ChoiceButton(findViewById(R.id.rpCassetteButton), ChoiceList.CASSETTES, draft.cassetteNumber)
+        val usavpChoice = ChoiceButton(findViewById(R.id.rpUsavpButton), ChoiceList.USAVP, draft.usavpNumber)
+        val cardChoice = ChoiceButton(findViewById(R.id.rpCardButton), ChoiceList.cards(draft.dateMillis), draft.cardNumber)
+        val assistantChoice = ChoiceButton(findViewById(R.id.rpAssistantButton), ChoiceList.ASSISTANTS, draft.assistantDriver)
+        val handoverRoleChoice = ChoiceButton(findViewById(R.id.rpHandoverRoleButton), ChoiceList.HANDOVER_ROLES, draft.handoverRole)
         val handoverNameInput = findViewById<EditText>(R.id.rpHandoverNameInput)
 
         val seriesNames = listOf(LocomotiveTable.NOT_SELECTED) + LocomotiveTable.SERIES
@@ -96,14 +96,9 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         nettoInput.setText(draft.nettoT)
         axlesInput.setText(draft.axles)
         condLengthInput.setText(draft.condLength)
-        depotInput.setText(draft.depotAssignment)
         trainNumberInput.setText(draft.trainNumber)
         temperatureInput.setText(draft.temperatureC)
         safetyDeviceNumberInput.setText(draft.safetyDeviceNumber)
-        cassetteInput.setText(draft.cassetteNumber)
-        usavpInput.setText(draft.usavpNumber)
-        assistantInput.setText(draft.assistantDriver)
-        handoverRoleInput.setText(draft.handoverRole)
         handoverNameInput.setText(draft.handoverName)
         if (draft.locoSeries.isNotBlank()) {
             seriesSpinner.setSelection(seriesNames.indexOf(draft.locoSeries).coerceAtLeast(0))
@@ -178,8 +173,6 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
             InputSpec(condLengthInput, 3),
             InputSpec(trainNumberInput, 5),
             InputSpec(safetyDeviceNumberInput, 8),
-            InputSpec(cassetteInput, 8),
-            InputSpec(usavpInput, 8),
             InputSpec(fromKmInput, 4) { !byStations }, InputSpec(toKmInput, 4) { !byStations }
         ))
 
@@ -202,16 +195,16 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                 nettoT = nettoInput.text.toString(),
                 axles = axlesInput.text.toString(),
                 condLength = condLengthInput.text.toString(),
-                depotAssignment = depotInput.text.toString(),
+                depotAssignment = depotChoice.value,
                 trainNumber = trainNumberInput.text.toString(),
                 temperatureC = temperatureInput.text.toString(),
                 safetyDeviceType = safetyDeviceChoice.value,
                 safetyDeviceNumber = safetyDeviceNumberInput.text.toString(),
-                cassetteNumber = cassetteInput.text.toString(),
-                usavpNumber = usavpInput.text.toString(),
+                cassetteNumber = cassetteChoice.value,
+                usavpNumber = usavpChoice.value,
                 cardNumber = cardChoice.value,
-                assistantDriver = assistantInput.text.toString(),
-                handoverRole = handoverRoleInput.text.toString(),
+                assistantDriver = assistantChoice.value,
+                handoverRole = handoverRoleChoice.value,
                 handoverName = handoverNameInput.text.toString(),
                 byStations = byStations,
                 fromStation = fromStationInput.text.toString(),

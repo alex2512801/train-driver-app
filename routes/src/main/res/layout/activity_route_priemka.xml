@@ -78,7 +78,7 @@
             <TextView android:id="@+id/rpLengthComputedText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#888888" android:textSize="12sp" android:layout_marginBottom="6dp" android:text="Длина: —   Вагонов: гр. — / пасс. —" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Депо приписки" android:textColor="#CCCCCC" android:textSize="13sp" />
-                <EditText android:id="@+id/rpDepotInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_header_toggle" android:padding="6dp" android:textColor="#FFFFFF" android:textColorHint="#555555" android:textSize="13sp" android:fontFamily="monospace" android:inputType="text" android:maxLines="1" />
+                <Button android:id="@+id/rpDepotButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="№ поезда" android:textColor="#CCCCCC" android:textSize="13sp" />
@@ -100,11 +100,11 @@
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Кассета №" android:textColor="#CCCCCC" android:textSize="13sp" />
-                <EditText android:id="@+id/rpCassetteInput" style="@style/RestrictionDigitBox" android:layout_width="120dp" android:textSize="15sp" android:inputType="number" android:maxLength="8" />
+                <Button android:id="@+id/rpCassetteButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="УСАВП №" android:textColor="#CCCCCC" android:textSize="13sp" />
-                <EditText android:id="@+id/rpUsavpInput" style="@style/RestrictionDigitBox" android:layout_width="120dp" android:textSize="15sp" android:inputType="number" android:maxLength="8" />
+                <Button android:id="@+id/rpUsavpButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="№ карты (ЕК)" android:textColor="#CCCCCC" android:textSize="13sp" />
@@ -112,11 +112,11 @@
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Помощник машиниста" android:textColor="#CCCCCC" android:textSize="13sp" />
-                <EditText android:id="@+id/rpAssistantInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_header_toggle" android:padding="6dp" android:textColor="#FFFFFF" android:textColorHint="#555555" android:textSize="13sp" android:fontFamily="monospace" android:inputType="text" android:maxLines="1" />
+                <Button android:id="@+id/rpAssistantButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Сдал (депо/должн.)" android:textColor="#CCCCCC" android:textSize="13sp" />
-                <EditText android:id="@+id/rpHandoverRoleInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_header_toggle" android:padding="6dp" android:textColor="#FFFFFF" android:textColorHint="#555555" android:textSize="13sp" android:fontFamily="monospace" android:hint="напр. ТЧЭ-3" android:inputType="text" android:maxLines="1" />
+                <Button android:id="@+id/rpHandoverRoleButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Сдал (ФИО)" android:textColor="#CCCCCC" android:textSize="13sp" />

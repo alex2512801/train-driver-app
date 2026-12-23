@@ -7,7 +7,12 @@ import androidx.appcompat.app.AlertDialog
 import ru.traindriver.routes.route.ChoiceList
 
 /** Кнопка-поле: показывает выбранное значение, по нажатию открывает список. */
-class ChoiceButton(private val button: Button, private val list: ChoiceList, initial: String) {
+class ChoiceButton(
+    private val button: Button,
+    private val list: ChoiceList,
+    initial: String,
+    private val hint: String = "Выбрать"
+) {
 
     var value: String = initial
         private set
@@ -23,7 +28,7 @@ class ChoiceButton(private val button: Button, private val list: ChoiceList, ini
     }
 
     private fun refresh() {
-        button.text = "${value.ifBlank { "Выбрать" }}  ▾"
+        button.text = "${value.ifBlank { hint }}  ▾"
     }
 
     private fun showList() {
