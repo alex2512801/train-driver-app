@@ -12,10 +12,11 @@ import java.util.Locale
 import ru.traindriver.app.route.RoutesStore
 
 /**
- * "Маршруты" — пункт главного меню (MenuActivity). Машинист: "новый маршрут, ниже уже
- * которые есть маршруты, чтобы там прописывались" — кнопка создания новой записи сверху,
- * список уже заполненных маршрутов ниже, нажатие на запись открывает её же на редактирование
- * (RouteEntryActivity). См. doc-комментарий в RouteEntry.kt про сами поля записи.
+ * "Маршруты" — пункт главного меню (MenuActivity), рядом с "Новый маршрут" (машинист:
+ * "новый маршрут — кнопка, рядом кнопка «Маршруты», уже которые есть" — это два разных
+ * пункта меню). Тут только список уже заполненных записей, нажатие на запись открывает её же
+ * на редактирование (RouteEntryActivity). См. doc-комментарий в RouteEntry.kt про сами поля
+ * записи.
  */
 class RoutesActivity : AppCompatActivity() {
 
@@ -26,9 +27,6 @@ class RoutesActivity : AppCompatActivity() {
         setContentView(R.layout.activity_routes)
         hideSystemUi()
 
-        findViewById<Button>(R.id.routesNewButton).setOnClickListener {
-            startActivity(Intent(this, RouteEntryActivity::class.java))
-        }
         findViewById<Button>(R.id.routesCloseButton).setOnClickListener { finish() }
     }
 

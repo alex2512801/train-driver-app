@@ -31,30 +31,52 @@
         android:text="Ведение поезда"
         android:layout_marginBottom="12dp" />
 
-    <Button
-        android:id="@+id/menuRoutesButton"
-        style="@style/MenuButton"
-        android:text="Маршруты"
-        android:layout_marginBottom="12dp" />
+    <!-- "Новый маршрут" и "Маршруты" — рядом, по половине ширины (машинист: "новый маршрут —
+         кнопка, рядом кнопка «Маршруты», уже которые есть"). -->
+    <LinearLayout
+        android:layout_width="320dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="12dp">
+        <Button
+            android:id="@+id/menuNewRouteButton"
+            style="@style/MenuButtonHalf"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:text="Новый маршрут" />
+        <Button
+            android:id="@+id/menuRoutesButton"
+            style="@style/MenuButtonHalf"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:text="Маршруты" />
+    </LinearLayout>
 
-    <Button
-        android:id="@+id/menuShoesButton"
-        style="@style/MenuButton"
-        android:text="Расчёт башмаков"
-        android:alpha="0.45"
-        android:layout_marginBottom="12dp" />
-
-    <Button
-        android:id="@+id/menuFuelButton"
-        style="@style/MenuButton"
-        android:text="Расчёт топливных норм"
-        android:alpha="0.45"
-        android:layout_marginBottom="12dp" />
+    <LinearLayout
+        android:layout_width="320dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="12dp">
+        <Button
+            android:id="@+id/menuShoesButton"
+            style="@style/MenuButtonHalf"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:alpha="0.45"
+            android:text="Расчёт башмаков" />
+        <Button
+            android:id="@+id/menuFuelButton"
+            style="@style/MenuButtonHalf"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:alpha="0.45"
+            android:text="Расчёт топл. норм" />
+    </LinearLayout>
 
     <Button
         android:id="@+id/menuTroubleshootingButton"
         style="@style/MenuButton"
-        android:text="Устранение неисправностей"
-        android:alpha="0.45" />
+        android:alpha="0.45"
+        android:text="Устранение неисправностей" />
 
 </LinearLayout>

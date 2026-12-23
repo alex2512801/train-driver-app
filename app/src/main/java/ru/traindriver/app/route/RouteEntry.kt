@@ -14,6 +14,18 @@ import java.io.File
  * (та же цифровая клавиатура, что в "Ограничениях"/"Вводе координаты"), поэтому здесь это
  * обычный плоский набор строк, а не копия структуры xlsx.
  *
+ * [direction] — НЕ ручной выбор (машинист: "чётно это уже само определяется") — вычисляется
+ * автоматически из "откуда"/"куда" (по той же логике, что и DirectionSelection.picketsGrowing:
+ * растут км от "откуда" к "куда" — чётное, убывают — нечётное), см.
+ * RouteEntryActivity.recomputeDirection(). Тут просто хранится посчитанный результат, чтобы
+ * список маршрутов (RoutesActivity) мог показать его, не пересчитывая заново.
+ *
+ * Транспорт (поезд/УАЗ) — это НЕ свойство самой поездки (машинист всегда ведёт поезд, это и
+ * так понятно из факта поездки), а свойство ИМЕННО "следования пассажиром" (когда бригада
+ * добирается до/от места работы не за управлением, а как пассажир — либо на поезде номером,
+ * либо на машине УАЗ), поэтому passVehicle/passTrainNumber лежат внутри пассажирского блока,
+ * отдельного "Транспорт"-раздела нет.
+ *
  * Время хранится строкой "ЧЧ:ММ" (или "", если машинист это поле ещё не заполнил) —
  * это запись за прошедшую/текущую поездку, а не что-то, что нужно пересчитывать, валидировать
  * строже и т.п.
@@ -35,13 +47,12 @@ data class RouteEntry(
     val fromKm: String = "",
     val toKm: String = "",
     val direction: Direction = Direction.EVEN,
-    val vehicle: String = VEHICLE_TRAIN,
-    val trainNumber: String = "",
     val passengerLeg: Boolean = false,
     val passYavka: String = "",
     val passSdacha: String = "",
     val passOtpravlenie: String = "",
     val passPribytie: String = "",
+    val passVehicle: String = VEHICLE_TRAIN,
     val passTrainNumber: String = ""
 ) {
     companion object {
@@ -57,7 +68,7 @@ data class RouteEntry(
             "${fromKm.ifBlank { "?" }} км → ${toKm.ifBlank { "?" }} км"
         }
         val dirLabel = if (direction == Direction.EVEN) "чёт" else "нечёт"
-        return "$route ($dirLabel, $vehicle)"
+        return "$route ($dirLabel)"
     }
 }
 
@@ -116,13 +127,12 @@ object RoutesStore {
         put("fromKm", e.fromKm)
         put("toKm", e.toKm)
         put("direction", if (e.direction == Direction.EVEN) "чётное" else "нечётное")
-        put("vehicle", e.vehicle)
-        put("trainNumber", e.trainNumber)
         put("passengerLeg", e.passengerLeg)
         put("passYavka", e.passYavka)
         put("passSdacha", e.passSdacha)
         put("passOtpravlenie", e.passOtpravlenie)
         put("passPribytie", e.passPribytie)
+        put("passVehicle", e.passVehicle)
         put("passTrainNumber", e.passTrainNumber)
     }
 
@@ -143,13 +153,12 @@ object RoutesStore {
         fromKm = o.optString("fromKm"),
         toKm = o.optString("toKm"),
         direction = if (o.optString("direction") == "нечётное") Direction.ODD else Direction.EVEN,
-        vehicle = o.optString("vehicle", RouteEntry.VEHICLE_TRAIN),
-        trainNumber = o.optString("trainNumber"),
         passengerLeg = o.optBoolean("passengerLeg", false),
         passYavka = o.optString("passYavka"),
         passSdacha = o.optString("passSdacha"),
         passOtpravlenie = o.optString("passOtpravlenie"),
         passPribytie = o.optString("passPribytie"),
+        passVehicle = o.optString("passVehicle", RouteEntry.VEHICLE_TRAIN),
         passTrainNumber = o.optString("passTrainNumber")
     )
 }

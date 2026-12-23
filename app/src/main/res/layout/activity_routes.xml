@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    "Маршруты" (пункт главного меню, MenuActivity) — машинист: "новый маршрут, ниже уже
-    которые есть маршруты, чтобы там прописывались". Кнопка "Новый маршрут" сверху, список
-    уже созданных записей ниже (строки собираются в коде — см. RoutesActivity.kt, та же манера,
-    что у остальных экранов: без RecyclerView/адаптеров, просто список переменной длины).
+    "Маршруты" (пункт главного меню, MenuActivity) — список уже созданных записей (строки
+    собираются в коде — см. RoutesActivity.kt, та же манера, что у остальных экранов: без
+    RecyclerView/адаптеров, просто список переменной длины). Создание новой записи — отдельная
+    кнопка "Новый маршрут" прямо в главном меню (машинист: "новый маршрут — кнопка, рядом
+    кнопка «Маршруты», уже которые есть" — это два разных пункта меню, не кнопка+список на
+    одном экране).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -22,15 +24,6 @@
         android:gravity="center"
         android:paddingTop="12dp"
         android:paddingBottom="12dp" />
-
-    <Button
-        android:id="@+id/routesNewButton"
-        style="@style/MenuButton"
-        android:layout_width="match_parent"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="12dp"
-        android:text="Новый маршрут" />
 
     <TextView
         android:id="@+id/routesEmptyText"

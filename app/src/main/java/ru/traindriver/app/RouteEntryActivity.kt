@@ -1,9 +1,12 @@
 package ru.traindriver.app
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -20,18 +23,18 @@ import ru.traindriver.app.route.RoutesStore
 import ru.traindriver.app.route.StationAssetLoader
 
 /**
- * "Новый маршрут" / редактирование записи — экран раздела "Маршруты" (RoutesActivity).
- * Набор полей — см. doc-комментарий в RouteEntry.kt (по образцу настоящего маршрутного листа,
- * который прислал машинист). Открывается без EXTRA_ROUTE_ID для новой записи, с ним — для
- * редактирования уже существующей.
+ * "Новый маршрут" / редактирование записи — экран раздела "Маршруты". Набор полей — см.
+ * doc-комментарий в RouteEntry.kt (по образцу настоящего маршрутного листа, который прислал
+ * машинист). Открывается без EXTRA_ROUTE_ID для новой записи (прямо из главного меню, кнопка
+ * "Новый маршрут"), с ним — для редактирования уже существующей (из списка в RoutesActivity).
  *
  * Ввод — своя общая цифровая клавиатура на все поля сразу (та же логика курсора/активного
  * поля, что в TrainParamsActivity/RestrictionsActivity), только список активных полей тут не
  * фиксированный: часть полей появляется/пропадает в зависимости от переключателей ("по
- * километрам" вместо станций, "Авто" вместо поезда, включено ли "следование пассажиром") —
- * поэтому вместо одного статичного orderedInputs здесь [currentInputs], которая каждый раз
- * заново собирает список ТОЛЬКО видимых сейчас полей по текущим значениям флагов (byStations/
- * vehicle/passengerLeg), а не по факту View.GONE где-то в дереве — так проще не ошибиться.
+ * километрам" вместо станций, включено ли "следование пассажиром", поезд или УАЗ внутри
+ * него) — поэтому вместо одного статичного orderedInputs здесь [currentInputs], которая
+ * каждый раз заново собирает список ТОЛЬКО видимых сейчас полей по текущим значениям флагов,
+ * а не по факту View.GONE где-то в дереве — так проще не ошибиться.
  */
 class RouteEntryActivity : AppCompatActivity() {
 
@@ -47,9 +50,9 @@ class RouteEntryActivity : AppCompatActivity() {
     private var routeId: Long? = null
     private var dateMillis: Long = System.currentTimeMillis()
     private var byStations = true
-    private var direction = Direction.EVEN
-    private var vehicle = RouteEntry.VEHICLE_TRAIN
     private var passengerLeg = false
+    private var passVehicle = RouteEntry.VEHICLE_TRAIN
+    private var computedDirection = Direction.EVEN
 
     private lateinit var yavka: TimeField
     private lateinit var priemkaStart: TimeField
@@ -66,10 +69,15 @@ class RouteEntryActivity : AppCompatActivity() {
 
     private lateinit var fromKmInput: EditText
     private lateinit var toKmInput: EditText
-    private lateinit var trainNumberInput: EditText
     private lateinit var passTrainNumberInput: EditText
     private lateinit var fromStationSpinner: Spinner
     private lateinit var toStationSpinner: Spinner
+
+    /** Позиция (км+пк в метрах) каждой станции — для автоматического определения направления
+     *  (см. [recomputeDirection]). Берём первое попавшееся значение по имени — направление в
+     *  данных станции означает, к какому набору записей она относится, а не то, что физическая
+     *  позиция станции отличается (см. doc-комментарий в DirectionSelection.kt). */
+    private var stationChainageM: Map<String, Double> = emptyMap()
 
     private lateinit var allInputSpecs: List<InputSpec>
     private var activeIndex = 0
@@ -97,14 +105,14 @@ class RouteEntryActivity : AppCompatActivity() {
 
         fromKmInput = findViewById(R.id.reFromKmInput)
         toKmInput = findViewById(R.id.reToKmInput)
-        trainNumberInput = findViewById(R.id.reTrainNumberInput)
         passTrainNumberInput = findViewById(R.id.rePassTrainNumberInput)
         fromStationSpinner = findViewById(R.id.reFromStationSpinner)
         toStationSpinner = findViewById(R.id.reToStationSpinner)
 
-        val stationNames = (StationAssetLoader.loadStations(this) +
-            StationAssetLoader.loadStations(this, "track_stations_borzya.json"))
-            .map { it.name }.distinct().sorted()
+        val allStations = StationAssetLoader.loadStations(this) +
+            StationAssetLoader.loadStations(this, "track_stations_borzya.json")
+        stationChainageM = allStations.groupBy { it.name }.mapValues { (_, list) -> list.first().chainageM }
+        val stationNames = allStations.map { it.name }.distinct().sorted()
         val stationAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, stationNames)
         fromStationSpinner.adapter = stationAdapter
         toStationSpinner.adapter = stationAdapter
@@ -119,17 +127,24 @@ class RouteEntryActivity : AppCompatActivity() {
             InputSpec(sdachaEnd.hour, 2) { true }, InputSpec(sdachaEnd.minute, 2) { true },
             InputSpec(sdachaFinal.hour, 2) { true }, InputSpec(sdachaFinal.minute, 2) { true },
             InputSpec(fromKmInput, 4) { !byStations }, InputSpec(toKmInput, 4) { !byStations },
-            InputSpec(trainNumberInput, 5) { vehicle == RouteEntry.VEHICLE_TRAIN },
             InputSpec(passYavka.hour, 2) { passengerLeg }, InputSpec(passYavka.minute, 2) { passengerLeg },
             InputSpec(passSdacha.hour, 2) { passengerLeg }, InputSpec(passSdacha.minute, 2) { passengerLeg },
             InputSpec(passOtpr.hour, 2) { passengerLeg }, InputSpec(passOtpr.minute, 2) { passengerLeg },
             InputSpec(passPrib.hour, 2) { passengerLeg }, InputSpec(passPrib.minute, 2) { passengerLeg },
-            InputSpec(passTrainNumberInput, 5) { passengerLeg }
+            InputSpec(passTrainNumberInput, 5) { passengerLeg && passVehicle == RouteEntry.VEHICLE_TRAIN }
         )
         for (spec in allInputSpecs) {
             spec.view.setShowSoftInputOnFocus(false)
             spec.view.setOnClickListener { focusInput(spec.view) }
         }
+        // Км "от/до" тоже влияют на направление, когда маршрут задан не станциями.
+        val kmWatcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) = recomputeDirection()
+        }
+        fromKmInput.addTextChangedListener(kmWatcher)
+        toKmInput.addTextChangedListener(kmWatcher)
 
         val existing = routeId?.let { RoutesStore.find(this, it) }
         if (existing != null) {
@@ -137,9 +152,8 @@ class RouteEntryActivity : AppCompatActivity() {
             findViewById<Button>(R.id.reDeleteButton).visibility = View.VISIBLE
             dateMillis = existing.dateMillis
             byStations = existing.byStations
-            direction = existing.direction
-            vehicle = existing.vehicle
             passengerLeg = existing.passengerLeg
+            passVehicle = existing.passVehicle
             setTime(yavka, existing.yavka)
             setTime(priemkaStart, existing.priemkaStart)
             setTime(priemkaEnd, existing.priemkaEnd)
@@ -150,7 +164,6 @@ class RouteEntryActivity : AppCompatActivity() {
             setTime(sdachaFinal, existing.sdachaFinal)
             fromKmInput.setText(existing.fromKm)
             toKmInput.setText(existing.toKm)
-            trainNumberInput.setText(existing.trainNumber)
             if (existing.fromStation.isNotBlank()) fromStationSpinner.setSelection(stationNames.indexOf(existing.fromStation).coerceAtLeast(0))
             if (existing.toStation.isNotBlank()) toStationSpinner.setSelection(stationNames.indexOf(existing.toStation).coerceAtLeast(0))
             setTime(passYavka, existing.passYavka)
@@ -160,11 +173,18 @@ class RouteEntryActivity : AppCompatActivity() {
             passTrainNumberInput.setText(existing.passTrainNumber)
         }
 
+        val stationSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) = recomputeDirection()
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+        fromStationSpinner.onItemSelectedListener = stationSelectedListener
+        toStationSpinner.onItemSelectedListener = stationSelectedListener
+
         refreshDateText()
         refreshRouteTypeUi()
-        refreshDirectionUi()
-        refreshVehicleUi()
         refreshPassengerUi()
+        refreshPassVehicleUi()
+        recomputeDirection()
         setActive(0)
 
         findViewById<Button>(R.id.reDatePrev).setOnClickListener { shiftDate(-1) }
@@ -177,18 +197,15 @@ class RouteEntryActivity : AppCompatActivity() {
         findViewById<Button>(R.id.reRouteTypeToggle).setOnClickListener {
             byStations = !byStations
             refreshRouteTypeUi()
-        }
-        findViewById<Button>(R.id.reDirectionToggle).setOnClickListener {
-            direction = if (direction == Direction.EVEN) Direction.ODD else Direction.EVEN
-            refreshDirectionUi()
-        }
-        findViewById<Button>(R.id.reVehicleToggle).setOnClickListener {
-            vehicle = if (vehicle == RouteEntry.VEHICLE_TRAIN) RouteEntry.VEHICLE_CAR else RouteEntry.VEHICLE_TRAIN
-            refreshVehicleUi()
+            recomputeDirection()
         }
         findViewById<Button>(R.id.rePassengerToggle).setOnClickListener {
             passengerLeg = !passengerLeg
             refreshPassengerUi()
+        }
+        findViewById<Button>(R.id.rePassVehicleToggle).setOnClickListener {
+            passVehicle = if (passVehicle == RouteEntry.VEHICLE_TRAIN) RouteEntry.VEHICLE_CAR else RouteEntry.VEHICLE_TRAIN
+            refreshPassVehicleUi()
         }
 
         val digitButtonIds = listOf(
@@ -269,21 +286,33 @@ class RouteEntryActivity : AppCompatActivity() {
         setActive(activeIndex)
     }
 
-    private fun refreshDirectionUi() {
-        findViewById<Button>(R.id.reDirectionToggle).text = if (direction == Direction.EVEN) "чётное" else "нечётное"
-    }
-
-    private fun refreshVehicleUi() {
-        findViewById<Button>(R.id.reVehicleToggle).text = vehicle
-        findViewById<LinearLayout>(R.id.reTrainNumberBlock).visibility =
-            if (vehicle == RouteEntry.VEHICLE_TRAIN) View.VISIBLE else View.GONE
-        setActive(activeIndex)
-    }
-
     private fun refreshPassengerUi() {
         findViewById<Button>(R.id.rePassengerToggle).text = if (passengerLeg) "Вкл" else "Выкл"
         findViewById<LinearLayout>(R.id.rePassengerBlock).visibility = if (passengerLeg) View.VISIBLE else View.GONE
         setActive(activeIndex)
+    }
+
+    private fun refreshPassVehicleUi() {
+        findViewById<Button>(R.id.rePassVehicleToggle).text = passVehicle
+        findViewById<LinearLayout>(R.id.rePassTrainNumberBlock).visibility =
+            if (passVehicle == RouteEntry.VEHICLE_TRAIN) View.VISIBLE else View.GONE
+        setActive(activeIndex)
+    }
+
+    /** Машинист: "чётно это уже само определяется" — считаем сами по "откуда"/"куда", без
+     *  ручного переключателя (растут км — чётное, убывают — нечётное, как и
+     *  DirectionSelection.picketsGrowing). */
+    private fun recomputeDirection() {
+        val (fromPos, toPos) = if (byStations) {
+            val from = fromStationSpinner.selectedItem as? String
+            val to = toStationSpinner.selectedItem as? String
+            (from?.let { stationChainageM[it] }) to (to?.let { stationChainageM[it] })
+        } else {
+            fromKmInput.text.toString().toDoubleOrNull() to toKmInput.text.toString().toDoubleOrNull()
+        }
+        computedDirection = if (fromPos != null && toPos != null && toPos < fromPos) Direction.ODD else Direction.EVEN
+        findViewById<TextView>(R.id.reDirectionText).text =
+            "Направление: ${if (computedDirection == Direction.EVEN) "чётное" else "нечётное"}"
     }
 
     private fun currentInputs(): List<InputSpec> = allInputSpecs.filter { it.isVisible() }
@@ -352,14 +381,13 @@ class RouteEntryActivity : AppCompatActivity() {
             toStation = (toStationSpinner.selectedItem as? String) ?: "",
             fromKm = fromKmInput.text.toString(),
             toKm = toKmInput.text.toString(),
-            direction = direction,
-            vehicle = vehicle,
-            trainNumber = trainNumberInput.text.toString(),
+            direction = computedDirection,
             passengerLeg = passengerLeg,
             passYavka = timeString(passYavka),
             passSdacha = timeString(passSdacha),
             passOtpravlenie = timeString(passOtpr),
             passPribytie = timeString(passPrib),
+            passVehicle = passVehicle,
             passTrainNumber = passTrainNumberInput.text.toString()
         )
         RoutesStore.save(this, entry)

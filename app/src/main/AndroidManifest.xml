@@ -104,17 +104,20 @@
             android:configChanges="orientation|screenSize|screenLayout" />
 
         <!-- "Маршруты" (пункт главного меню, MenuActivity) — список маршрутных записей +
-             создание новой/редактирование. См. doc-комментарий в RouteEntry.kt. -->
+             создание новой/редактирование. См. doc-комментарий в RouteEntry.kt.
+             Портретная ориентация (machинист: "у нас будет ориентация... портретная") — в
+             отличие от "Ведения поезда" (там нужен широкий профиль пути), это обычная форма
+             ввода, её удобнее заполнять в портретной. -->
         <activity
             android:name=".RoutesActivity"
             android:exported="false"
-            android:screenOrientation="sensorLandscape"
+            android:screenOrientation="sensorPortrait"
             android:configChanges="orientation|screenSize|screenLayout" />
 
         <activity
             android:name=".RouteEntryActivity"
             android:exported="false"
-            android:screenOrientation="sensorLandscape"
+            android:screenOrientation="sensorPortrait"
             android:configChanges="orientation|screenSize|screenLayout" />
 
         <!-- GpsForegroundService — см. doc-комментарий в GpsForegroundService.kt. -->
