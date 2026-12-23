@@ -52,11 +52,11 @@ data class TractionLeg(
  *  километр + пикет (не время, машинист поправил), и скорость, на которой сделана проба. */
 data class BrakeTest(val km: String = "", val pk: String = "", val speed: String = "")
 
-/** Один приказ — машинист: "мне там нужно номер приказа, потом на что этот приказ, там,
- *  допустим, на следование пассажирам или на продолжительность свыше 2 часов отправления" —
- *  номер + на что он (список, кнопкой "+"). Примечания — ОТДЕЛЬНЫЙ список (за чьей подписью,
- *  например "диспетчер такой-то"), см. [RouteEntry.notes]. */
-data class OrderItem(val number: String = "", val subject: String = "")
+/** Один приказ — машинист поправил: примечание (кто дал приказ) относится к КАЖДОМУ приказу
+ *  отдельно, не общий список: "ввожу номер, на что дан приказ и кто его дал, там могут быть
+ *  2-3 человека, подтверждающие. Потом следующий приказ — там уже дают другие." —
+ *  [confirmers] — свой список имён на этот приказ, кнопкой "+". */
+data class OrderItem(val number: String = "", val subject: String = "", val confirmers: List<String> = emptyList())
 
 /** Один пункт в "Нажатие колодок" — достижимое нажатие по категории вагонов (справка ВУ-45).
  *  [coefficient] и [label] — из фиксированного списка категорий настоящего маршрутного листа
@@ -150,7 +150,6 @@ data class RouteEntry(
     // Справка
     val tractionLegs: List<TractionLeg> = emptyList(),
     val orders: List<OrderItem> = emptyList(),
-    val notes: List<String> = emptyList(),
     val requiredHandBrakeAxles: String = "",
     val brakeShoeRows: List<BrakeShoeRow> = BrakeShoeCategories.DEFAULT,
     val terrainProfile: String = TERRAIN_PLAIN,
@@ -317,9 +316,19 @@ object RoutesStore {
     private fun orderToJson(order: OrderItem): JSONObject = JSONObject().apply {
         put("number", order.number)
         put("subject", order.subject)
+        val confirmersArray = JSONArray()
+        for (name in order.confirmers) confirmersArray.put(name)
+        put("confirmers", confirmersArray)
     }
 
-    private fun orderFromJson(o: JSONObject): OrderItem = OrderItem(o.optString("number"), o.optString("subject"))
+    private fun orderFromJson(o: JSONObject): OrderItem = OrderItem(
+        number = o.optString("number"),
+        subject = o.optString("subject"),
+        confirmers = run {
+            val array = o.optJSONArray("confirmers") ?: JSONArray()
+            buildList(array.length()) { for (i in 0 until array.length()) add(array.getString(i)) }
+        }
+    )
 
     private fun brakeShoeRowToJson(row: BrakeShoeRow): JSONObject = JSONObject().apply {
         put("label", row.label)
@@ -380,9 +389,6 @@ object RoutesStore {
         val ordersArray = JSONArray()
         for (order in e.orders) ordersArray.put(orderToJson(order))
         put("orders", ordersArray)
-        val notesArray = JSONArray()
-        for (note in e.notes) notesArray.put(note)
-        put("notes", notesArray)
         put("requiredHandBrakeAxles", e.requiredHandBrakeAxles)
         val brakeShoeArray = JSONArray()
         for (row in e.brakeShoeRows) brakeShoeArray.put(brakeShoeRowToJson(row))
@@ -443,10 +449,6 @@ object RoutesStore {
             orders = run {
                 val array = o.optJSONArray("orders") ?: JSONArray()
                 buildList(array.length()) { for (i in 0 until array.length()) add(orderFromJson(array.getJSONObject(i))) }
-            },
-            notes = run {
-                val array = o.optJSONArray("notes") ?: JSONArray()
-                buildList(array.length()) { for (i in 0 until array.length()) add(array.getString(i)) }
             },
             requiredHandBrakeAxles = o.optString("requiredHandBrakeAxles"),
             brakeShoeRows = run {

@@ -47,10 +47,6 @@
             <LinearLayout android:id="@+id/rsOrdersContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
             <Button android:id="@+id/rsAddOrderButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:text="+ приказ" android:layout_marginBottom="14dp" />
 
-            <TextView style="@style/RouteSectionLabel" android:text="ПРИМЕЧАНИЯ" />
-            <LinearLayout android:id="@+id/rsNotesContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
-            <Button android:id="@+id/rsAddNoteButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:text="+ примечание" android:layout_marginBottom="14dp" />
-
             <TextView style="@style/RouteSectionLabel" android:text="СПРАВКА ВУ-45" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Требуемые ручные оси" android:textColor="#CCCCCC" android:textSize="13sp" />

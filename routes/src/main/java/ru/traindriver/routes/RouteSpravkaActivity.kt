@@ -31,7 +31,9 @@ import ru.traindriver.routes.route.TractionLocomotive
  * локомотивы, и плюс можно ещё добавить вид следования"): участки (вид+от+до) и, внутри
  * каждого участка, свой список локомотивов (серия+№).
  *
- * Приказы (№ + на что) и примечания (за чьей подписью) — отдельные списки.
+ * Приказы — список (№ + на что), и у КАЖДОГО приказа свой список "кто дал/подтвердил"
+ * (машинист поправил: примечание относится к конкретному приказу, не общий список — "могут
+ * быть 2-3 человека, подтверждающие... следующий приказ — там уже дают другие").
  *
  * Расчёт ТБ подтверждён машинистом ("0,8 равнины, 1,6 горный, 0,3 равнинный, 0,6 горный") —
  * см. RouteEntry.brakeCalc(). "Нажатие колодок" — отдельная таблица по категориям вагонов
@@ -50,14 +52,19 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         val locomotives: MutableList<LocomotiveRow>
     )
 
-    private data class OrderRow(val root: View, val number: EditText, val subject: EditText)
-    private data class NoteRow(val root: View, val text: EditText)
+    private data class ConfirmerRow(val root: View, val name: EditText)
+    private data class OrderRow(
+        val root: View,
+        val number: EditText,
+        val subject: EditText,
+        val confirmersContainer: LinearLayout,
+        val confirmers: MutableList<ConfirmerRow>
+    )
     private data class BrakeShoeUiRow(val root: View, val label: EditText, val coefficient: EditText, val axles: EditText, val computedText: TextView)
     private data class BrakeTestRow(val root: View, val km: EditText, val pk: EditText, val speed: EditText)
 
     private val tractionRows = mutableListOf<TractionRow>()
     private val orderRows = mutableListOf<OrderRow>()
-    private val noteRows = mutableListOf<NoteRow>()
     private val brakeShoeRows = mutableListOf<BrakeShoeUiRow>()
     private val brakeTestRows = mutableListOf<BrakeTestRow>()
 
@@ -85,7 +92,6 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         terrainProfile = draft.terrainProfile
         for (leg in draft.tractionLegs) addTractionRow(leg)
         for (order in draft.orders) addOrderRow(order)
-        for (note in draft.notes) addNoteRow(note)
         val initialBrakeShoeRows = draft.brakeShoeRows.ifEmpty { BrakeShoeCategories.DEFAULT }
         for (row in initialBrakeShoeRows) addBrakeShoeRow(row)
         for (test in draft.brakeTests) addBrakeTestRow(test)
@@ -97,9 +103,6 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         findViewById<Button>(R.id.rsAddOrderButton).setOnClickListener {
             addOrderRow(OrderItem())
             rebindKeypad()
-        }
-        findViewById<Button>(R.id.rsAddNoteButton).setOnClickListener {
-            addNoteRow("")
         }
         findViewById<Button>(R.id.rsAddBrakeShoeButton).setOnClickListener {
             addBrakeShoeRow(BrakeShoeRow())
@@ -144,8 +147,13 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
                         }
                     )
                 },
-                orders = orderRows.map { OrderItem(it.number.text.toString(), it.subject.text.toString()) },
-                notes = noteRows.map { it.text.text.toString() },
+                orders = orderRows.map { row ->
+                    OrderItem(
+                        number = row.number.text.toString(),
+                        subject = row.subject.text.toString(),
+                        confirmers = row.confirmers.map { it.name.text.toString() }
+                    )
+                },
                 requiredHandBrakeAxles = handBrakeAxlesInput.text.toString(),
                 terrainProfile = terrainProfile,
                 densityTableValue = densityTableLookup(draft)?.toString() ?: "",
@@ -207,7 +215,7 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         leg.locomotives.add(locoRow)
     }
 
-    // --- Приказы / примечания ---
+    // --- Приказы (каждый — свой список "кто дал/подтвердил") ---
 
     private fun addOrderRow(saved: OrderItem) {
         val container = findViewById<LinearLayout>(R.id.rsOrdersContainer)
@@ -215,7 +223,12 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         container.addView(root)
         val number = root.findViewById<EditText>(R.id.orderNumber).apply { setText(saved.number) }
         val subject = root.findViewById<EditText>(R.id.orderSubject).apply { setText(saved.subject) }
-        val row = OrderRow(root, number, subject)
+        val confirmersContainer = root.findViewById<LinearLayout>(R.id.orderConfirmersContainer)
+        val row = OrderRow(root, number, subject, confirmersContainer, mutableListOf())
+        for (name in saved.confirmers) addConfirmerRow(row, name)
+        root.findViewById<Button>(R.id.orderAddConfirmerButton).setOnClickListener {
+            addConfirmerRow(row, "")
+        }
         root.findViewById<Button>(R.id.orderRemoveButton).setOnClickListener {
             container.removeView(root)
             orderRows.remove(row)
@@ -223,17 +236,16 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         orderRows.add(row)
     }
 
-    private fun addNoteRow(saved: String) {
-        val container = findViewById<LinearLayout>(R.id.rsNotesContainer)
-        val root = LayoutInflater.from(this).inflate(R.layout.row_note, container, false)
-        container.addView(root)
-        val text = root.findViewById<EditText>(R.id.noteText).apply { setText(saved) }
-        val row = NoteRow(root, text)
-        root.findViewById<Button>(R.id.noteRemoveButton).setOnClickListener {
-            container.removeView(root)
-            noteRows.remove(row)
+    private fun addConfirmerRow(order: OrderRow, saved: String) {
+        val root = LayoutInflater.from(this).inflate(R.layout.row_order_confirmer, order.confirmersContainer, false)
+        order.confirmersContainer.addView(root)
+        val name = root.findViewById<EditText>(R.id.ocName).apply { setText(saved) }
+        val confirmerRow = ConfirmerRow(root, name)
+        root.findViewById<Button>(R.id.ocRemoveButton).setOnClickListener {
+            order.confirmersContainer.removeView(root)
+            order.confirmers.remove(confirmerRow)
         }
-        noteRows.add(row)
+        order.confirmers.add(confirmerRow)
     }
 
     // --- Нажатие колодок ---

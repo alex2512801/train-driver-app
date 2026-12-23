@@ -1,48 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Один приказ, вкладка "Справка" (RouteSpravkaActivity) — № приказа + на что он (машинист:
-    "номер приказа, потом на что этот приказ, допустим, на следование пассажирам или на
-    продолжительность свыше 2 часов отправления"). Примечания — отдельный список
-    (row_note.xml). Список приказов — количество меняется, поэтому не <include>, см.
-    doc-комментарий в activity_route_entry.xml.
+    Один приказ, вкладка "Справка" (RouteSpravkaActivity) — № + на что он + список имён, кто
+    его дал/подтвердил (машинист поправил: примечание относится к КАЖДОМУ приказу отдельно,
+    не общий список — "могут быть 2-3 человека, подтверждающие... следующий приказ — там уже
+    дают другие"). Список приказов и список имён внутри — количество меняется, поэтому не
+    <include>, см. doc-комментарий в activity_route_entry.xml.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
+    android:orientation="vertical"
     android:background="@drawable/bg_header_toggle"
     android:padding="6dp"
-    android:layout_marginBottom="6dp">
-    <EditText
-        android:id="@+id/orderNumber"
-        android:layout_width="90dp"
+    android:layout_marginBottom="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@null"
-        android:hint="№ приказа"
-        android:textColorHint="#555555"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:fontFamily="monospace"
-        android:inputType="text"
-        android:maxLines="1" />
-    <EditText
-        android:id="@+id/orderSubject"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:layout_marginStart="6dp"
-        android:background="@null"
-        android:hint="на что приказ"
-        android:textColorHint="#555555"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:fontFamily="monospace"
-        android:inputType="text"
-        android:maxLines="1" />
-    <Button
-        android:id="@+id/orderRemoveButton"
-        style="@style/HeaderToggleButton"
-        android:minHeight="0dp"
-        android:text="✕" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <EditText
+            android:id="@+id/orderNumber"
+            android:layout_width="90dp"
+            android:layout_height="wrap_content"
+            android:background="@null"
+            android:hint="№ приказа"
+            android:textColorHint="#555555"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:fontFamily="monospace"
+            android:inputType="text"
+            android:maxLines="1" />
+        <EditText
+            android:id="@+id/orderSubject"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:background="@null"
+            android:hint="на что приказ"
+            android:textColorHint="#555555"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:fontFamily="monospace"
+            android:inputType="text"
+            android:maxLines="1" />
+        <Button
+            android:id="@+id/orderRemoveButton"
+            style="@style/HeaderToggleButton"
+            android:minHeight="0dp"
+            android:text="✕" />
+    </LinearLayout>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Кто дал / подтвердил" android:textColor="#5AAADC" android:textSize="10sp" android:layout_marginTop="6dp" />
+    <LinearLayout android:id="@+id/orderConfirmersContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    <Button android:id="@+id/orderAddConfirmerButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:layout_marginTop="4dp" android:text="+ подтвердил" />
+
 </LinearLayout>
