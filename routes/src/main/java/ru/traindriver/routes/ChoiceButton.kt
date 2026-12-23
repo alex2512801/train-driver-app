@@ -11,7 +11,9 @@ class ChoiceButton(
     private val button: Button,
     private val list: ChoiceList,
     initial: String,
-    private val hint: String = "Выбрать"
+    private val hint: String = "Выбрать",
+    /** Поле, которое заполняют сразу после выбора (прибор -> его номер). */
+    private val next: EditText? = null
 ) {
 
     var value: String = initial
@@ -25,6 +27,7 @@ class ChoiceButton(
     private fun set(newValue: String) {
         value = newValue
         refresh()
+        if (newValue.isNotEmpty()) next?.requestFocus()
     }
 
     private fun refresh() {
@@ -32,6 +35,8 @@ class ChoiceButton(
     }
 
     private fun showList() {
+        // Чтобы цифры после выбора не попали в поле, которое заполняли до него.
+        button.rootView.findFocus()?.clearFocus()
         val options = list.options(button.context, value)
         AlertDialog.Builder(button.context)
             .setTitle(list.title)

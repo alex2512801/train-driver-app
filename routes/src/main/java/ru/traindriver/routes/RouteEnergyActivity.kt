@@ -36,7 +36,7 @@ class RouteEnergyActivity : KeypadEntryActivity() {
         }
 
         val allInputs = (tractionFields + regenFields).flatMap { (fields, _) ->
-            listOf(InputSpec(fields.prinyato, 6), InputSpec(fields.sdano, 6))
+            listOf(InputSpec(fields.prinyato, 8), InputSpec(fields.sdano, 8))
         }
         bindKeypad(allInputs)
 

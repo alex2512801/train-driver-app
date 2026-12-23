@@ -70,8 +70,8 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         val depotChoice = ChoiceButton(findViewById(R.id.rpDepotButton), ChoiceList.DEPOTS, draft.depotAssignment)
         val trainNumberInput = findViewById<EditText>(R.id.rpTrainNumberInput)
         val temperatureInput = findViewById<EditText>(R.id.rpTemperatureInput)
-        val safetyDeviceChoice = ChoiceButton(findViewById(R.id.rpSafetyDeviceButton), ChoiceList.SAFETY_DEVICES, draft.safetyDeviceType)
         val safetyDeviceNumberInput = findViewById<EditText>(R.id.rpSafetyDeviceNumberInput)
+        val safetyDeviceChoice = ChoiceButton(findViewById(R.id.rpSafetyDeviceButton), ChoiceList.SAFETY_DEVICES, draft.safetyDeviceType, next = safetyDeviceNumberInput)
         val cassetteChoice = ChoiceButton(findViewById(R.id.rpCassetteButton), ChoiceList.CASSETTES, draft.cassetteNumber)
         val usavpChoice = ChoiceButton(findViewById(R.id.rpUsavpButton), ChoiceList.USAVP, draft.usavpNumber)
         val cardChoice = ChoiceButton(findViewById(R.id.rpCardButton), ChoiceList.cards(draft.dateMillis), draft.cardNumber)
@@ -120,6 +120,10 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         }
         condLengthInput.addTextChangedListener(lengthWatcher)
         axlesInput.addTextChangedListener(lengthWatcher)
+        seriesSpinner.setOnTouchListener { view, _ ->
+            view.rootView.findFocus()?.clearFocus()
+            false
+        }
         seriesSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) = refreshLengthUi()
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}

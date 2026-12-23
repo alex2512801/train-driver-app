@@ -1,8 +1,10 @@
 package ru.traindriver.routes.route
 
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import androidx.appcompat.app.AppCompatActivity
@@ -45,101 +47,132 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
         RouteDraftStore.update(this, collect(draft))
     }
 
-
     private var allSpecs: List<InputSpec> = emptyList()
-    private var activeIndex = 0
+    private var active: InputSpec? = null
+    /** На поле только что перешли, и в нём уже что-то есть: первая цифра заменит это целиком. */
+    private var startOver = false
+    private val ownBackgrounds = java.util.IdentityHashMap<EditText, Drawable?>()
 
     private fun currentInputs(): List<InputSpec> = allSpecs.filter { it.isVisible() }
 
-    /** Вызвать один раз из наследника после того, как все View полей и переключателей найдены. */
+    /** Подключить поля экрана; вызывается и повторно, когда строк стало больше или меньше.
+     *  Цифры всегда идут в то поле, на котором стоит фокус, — другого "текущего поля" нет. */
     protected fun bindKeypad(specs: List<InputSpec>) {
-        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+        if (ownBackgrounds.isEmpty()) bindButtons()
+        val added = specs.filter { it.view !in ownBackgrounds }
         allSpecs = specs
-        for (spec in allSpecs) {
+        for (spec in added) {
+            ownBackgrounds[spec.view] = spec.view.background
             spec.view.setShowSoftInputOnFocus(false)
-            spec.view.setOnClickListener { focusInput(spec.view) }
+            spec.view.isCursorVisible = false
+            spec.view.setOnClickListener { activate(spec.view) }
+        }
+        val firstAdded = added.firstOrNull { it.isVisible() }
+        if (firstAdded != null) moveTo(firstAdded) else refreshKeypadTargets()
+    }
+
+    private fun bindButtons() {
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+        window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, focused ->
+            if (currentInputs().any { it.view === focused }) activate(focused as EditText) else deactivate()
         }
         val digitButtonIds = listOf(
             R.id.keypadKey0, R.id.keypadKey1, R.id.keypadKey2, R.id.keypadKey3, R.id.keypadKey4,
             R.id.keypadKey5, R.id.keypadKey6, R.id.keypadKey7, R.id.keypadKey8, R.id.keypadKey9
         )
         digitButtonIds.forEachIndexed { digit, id ->
-            findViewById<Button>(id).setOnClickListener { appendToActive(digit.toString()) }
+            findViewById<Button>(id).setOnClickListener { appendDigit(digit.toString()) }
         }
-        findViewById<Button>(R.id.keypadUp).setOnClickListener { setActive(activeIndex - 1) }
-        findViewById<Button>(R.id.keypadDown).setOnClickListener { setActive(activeIndex + 1) }
-        findViewById<Button>(R.id.keypadBackspace).setOnClickListener {
-            val input = currentInputs().getOrNull(activeIndex)?.view ?: return@setOnClickListener
-            val (lo, hi) = selectionRange(input)
-            if (hi > lo) {
-                input.text.delete(lo, hi)
-                input.setSelection(lo)
-            } else if (lo > 0) {
-                input.text.delete(lo - 1, lo)
-                input.setSelection(lo - 1)
-            }
-        }
-        findViewById<Button>(R.id.keypadClear).setOnClickListener {
-            currentInputs().getOrNull(activeIndex)?.view?.text?.clear()
-        }
-        setActive(0)
+        findViewById<Button>(R.id.keypadUp).setOnClickListener { moveBy(-1) }
+        findViewById<Button>(R.id.keypadDown).setOnClickListener { moveBy(1) }
+        findViewById<Button>(R.id.keypadBackspace).setOnClickListener { backspace() }
+        findViewById<Button>(R.id.keypadClear).setOnClickListener { clearField() }
     }
 
     /** Вызвать после того, как видимость/состав полей поменялись (переключатель и т.п.). */
     protected fun refreshKeypadTargets() {
-        setActive(activeIndex)
+        if (currentInputs().none { it.view === active?.view }) deactivate()
     }
 
-    private fun selectionRange(input: EditText): Pair<Int, Int> {
-        val len = input.text.length
-        val start = input.selectionStart.coerceIn(0, len)
-        val end = input.selectionEnd.coerceIn(0, len)
-        return minOf(start, end) to maxOf(start, end)
+    private fun moveTo(spec: InputSpec) {
+        spec.view.requestFocus()
+        activate(spec.view)
     }
 
-    private fun focusInput(view: EditText) {
-        val index = currentInputs().indexOfFirst { it.view === view }
-        if (index >= 0) setActive(index, moveCursorToEnd = false)
-    }
-
-    private fun setActive(index: Int, moveCursorToEnd: Boolean = true) {
+    private fun moveBy(step: Int) {
         val inputs = currentInputs()
-        if (inputs.isEmpty()) return
-        activeIndex = index.coerceIn(0, inputs.lastIndex)
-        val input = inputs[activeIndex].view
-        input.requestFocus()
-        if (moveCursorToEnd) {
-            input.post { input.setSelection(input.text.length) }
-        }
-        refreshFieldBackgrounds()
+        val index = inputs.indexOfFirst { it.view === active?.view }
+        inputs.getOrNull(if (index < 0) 0 else index + step)?.let { moveTo(it) }
     }
 
-    private fun refreshFieldBackgrounds() {
-        val inputs = currentInputs()
-        inputs.forEachIndexed { i, spec ->
-            spec.view.setBackgroundColor(if (i == activeIndex) 0x405AAADC else 0x00000000)
-        }
+    private fun activate(view: EditText) {
+        if (active?.view === view) return
+        val spec = currentInputs().find { it.view === view } ?: return
+        deactivate()
+        active = spec
+        startOver = view.text.isNotEmpty()
+        view.setBackgroundColor(ACTIVE_COLOR)
+        getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(view.windowToken, 0)
     }
 
-    private fun appendToActive(digit: String) {
-        val inputs = currentInputs()
-        if (inputs.isEmpty()) return
-        activeIndex = activeIndex.coerceIn(0, inputs.lastIndex)
-        val spec = inputs[activeIndex]
-        var (lo, hi) = selectionRange(spec.view)
-        // Поле уже заполнено — новая цифра начинает его заново, а не удлиняет сверх нормы.
-        if (spec.view.text.length - (hi - lo) + digit.length > spec.maxLength) {
-            lo = 0
-            hi = spec.view.text.length
-        }
-        val candidate = spec.view.text.toString().replaceRange(lo, hi, digit)
-        if (spec.maxValue != null && (candidate.toIntOrNull() ?: 0) > spec.maxValue) return
-        spec.view.text.replace(lo, hi, digit)
-        spec.view.setSelection((lo + digit.length).coerceAtMost(spec.view.text.length))
-        if (spec.view.text.length >= spec.maxLength && activeIndex < inputs.lastIndex) {
-            setActive(activeIndex + 1)
-        }
+    private fun deactivate() {
+        active?.view?.let { it.background = ownBackgrounds[it] }
+        active = null
     }
+
+    /** Поле с обычной клавиатурой (станция, фамилия), если фокус сейчас на нём. */
+    private fun focusedTextField(): EditText? =
+        (window.decorView.findFocus() as? EditText)?.takeIf { field -> allSpecs.none { it.view === field } }
+
+    private fun appendDigit(digit: String) {
+        val spec = active
+        if (spec == null) {
+            focusedTextField()?.let { it.text.replace(minOf(it.selectionStart, it.selectionEnd), maxOf(it.selectionStart, it.selectionEnd), digit) }
+            return
+        }
+        val text = KeypadInput.append(spec.view.text.toString(), digit, spec.maxLength, spec.maxValue, startOver) ?: return
+        startOver = false
+        spec.view.setText(text)
+        if (text.length < spec.maxLength) return
+        val inputs = currentInputs()
+        val next = inputs.getOrNull(inputs.indexOfFirst { it.view === spec.view } + 1) ?: return
+        // В уже заполненную соседнюю строку сами не переходим, чтобы лишняя цифра её не затёрла.
+        if (next.view === minuteOf(spec)?.view || next.view.text.isEmpty()) moveTo(next)
+    }
+
+    private fun backspace() {
+        val spec = active
+        if (spec == null) {
+            focusedTextField()?.let { if (it.selectionEnd > 0) it.text.delete(it.selectionEnd - 1, it.selectionEnd) }
+            return
+        }
+        val hour = hourOf(spec)
+        if (spec.view.text.isEmpty() && hour != null) moveTo(hour)
+        val target = active ?: return
+        startOver = false
+        target.view.setText(target.view.text.dropLast(1))
+    }
+
+    /** Очищает поле целиком; у времени — и часы, и минуты, и ввод начинается снова с часов. */
+    private fun clearField() {
+        val spec = active
+        if (spec == null) {
+            focusedTextField()?.text?.clear()
+            return
+        }
+        val hour = hourOf(spec) ?: spec
+        minuteOf(hour)?.view?.text?.clear()
+        hour.view.text.clear()
+        moveTo(hour)
+        startOver = false
+    }
+
+    // Часы и минуты одного времени стоят в списке полей подряд.
+    private fun minuteOf(spec: InputSpec): InputSpec? =
+        if (spec.maxValue == MAX_HOUR) allSpecs.getOrNull(allSpecs.indexOfFirst { it.view === spec.view } + 1) else null
+
+    private fun hourOf(spec: InputSpec): InputSpec? =
+        if (spec.maxValue == MAX_MINUTE) allSpecs.getOrNull(allSpecs.indexOfFirst { it.view === spec.view } - 1) else null
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
@@ -161,5 +194,11 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 or View.SYSTEM_UI_FLAG_FULLSCREEN
             )
+    }
+
+    private companion object {
+        const val MAX_HOUR = 23
+        const val MAX_MINUTE = 59
+        const val ACTIVE_COLOR = 0xFF2B6A8F.toInt()
     }
 }
