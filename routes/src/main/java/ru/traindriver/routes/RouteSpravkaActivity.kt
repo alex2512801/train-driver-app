@@ -11,42 +11,54 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
+import ru.traindriver.routes.route.BrakeShoeCategories
+import ru.traindriver.routes.route.BrakeShoeRow
 import ru.traindriver.routes.route.BrakeTest
 import ru.traindriver.routes.route.DensityTable
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.LocomotiveTable
+import ru.traindriver.routes.route.OrderItem
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.TractionLeg
+import ru.traindriver.routes.route.TractionLocomotive
 
 /**
  * Вкладка "Справка" — пятая вкладка "Нового маршрута" (см. doc-комментарий в
- * activity_route_entry.xml и в RouteEntry.kt). Машинист попросил одним блоком: следование
- * сплоткой/толкачом/двойной тягой (список локомотивов — участков может быть сколько угодно),
- * приказы и примечания (список), требуемые ручные оси, горный/равнинный расчёт ТБ, плотность
- * поезда (во II табл./факт., в IV расч./факт.), проба тормозов (список), % автоведения, ДОК/
- * расшифровка.
+ * activity_route_entry.xml и в RouteEntry.kt).
+ *
+ * Следование сплоткой/толкачом/двойной тягой — ДВА независимых списка (машинист: "добавляем
+ * локомотивы, и плюс можно ещё добавить вид следования"): участки (вид+от+до) и, внутри
+ * каждого участка, свой список локомотивов (серия+№).
+ *
+ * Приказы (№ + на что) и примечания (за чьей подписью) — отдельные списки.
  *
  * Расчёт ТБ подтверждён машинистом ("0,8 равнины, 1,6 горный, 0,3 равнинный, 0,6 горный") —
- * см. RouteEntry.brakeCalc(). Таблица плотности (DensityTable) — из настоящего файла машиниста
- * (лист "Данные"), поиск по серии электровоза + числу осей.
+ * см. RouteEntry.brakeCalc(). "Нажатие колодок" — отдельная таблица по категориям вагонов
+ * (машинист: "мне именно таблица нужна, чтобы я вводил, как у меня в таблице сделано") — см.
+ * RouteEntry.brakeShoeCalc()/BrakeShoeCategories.
  */
 class RouteSpravkaActivity : KeypadEntryActivity() {
 
+    private data class LocomotiveRow(val root: View, val seriesSpinner: Spinner, val number: EditText)
     private data class TractionRow(
         val root: View,
         val kindSpinner: Spinner,
         val from: EditText,
         val to: EditText,
-        val seriesSpinner: Spinner,
-        val number: EditText
+        val locomotivesContainer: LinearLayout,
+        val locomotives: MutableList<LocomotiveRow>
     )
 
-    private data class OrderRow(val root: View, val text: EditText)
+    private data class OrderRow(val root: View, val number: EditText, val subject: EditText)
+    private data class NoteRow(val root: View, val text: EditText)
+    private data class BrakeShoeUiRow(val root: View, val label: EditText, val coefficient: EditText, val axles: EditText, val computedText: TextView)
     private data class BrakeTestRow(val root: View, val km: EditText, val pk: EditText, val speed: EditText)
 
     private val tractionRows = mutableListOf<TractionRow>()
     private val orderRows = mutableListOf<OrderRow>()
+    private val noteRows = mutableListOf<NoteRow>()
+    private val brakeShoeRows = mutableListOf<BrakeShoeUiRow>()
     private val brakeTestRows = mutableListOf<BrakeTestRow>()
 
     private var terrainProfile = RouteEntry.TERRAIN_PLAIN
@@ -73,6 +85,9 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         terrainProfile = draft.terrainProfile
         for (leg in draft.tractionLegs) addTractionRow(leg)
         for (order in draft.orders) addOrderRow(order)
+        for (note in draft.notes) addNoteRow(note)
+        val initialBrakeShoeRows = draft.brakeShoeRows.ifEmpty { BrakeShoeCategories.DEFAULT }
+        for (row in initialBrakeShoeRows) addBrakeShoeRow(row)
         for (test in draft.brakeTests) addBrakeTestRow(test)
 
         findViewById<Button>(R.id.rsAddTractionButton).setOnClickListener {
@@ -80,7 +95,14 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
             rebindKeypad()
         }
         findViewById<Button>(R.id.rsAddOrderButton).setOnClickListener {
-            addOrderRow("")
+            addOrderRow(OrderItem())
+            rebindKeypad()
+        }
+        findViewById<Button>(R.id.rsAddNoteButton).setOnClickListener {
+            addNoteRow("")
+        }
+        findViewById<Button>(R.id.rsAddBrakeShoeButton).setOnClickListener {
+            addBrakeShoeRow(BrakeShoeRow())
             rebindKeypad()
         }
         findViewById<Button>(R.id.rsAddBrakeTestButton).setOnClickListener {
@@ -103,35 +125,47 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         densityFact4Input.addTextChangedListener(densityWatcher)
         refreshDensityText(draft)
         refreshDensityUi()
+        refreshBrakeShoeTotals(draft)
 
         rebindKeypad()
 
         findViewById<Button>(R.id.rsDoneButton).setOnClickListener {
-            RouteDraftStore.draft = draft.copy(
+            val updated = draft.copy(
                 tractionLegs = tractionRows.map { row ->
                     TractionLeg(
                         kind = (row.kindSpinner.selectedItem as? String) ?: TractionLeg.KIND_SPLOTKA,
                         from = row.from.text.toString(),
                         to = row.to.text.toString(),
-                        series = (row.seriesSpinner.selectedItem as? String) ?: "",
-                        number = row.number.text.toString()
+                        locomotives = row.locomotives.map { loco ->
+                            TractionLocomotive(
+                                series = (loco.seriesSpinner.selectedItem as? String) ?: "",
+                                number = loco.number.text.toString()
+                            )
+                        }
                     )
                 },
-                orders = orderRows.map { it.text.text.toString() },
+                orders = orderRows.map { OrderItem(it.number.text.toString(), it.subject.text.toString()) },
+                notes = noteRows.map { it.text.text.toString() },
                 requiredHandBrakeAxles = handBrakeAxlesInput.text.toString(),
                 terrainProfile = terrainProfile,
                 densityTableValue = densityTableLookup(draft)?.toString() ?: "",
                 densityFact2 = densityFact2Input.text.toString(),
                 densityFact4 = densityFact4Input.text.toString(),
+                brakeShoeRows = brakeShoeRows.map { row ->
+                    BrakeShoeRow(row.label.text.toString(), row.coefficient.text.toString(), row.axles.text.toString())
+                },
                 brakeTests = brakeTestRows.map { row ->
                     BrakeTest(km = row.km.text.toString(), pk = row.pk.text.toString(), speed = row.speed.text.toString())
                 },
                 autopilotPercent = autopilotInput.text.toString(),
                 dokDecoding = dokInput.text.toString()
             )
+            RouteDraftStore.draft = updated
             finish()
         }
     }
+
+    // --- Сплотка/толкач/двойная тяга ---
 
     private fun addTractionRow(saved: TractionLeg) {
         val container = findViewById<LinearLayout>(R.id.rsTractionContainer)
@@ -142,11 +176,13 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         kindSpinner.setSelection(kindOptions.indexOf(saved.kind).coerceAtLeast(0))
         val from = root.findViewById<EditText>(R.id.tlFrom).apply { setText(saved.from) }
         val to = root.findViewById<EditText>(R.id.tlTo).apply { setText(saved.to) }
-        val seriesSpinner = root.findViewById<Spinner>(R.id.tlSeriesSpinner)
-        seriesSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, LocomotiveTable.SERIES)
-        seriesSpinner.setSelection(LocomotiveTable.SERIES.indexOf(saved.series).coerceAtLeast(0))
-        val number = root.findViewById<EditText>(R.id.tlNumber).apply { setText(saved.number) }
-        val row = TractionRow(root, kindSpinner, from, to, seriesSpinner, number)
+        val locomotivesContainer = root.findViewById<LinearLayout>(R.id.tlLocomotivesContainer)
+        val row = TractionRow(root, kindSpinner, from, to, locomotivesContainer, mutableListOf())
+        for (loco in saved.locomotives) addLocomotiveRow(row, loco)
+        root.findViewById<Button>(R.id.tlAddLocomotiveButton).setOnClickListener {
+            addLocomotiveRow(row, TractionLocomotive())
+            rebindKeypad()
+        }
         root.findViewById<Button>(R.id.tlRemoveButton).setOnClickListener {
             container.removeView(root)
             tractionRows.remove(row)
@@ -155,18 +191,113 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         tractionRows.add(row)
     }
 
-    private fun addOrderRow(saved: String) {
+    private fun addLocomotiveRow(leg: TractionRow, saved: TractionLocomotive) {
+        val root = LayoutInflater.from(this).inflate(R.layout.row_traction_locomotive, leg.locomotivesContainer, false)
+        leg.locomotivesContainer.addView(root)
+        val seriesSpinner = root.findViewById<Spinner>(R.id.tlocSeriesSpinner)
+        seriesSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, LocomotiveTable.SERIES)
+        seriesSpinner.setSelection(LocomotiveTable.SERIES.indexOf(saved.series).coerceAtLeast(0))
+        val number = root.findViewById<EditText>(R.id.tlocNumber).apply { setText(saved.number) }
+        val locoRow = LocomotiveRow(root, seriesSpinner, number)
+        root.findViewById<Button>(R.id.tlocRemoveButton).setOnClickListener {
+            leg.locomotivesContainer.removeView(root)
+            leg.locomotives.remove(locoRow)
+            rebindKeypad()
+        }
+        leg.locomotives.add(locoRow)
+    }
+
+    // --- Приказы / примечания ---
+
+    private fun addOrderRow(saved: OrderItem) {
         val container = findViewById<LinearLayout>(R.id.rsOrdersContainer)
         val root = LayoutInflater.from(this).inflate(R.layout.row_order, container, false)
         container.addView(root)
-        val text = root.findViewById<EditText>(R.id.orderText).apply { setText(saved) }
-        val row = OrderRow(root, text)
+        val number = root.findViewById<EditText>(R.id.orderNumber).apply { setText(saved.number) }
+        val subject = root.findViewById<EditText>(R.id.orderSubject).apply { setText(saved.subject) }
+        val row = OrderRow(root, number, subject)
         root.findViewById<Button>(R.id.orderRemoveButton).setOnClickListener {
             container.removeView(root)
             orderRows.remove(row)
         }
         orderRows.add(row)
     }
+
+    private fun addNoteRow(saved: String) {
+        val container = findViewById<LinearLayout>(R.id.rsNotesContainer)
+        val root = LayoutInflater.from(this).inflate(R.layout.row_note, container, false)
+        container.addView(root)
+        val text = root.findViewById<EditText>(R.id.noteText).apply { setText(saved) }
+        val row = NoteRow(root, text)
+        root.findViewById<Button>(R.id.noteRemoveButton).setOnClickListener {
+            container.removeView(root)
+            noteRows.remove(row)
+        }
+        noteRows.add(row)
+    }
+
+    // --- Нажатие колодок ---
+
+    private fun addBrakeShoeRow(saved: BrakeShoeRow) {
+        val container = findViewById<LinearLayout>(R.id.rsBrakeShoeContainer)
+        val root = LayoutInflater.from(this).inflate(R.layout.row_brake_shoe, container, false)
+        container.addView(root)
+        val label = root.findViewById<EditText>(R.id.bsLabel).apply { setText(saved.label) }
+        val coefficient = root.findViewById<EditText>(R.id.bsCoefficient).apply { setText(saved.coefficient) }
+        val axles = root.findViewById<EditText>(R.id.bsAxles).apply { setText(saved.axles) }
+        val computedText = root.findViewById<TextView>(R.id.bsComputedText)
+        val row = BrakeShoeUiRow(root, label, coefficient, axles, computedText)
+        val watcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                updateBrakeShoeRowText(row)
+                RouteDraftStore.draft?.let { refreshBrakeShoeTotals(it) }
+            }
+        }
+        coefficient.addTextChangedListener(watcher)
+        axles.addTextChangedListener(watcher)
+        updateBrakeShoeRowText(row)
+        root.findViewById<Button>(R.id.bsRemoveButton).setOnClickListener {
+            container.removeView(root)
+            brakeShoeRows.remove(row)
+            rebindKeypad()
+            RouteDraftStore.draft?.let { refreshBrakeShoeTotals(it) }
+        }
+        brakeShoeRows.add(row)
+    }
+
+    private fun updateBrakeShoeRowText(row: BrakeShoeUiRow) {
+        val coeff = row.coefficient.text.toString().toDoubleOrNull()
+        val axlesCount = row.axles.text.toString().toDoubleOrNull()
+        row.computedText.text = if (coeff != null && axlesCount != null) {
+            "Нажатие: %s   Вагонов: %s".format(trimNum(axlesCount * coeff), trimNum(axlesCount / 4.0))
+        } else {
+            "Нажатие: —   Вагонов: —"
+        }
+    }
+
+    /** Итог по "нажатию колодок" — сумма осей/нажатия/вагонов по всем категориям + проверка
+     *  против общего числа осей поезда (с "Приёмки") — машинист: "все подтягивается от веса и
+     *  поезда", см. RouteEntry.brakeShoeTotals(). */
+    private fun refreshBrakeShoeTotals(draft: RouteEntry) {
+        val snapshot = draft.copy(brakeShoeRows = brakeShoeRows.map {
+            BrakeShoeRow(it.label.text.toString(), it.coefficient.text.toString(), it.axles.text.toString())
+        })
+        val totals = snapshot.brakeShoeTotals()
+        findViewById<TextView>(R.id.rsBrakeShoeTotalsText).text =
+            "Итого: оси %s, нажатие %s, вагонов %s".format(trimNum(totals.totalAxles), trimNum(totals.totalForce), trimNum(totals.totalWagons))
+        val checkText = findViewById<TextView>(R.id.rsBrakeShoeCheckText)
+        val mismatch = totals.axlesMismatch
+        checkText.text = when {
+            mismatch == null -> "Впиши «Оси» на «Приёмке», чтобы свериться."
+            mismatch == 0.0 -> "Ок! Оси совпадают с «Приёмкой»."
+            mismatch > 0.0 -> "Не хватает категорий: ещё ${trimNum(mismatch)} осей."
+            else -> "Лишние: ${trimNum(-mismatch)} осей сверх «Приёмки»."
+        }
+    }
+
+    // --- Проба тормозов ---
 
     private fun addBrakeTestRow(saved: BrakeTest) {
         val container = findViewById<LinearLayout>(R.id.rsBrakeTestsContainer)
@@ -184,6 +315,8 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         brakeTestRows.add(row)
     }
 
+    // --- Горный/равнинный, плотность ---
+
     private fun refreshTerrainUi() {
         findViewById<Button>(R.id.rsTerrainToggle).text = terrainProfile
         val draft = RouteDraftStore.draft ?: return
@@ -197,7 +330,7 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
     }
 
     private fun trimNum(value: Double): String {
-        val rounded = Math.round(value * 10) / 10.0
+        val rounded = Math.round(value * 100) / 100.0
         return if (rounded == Math.floor(rounded)) rounded.toInt().toString() else rounded.toString()
     }
 
@@ -231,7 +364,10 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
             InputSpec(densityFact4Input, 4),
             InputSpec(autopilotInput, 3)
         )
-        for (row in tractionRows) specs.add(InputSpec(row.number, 5))
+        for (leg in tractionRows) {
+            for (loco in leg.locomotives) specs.add(InputSpec(loco.number, 5))
+        }
+        for (row in brakeShoeRows) specs.add(InputSpec(row.axles, 4))
         for (row in brakeTestRows) {
             specs.add(InputSpec(row.km, 4))
             specs.add(InputSpec(row.pk, 2))

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Одна категория вагонов в "Нажатие колодок" (справка ВУ-45, RouteSpravkaActivity) — из
+    настоящего маршрутного листа (столбцы S/T/U/V/W): фиксированное "нажатие на ось" по
+    категории + машинист вводит число осей этой категории в составе; нажатие и число вагонов
+    считаются сами. Список — не фиксированное число строк, кнопкой "+" добавляется своя
+    категория, поэтому не <include>, см. доc-комментарий в activity_route_entry.xml.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_header_toggle"
+    android:padding="6dp"
+    android:layout_marginBottom="6dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <EditText
+            android:id="@+id/bsLabel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="категория вагонов"
+            android:textColorHint="#555555"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:fontFamily="monospace"
+            android:inputType="text"
+            android:maxLines="2" />
+        <Button
+            android:id="@+id/bsRemoveButton"
+            style="@style/HeaderToggleButton"
+            android:minHeight="0dp"
+            android:text="✕" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="4dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Нажатие/ось" android:textColor="#CCCCCC" android:textSize="11sp" android:layout_marginEnd="4dp" />
+        <EditText
+            android:id="@+id/bsCoefficient"
+            android:layout_width="50dp"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_header_toggle"
+            android:gravity="center"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:fontFamily="monospace"
+            android:inputType="numberDecimal"
+            android:maxLength="5" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Оси" android:textColor="#CCCCCC" android:textSize="11sp" android:layout_marginStart="10dp" android:layout_marginEnd="4dp" />
+        <EditText android:id="@+id/bsAxles" style="@style/RestrictionDigitBox" android:layout_width="55dp" android:textSize="14sp" android:inputType="number" android:maxLength="4" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/bsComputedText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#888888"
+        android:textSize="11sp"
+        android:layout_marginTop="2dp"
+        android:text="Нажатие: —   Вагонов: —" />
+
+</LinearLayout>

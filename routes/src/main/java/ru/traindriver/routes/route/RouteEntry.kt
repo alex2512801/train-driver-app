@@ -24,16 +24,21 @@ data class Stop(
     val maneuverEnd: String = ""
 )
 
-/** Один локомотив в связке (сплотка/толкач/двойная тяга) на одном участке маршрута. Машинист:
- *  "следование с плоткой, с толкачом, двойной тягой... от одной станции ехали одним видом до
- *  другой, потом другим видом" — поэтому это список (как остановки), а не фиксированные поля:
- *  добавляется кнопкой "+", участков/локомотивов может быть сколько угодно. */
+/** Один локомотив внутри участка следования сплоткой/толкачом/двойной тягой ([TractionLeg]) —
+ *  машинист: "указываем электровоз, плюс добавить локомотив... могут там локомотивы
+ *  поменяться" — список локомотивов на одном и том же участке/виде следования. */
+data class TractionLocomotive(val series: String = "", val number: String = "")
+
+/** Один участок следования сплоткой/толкачом/двойной тягой — от/до + вид + список
+ *  локомотивов на этом участке. Машинист: "от одной станции ехали одним видом до другой,
+ *  потом другим видом... добавляем локомотивы, и плюс можно ещё добавить вид следования" —
+ *  то есть ДВА независимых списка: участки (этот класс, кнопка "+ вид следования") и внутри
+ *  каждого участка — локомотивы (кнопка "+ локомотив"). */
 data class TractionLeg(
     val kind: String = KIND_SPLOTKA,
     val from: String = "",
     val to: String = "",
-    val series: String = "",
-    val number: String = ""
+    val locomotives: List<TractionLocomotive> = emptyList()
 ) {
     companion object {
         const val KIND_SPLOTKA = "Сплотка"
@@ -46,6 +51,34 @@ data class TractionLeg(
  *  если еще надо сделать одну, вторую, третью" — список, не фиксированное число полей; место —
  *  километр + пикет (не время, машинист поправил), и скорость, на которой сделана проба. */
 data class BrakeTest(val km: String = "", val pk: String = "", val speed: String = "")
+
+/** Один приказ — машинист: "мне там нужно номер приказа, потом на что этот приказ, там,
+ *  допустим, на следование пассажирам или на продолжительность свыше 2 часов отправления" —
+ *  номер + на что он (список, кнопкой "+"). Примечания — ОТДЕЛЬНЫЙ список (за чьей подписью,
+ *  например "диспетчер такой-то"), см. [RouteEntry.notes]. */
+data class OrderItem(val number: String = "", val subject: String = "")
+
+/** Один пункт в "Нажатие колодок" — достижимое нажатие по категории вагонов (справка ВУ-45).
+ *  [coefficient] и [label] — из фиксированного списка категорий настоящего маршрутного листа
+ *  (см. doc-комментарий у BrakeShoeCategories), [axles] — машинист вводит сам. Произвольная
+ *  категория (не из списка) — [label] пустой, коэффициент вводится тоже вручную в [coefficient]
+ *  как текст. */
+data class BrakeShoeRow(val label: String = "", val coefficient: String = "", val axles: String = "")
+
+/** Фиксированные категории вагонов и их "нажатие на ось" — из настоящего маршрутного листа
+ *  машиниста (справка ВУ-45, столбцы S/W, строки 18-24). Машинист вводит только число осей
+ *  каждой категории — нажатие колодок и число вагонов считаются сами ([RouteEntry.brakeShoeCalc]). */
+object BrakeShoeCategories {
+    val DEFAULT: List<BrakeShoeRow> = listOf(
+        BrakeShoeRow(label = "Порожние и гружёные 24 т и менее", coefficient = "3.5"),
+        BrakeShoeRow(label = "Порожние цистерны с тарой 27 т и выше", coefficient = "4.5"),
+        BrakeShoeRow(label = "Гружёные 25–70 т", coefficient = "7"),
+        BrakeShoeRow(label = "Потележечное торможение", coefficient = "7.5"),
+        BrakeShoeRow(label = "Гружёные свыше 70 т", coefficient = "8.5"),
+        BrakeShoeRow(label = "Холодные эл-зы", coefficient = "9.8"),
+        BrakeShoeRow(label = "Горячие эл-зы", coefficient = "14")
+    )
+}
 
 /**
  * Одна запись маршрутного листа. Набор полей и их названия — по образцу настоящего
@@ -116,8 +149,10 @@ data class RouteEntry(
     val passTrainNumber: String = "",
     // Справка
     val tractionLegs: List<TractionLeg> = emptyList(),
-    val orders: List<String> = emptyList(),
+    val orders: List<OrderItem> = emptyList(),
+    val notes: List<String> = emptyList(),
     val requiredHandBrakeAxles: String = "",
+    val brakeShoeRows: List<BrakeShoeRow> = BrakeShoeCategories.DEFAULT,
     val terrainProfile: String = TERRAIN_PLAIN,
     val densityTableValue: String = "",
     val densityFact2: String = "",
@@ -147,6 +182,25 @@ data class RouteEntry(
             if (loadPerAxle < 10.0) 0.8 else 0.3
         }
         return Triple(weight, percent, weight * percent / 100.0)
+    }
+
+    /** Итог "нажатие колодок" (справка ВУ-45) по категориям вагонов — сумма введённых осей,
+     *  сумма нажатия (ось × коэффициент) и сумма вагонов (оси ÷ 4), из настоящего маршрутного
+     *  листа (столбцы T/U/V, строки 18-30). [axlesMismatch] — разница с общим числом осей
+     *  поезда ("Оси" на "Приёмке"): 0 — сошлось, >0 — не хватает категорий, <0 — лишние. */
+    data class BrakeShoeTotals(val totalAxles: Double, val totalForce: Double, val totalWagons: Double, val axlesMismatch: Double?)
+
+    fun brakeShoeTotals(): BrakeShoeTotals {
+        var totalAxles = 0.0
+        var totalForce = 0.0
+        for (row in brakeShoeRows) {
+            val a = row.axles.toDoubleOrNull() ?: continue
+            val c = row.coefficient.toDoubleOrNull() ?: continue
+            totalAxles += a
+            totalForce += a * c
+        }
+        val trainAxles = axles.toDoubleOrNull()
+        return BrakeShoeTotals(totalAxles, totalForce, totalAxles / 4.0, trainAxles?.let { it - totalAxles })
     }
 
     /** Короткая строка для строки списка в RoutesActivity. */
@@ -233,21 +287,48 @@ object RoutesStore {
         maneuverEnd = o.optString("maneuverEnd")
     )
 
+    private fun locomotiveToJson(l: TractionLocomotive): JSONObject = JSONObject().apply {
+        put("series", l.series)
+        put("number", l.number)
+    }
+
+    private fun locomotiveFromJson(o: JSONObject): TractionLocomotive =
+        TractionLocomotive(o.optString("series"), o.optString("number"))
+
     private fun legToJson(l: TractionLeg): JSONObject = JSONObject().apply {
         put("kind", l.kind)
         put("from", l.from)
         put("to", l.to)
-        put("series", l.series)
-        put("number", l.number)
+        val locosArray = JSONArray()
+        for (loco in l.locomotives) locosArray.put(locomotiveToJson(loco))
+        put("locomotives", locosArray)
     }
 
     private fun legFromJson(o: JSONObject): TractionLeg = TractionLeg(
         kind = o.optString("kind", TractionLeg.KIND_SPLOTKA),
         from = o.optString("from"),
         to = o.optString("to"),
-        series = o.optString("series"),
-        number = o.optString("number")
+        locomotives = run {
+            val array = o.optJSONArray("locomotives") ?: JSONArray()
+            buildList(array.length()) { for (i in 0 until array.length()) add(locomotiveFromJson(array.getJSONObject(i))) }
+        }
     )
+
+    private fun orderToJson(order: OrderItem): JSONObject = JSONObject().apply {
+        put("number", order.number)
+        put("subject", order.subject)
+    }
+
+    private fun orderFromJson(o: JSONObject): OrderItem = OrderItem(o.optString("number"), o.optString("subject"))
+
+    private fun brakeShoeRowToJson(row: BrakeShoeRow): JSONObject = JSONObject().apply {
+        put("label", row.label)
+        put("coefficient", row.coefficient)
+        put("axles", row.axles)
+    }
+
+    private fun brakeShoeRowFromJson(o: JSONObject): BrakeShoeRow =
+        BrakeShoeRow(o.optString("label"), o.optString("coefficient"), o.optString("axles"))
 
     private fun brakeTestToJson(b: BrakeTest): JSONObject = JSONObject().apply {
         put("km", b.km)
@@ -297,9 +378,15 @@ object RoutesStore {
         for (l in e.tractionLegs) legsArray.put(legToJson(l))
         put("tractionLegs", legsArray)
         val ordersArray = JSONArray()
-        for (order in e.orders) ordersArray.put(order)
+        for (order in e.orders) ordersArray.put(orderToJson(order))
         put("orders", ordersArray)
+        val notesArray = JSONArray()
+        for (note in e.notes) notesArray.put(note)
+        put("notes", notesArray)
         put("requiredHandBrakeAxles", e.requiredHandBrakeAxles)
+        val brakeShoeArray = JSONArray()
+        for (row in e.brakeShoeRows) brakeShoeArray.put(brakeShoeRowToJson(row))
+        put("brakeShoeRows", brakeShoeArray)
         put("terrainProfile", e.terrainProfile)
         put("densityTableValue", e.densityTableValue)
         put("densityFact2", e.densityFact2)
@@ -355,9 +442,21 @@ object RoutesStore {
             },
             orders = run {
                 val array = o.optJSONArray("orders") ?: JSONArray()
+                buildList(array.length()) { for (i in 0 until array.length()) add(orderFromJson(array.getJSONObject(i))) }
+            },
+            notes = run {
+                val array = o.optJSONArray("notes") ?: JSONArray()
                 buildList(array.length()) { for (i in 0 until array.length()) add(array.getString(i)) }
             },
             requiredHandBrakeAxles = o.optString("requiredHandBrakeAxles"),
+            brakeShoeRows = run {
+                val array = o.optJSONArray("brakeShoeRows")
+                if (array == null) {
+                    BrakeShoeCategories.DEFAULT
+                } else {
+                    buildList(array.length()) { for (i in 0 until array.length()) add(brakeShoeRowFromJson(array.getJSONObject(i))) }
+                }
+            },
             terrainProfile = o.optString("terrainProfile", RouteEntry.TERRAIN_PLAIN),
             densityTableValue = o.optString("densityTableValue"),
             densityFact2 = o.optString("densityFact2"),

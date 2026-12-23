@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Одно примечание, вкладка "Справка" (RouteSpravkaActivity) — свободный текст (машинист: "в
+    примечаниях указываю, за чьей подписью, допустим, ДТ Ерофеев, диспетчер такой-то, дежурная
+    по станции такая-то") — отдельный список от приказов (row_order.xml). Количество меняется,
+    поэтому не <include>, см. doc-комментарий в activity_route_entry.xml.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/bg_header_toggle"
+    android:padding="6dp"
+    android:layout_marginBottom="6dp">
+    <EditText
+        android:id="@+id/noteText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="@null"
+        android:hint="примечание / за чьей подписью"
+        android:textColorHint="#555555"
+        android:textColor="#FFFFFF"
+        android:textSize="13sp"
+        android:fontFamily="monospace"
+        android:inputType="text"
+        android:maxLines="1" />
+    <Button
+        android:id="@+id/noteRemoveButton"
+        style="@style/HeaderToggleButton"
+        android:minHeight="0dp"
+        android:text="✕" />
+</LinearLayout>

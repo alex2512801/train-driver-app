@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Один локомотив внутри участка следования сплоткой/толкачом/двойной тягой
+    (row_traction_leg.xml, RouteSpravkaActivity) — машинист: "указываем электровоз, плюс
+    добавить локомотив... могут там локомотивы поменяться" — список, количество меняется,
+    поэтому не <include>, см. doc-комментарий в activity_route_entry.xml.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:layout_marginTop="4dp">
+    <Spinner
+        android:id="@+id/tlocSeriesSpinner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="@drawable/bg_header_toggle"
+        android:popupBackground="#222222" />
+    <EditText
+        android:id="@+id/tlocNumber"
+        style="@style/RestrictionDigitBox"
+        android:layout_width="80dp"
+        android:layout_marginStart="6dp"
+        android:textSize="13sp"
+        android:inputType="number"
+        android:maxLength="5" />
+    <Button
+        android:id="@+id/tlocRemoveButton"
+        style="@style/HeaderToggleButton"
+        android:minHeight="0dp"
+        android:layout_marginStart="4dp"
+        android:text="✕" />
+</LinearLayout>
