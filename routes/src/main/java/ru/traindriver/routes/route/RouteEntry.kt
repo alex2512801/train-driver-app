@@ -10,7 +10,46 @@ import java.io.IOException
 
 /** Один счётчик электроэнергии (тяга или рекуперация) — показания "принято"/"сдано" (ТЗ —
  *  образец из маршрутного листа, строки '"тяга" 1-4 сек'/'"рекуп" 1-4 сек'). */
-data class EnergyMeter(val prinyato: String = "", val sdano: String = "")
+data class EnergyMeter(val prinyato: String = "", val sdano: String = "") {
+    /** Сдано минус принято; null, пока не заполнены оба показания. */
+    val difference: Long?
+        get() {
+            val from = prinyato.toLongOrNull() ?: return null
+            return (sdano.toLongOrNull() ?: return null) - from
+        }
+
+    /** Счётчик назад не крутится: сдано меньше принятого — ошибка ввода. */
+    val isWrong: Boolean get() = (difference ?: 0) < 0
+}
+
+/** Проверка и подсчёт счётчиков. Последние две цифры показания — сотые доли, поэтому расход
+ *  делится на 100, как в столбце "сожгли" маршрутного листа. */
+object EnergyCheck {
+    /** Пояснение к счётчику тяги или рекуперации; "" — сказать нечего.
+     *  Тяга за поездку обязана накрутить, рекуперацию могли не применять. */
+    fun note(meter: EnergyMeter, traction: Boolean): String {
+        val difference = meter.difference ?: return ""
+        return when {
+            difference < 0 -> "ошибка: сдано меньше принятого"
+            difference == 0L -> if (traction) "не крутит — счётчик неисправен" else "рекуперации не было"
+            else -> (if (traction) "сожгли " else "вернули ") + hundredths(difference)
+        }
+    }
+
+    /** null, пока есть ошибочный счётчик или не заполнен ни один. */
+    fun total(traction: List<EnergyMeter>, regen: List<EnergyMeter>): String? {
+        val all = traction + regen
+        if (all.any { it.isWrong } || all.all { it.difference == null }) return null
+        val burned = traction.sumOf { it.difference ?: 0 }
+        val returned = regen.sumOf { it.difference ?: 0 }
+        return "тяга ${hundredths(burned)} − рекуперация ${hundredths(returned)} = ${hundredths(burned - returned)}"
+    }
+
+    private fun hundredths(value: Long): String {
+        val abs = kotlin.math.abs(value)
+        return "${if (value < 0) "-" else ""}${abs / 100},${(abs % 100).toString().padStart(2, '0')}"
+    }
+}
 
 /** Одна остановка в пути следования — станция/км + время прибытия/отправления (ТЗ — образец
  *  из маршрутного листа, строки "станция или км"/приб/отпр/простой; простой считается сам —
@@ -231,14 +270,11 @@ data class RouteEntry(
         return result
     }
 
-    private fun meterLines(title: String, meters: List<EnergyMeter>): List<String> =
+    private fun meterLines(title: String, meters: List<EnergyMeter>, traction: Boolean): List<String> =
         meters.mapIndexedNotNull { i, m ->
             if (m.prinyato.isBlank() && m.sdano.isBlank()) return@mapIndexedNotNull null
-            val from = m.prinyato.toLongOrNull()
-            val to = m.sdano.toLongOrNull()
-            // Сдано меньше принятого — опечатка или переход счётчика через ноль: разницу не выдумываем.
-            val diff = if (from != null && to != null && to >= from) "; разница ${to - from}" else ""
-            "$title ${i + 1}: принято ${m.prinyato.ifBlank { "—" }}, сдано ${m.sdano.ifBlank { "—" }}$diff"
+            val note = EnergyCheck.note(m, traction).let { if (it.isEmpty()) "" else "; $it" }
+            "$title ${i + 1}: принято ${m.prinyato.ifBlank { "—" }}, сдано ${m.sdano.ifBlank { "—" }}$note"
         }
 
     /** Расчётное число вагонов — машинист: "сколько это в грузовых вагонах, сколько в
@@ -327,8 +363,9 @@ data class RouteEntry(
         lines.add("Поезд №${trainNumber.ifBlank { "?" }}; вес нт/бр: ${nettoT.ifBlank { "?" }}/${bruttoT.ifBlank { "?" }}; осей ${axles.ifBlank { "?" }}; усл. дл. ${condLength.ifBlank { "?" }}" +
             (lengthMeters()?.let { " (${trimPrintNum(it)} м)" } ?: ""))
         lines.addAll(timesLines())
-        lines.addAll(meterLines("Тяга", tractionMeters))
-        lines.addAll(meterLines("Рекуперация", regenMeters))
+        lines.addAll(meterLines("Тяга", tractionMeters, traction = true))
+        lines.addAll(meterLines("Рекуперация", regenMeters, traction = false))
+        EnergyCheck.total(tractionMeters, regenMeters)?.let { lines.add("Итого: $it") }
         if (handoverRole.isNotBlank() || handoverName.isNotBlank()) {
             lines.add("Сдал: ${handoverRole} ${handoverName}".trim())
         }

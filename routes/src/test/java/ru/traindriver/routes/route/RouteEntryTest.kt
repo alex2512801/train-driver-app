@@ -52,8 +52,8 @@ class RouteEntryTest {
             tractionMeters = listOf(EnergyMeter("100", "350"), EnergyMeter("900", "20"), EnergyMeter(), EnergyMeter())
         ).printoutHeader("", "", "")
         assertTrue(text.contains("Рабочее время: 10:35"))
-        assertTrue(text.contains("Тяга 1: принято 100, сдано 350; разница 250"))
-        assertTrue(text.contains("Тяга 2: принято 900, сдано 20\n"))
+        assertTrue(text.contains("Тяга 1: принято 100, сдано 350; сожгли 2,50"))
+        assertTrue(text.contains("Тяга 2: принято 900, сдано 20; ошибка: сдано меньше принятого"))
         assertFalse(text.contains("Тяга 3"))
         assertFalse(text.contains("Рекуперация"))
     }
@@ -69,6 +69,28 @@ class RouteEntryTest {
         val notPassed = e.copy(certificatePassed = false).printoutHeader("", "", "")
         assertFalse(notPassed.contains("Справку"))
         assertTrue(notPassed.contains("Принял: ТЧЭ-5 Петров"))
+    }
+
+    // Показания и итоги — поездки 1 и 2 из маршрутного листа машиниста.
+    @Test
+    fun energyMatchesWorkbook() {
+        fun m(a: Long, b: Long) = EnergyMeter("$a", "$b")
+        assertEquals("тяга 55,78 − рекуперация 0,00 = 55,78", EnergyCheck.total(
+            listOf(m(9027702, 9029590), m(8906268, 8908033), m(8970800, 8972725), EnergyMeter()),
+            listOf(m(947768, 947768), m(866659, 866659), m(941721, 941721), EnergyMeter())))
+        assertEquals("тяга 19,49 − рекуперация 0,52 = 18,97", EnergyCheck.total(
+            listOf(m(4806803, 4807573), m(4745253, 4745990), m(4819105, 4819547)),
+            listOf(m(488601, 488624), m(501569, 501593), m(499620, 499625))))
+        assertNull(EnergyCheck.total(listOf(m(10, 9)), emptyList()))
+    }
+
+    @Test
+    fun meterRules() {
+        assertEquals("не крутит — счётчик неисправен", EnergyCheck.note(EnergyMeter("100", "100"), true))
+        assertEquals("рекуперации не было", EnergyCheck.note(EnergyMeter("100", "100"), false))
+        assertTrue(EnergyMeter("100", "99").isWrong)
+        assertEquals("", EnergyCheck.note(EnergyMeter("100", ""), true))
+        assertEquals("сожгли 0,05", EnergyCheck.note(EnergyMeter("9999999995", "10000000000"), true))
     }
 
     @Test

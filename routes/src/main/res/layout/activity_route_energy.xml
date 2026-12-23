@@ -32,9 +32,9 @@
         android:paddingTop="6dp"
         android:paddingStart="12dp"
         android:paddingEnd="12dp">
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="" />
-        <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:text="Принято" android:textColor="#CCCCCC" android:textSize="11sp" android:gravity="center" />
-        <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:text="Сдано" android:textColor="#CCCCCC" android:textSize="11sp" android:gravity="center" />
+        <TextView android:layout_width="72dp" android:layout_height="wrap_content" android:text="" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Принято" android:textColor="#CCCCCC" android:textSize="11sp" android:gravity="center" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Сдано" android:textColor="#CCCCCC" android:textSize="11sp" android:gravity="center" />
     </LinearLayout>
 
     <ScrollView
@@ -52,6 +52,8 @@
 
             <TextView style="@style/RouteSectionLabel" android:text="РЕКУПЕРАЦИЯ" android:layout_marginTop="10dp" />
             <LinearLayout android:id="@+id/reeRegenContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+
+            <TextView android:id="@+id/reeTotalText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:layout_marginTop="6dp" />
 
         </LinearLayout>
     </ScrollView>
