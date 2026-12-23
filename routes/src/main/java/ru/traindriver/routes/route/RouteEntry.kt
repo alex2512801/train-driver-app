@@ -128,6 +128,9 @@ data class RouteEntry(
     val nettoT: String = "",
     val axles: String = "",
     val condLength: String = "",
+    /** Температура участка — нужна в зимний период (машинист: "начинается... заканчивается
+     *  1 марта"), вводится вручную, не с интернета. Знак машинист пишет сам ("-30" и т.п.). */
+    val temperatureC: String = "",
     val depotAssignment: String = "",
     val trainNumber: String = "",
     val safetyDeviceType: String = "",
@@ -244,7 +247,8 @@ data class RouteEntry(
         val lines = mutableListOf<String>()
         lines.add("Дата ${SimpleDateFormat("dd.MM.yyyy", Locale("ru")).format(dateMillis)}" +
             (routeNumber.takeIf { it.isNotBlank() }?.let { "  № маршрута $it" } ?: "") +
-            "  Участок: ${routeLabel()}")
+            "  Участок: ${routeLabel()}" +
+            (temperatureC.takeIf { it.isNotBlank() }?.let { "; t=$it°C" } ?: ""))
         lines.add("Локомотив: ${locoSeries.ifBlank { "?" }} №${locoNumber.ifBlank { "?" }}" +
             (depotAssignment.takeIf { it.isNotBlank() }?.let { "; Депо приписки: $it" } ?: ""))
         val devicePart = buildString {
@@ -465,6 +469,7 @@ object RoutesStore {
         put("nettoT", e.nettoT)
         put("axles", e.axles)
         put("condLength", e.condLength)
+        put("temperatureC", e.temperatureC)
         put("depotAssignment", e.depotAssignment)
         put("trainNumber", e.trainNumber)
         put("safetyDeviceType", e.safetyDeviceType)
@@ -538,6 +543,7 @@ object RoutesStore {
             nettoT = o.optString("nettoT"),
             axles = o.optString("axles"),
             condLength = o.optString("condLength"),
+            temperatureC = o.optString("temperatureC"),
             depotAssignment = o.optString("depotAssignment"),
             trainNumber = o.optString("trainNumber"),
             safetyDeviceType = o.optString("safetyDeviceType"),

@@ -80,9 +80,13 @@
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Депо приписки" android:textColor="#CCCCCC" android:textSize="13sp" />
                 <EditText android:id="@+id/rpDepotInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_header_toggle" android:padding="6dp" android:textColor="#FFFFFF" android:textColorHint="#555555" android:textSize="13sp" android:fontFamily="monospace" android:inputType="text" android:maxLines="1" />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="№ поезда" android:textColor="#CCCCCC" android:textSize="13sp" />
                 <EditText android:id="@+id/rpTrainNumberInput" style="@style/RestrictionDigitBox" android:layout_width="90dp" android:textSize="16sp" android:inputType="number" android:maxLength="5" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Температура, °C" android:textColor="#CCCCCC" android:textSize="13sp" />
+                <EditText android:id="@+id/rpTemperatureInput" android:layout_width="70dp" android:layout_height="wrap_content" android:background="@drawable/bg_header_toggle" android:padding="6dp" android:textColor="#FFFFFF" android:textColorHint="#555555" android:textSize="14sp" android:fontFamily="monospace" android:hint="-30" android:inputType="numberSigned" android:maxLines="1" />
             </LinearLayout>
 
             <TextView style="@style/RouteSectionLabel" android:text="БЕЗОПАСНОСТЬ / ДОКУМЕНТЫ" android:layout_marginTop="10dp" />

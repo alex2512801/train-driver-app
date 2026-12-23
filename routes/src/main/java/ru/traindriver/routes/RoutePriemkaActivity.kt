@@ -67,6 +67,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         seriesSpinner = findViewById(R.id.rpSeriesSpinner)
         val depotInput = findViewById<EditText>(R.id.rpDepotInput)
         val trainNumberInput = findViewById<EditText>(R.id.rpTrainNumberInput)
+        val temperatureInput = findViewById<EditText>(R.id.rpTemperatureInput)
         val safetyDeviceTypeInput = findViewById<EditText>(R.id.rpSafetyDeviceTypeInput)
         val safetyDeviceNumberInput = findViewById<EditText>(R.id.rpSafetyDeviceNumberInput)
         val cassetteInput = findViewById<EditText>(R.id.rpCassetteInput)
@@ -96,6 +97,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         condLengthInput.setText(draft.condLength)
         depotInput.setText(draft.depotAssignment)
         trainNumberInput.setText(draft.trainNumber)
+        temperatureInput.setText(draft.temperatureC)
         safetyDeviceTypeInput.setText(draft.safetyDeviceType)
         safetyDeviceNumberInput.setText(draft.safetyDeviceNumber)
         cassetteInput.setText(draft.cassetteNumber)
@@ -202,6 +204,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                 condLength = condLengthInput.text.toString(),
                 depotAssignment = depotInput.text.toString(),
                 trainNumber = trainNumberInput.text.toString(),
+                temperatureC = temperatureInput.text.toString(),
                 safetyDeviceType = safetyDeviceTypeInput.text.toString(),
                 safetyDeviceNumber = safetyDeviceNumberInput.text.toString(),
                 cassetteNumber = cassetteInput.text.toString(),
