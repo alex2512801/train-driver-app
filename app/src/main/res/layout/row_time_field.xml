@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Один ряд "ЧЧ:ММ" для RouteEntryActivity — надувается в коде через LayoutInflater один раз
+    на каждое время (явка, приёмка и т.д.), см. doc-комментарий в activity_route_entry.xml про
+    то, почему не через <include>.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:layout_marginBottom="6dp">
+
+    <TextView
+        android:id="@+id/timeFieldLabel"
+        android:layout_width="140dp"
+        android:layout_height="wrap_content"
+        android:textColor="#CCCCCC"
+        android:textSize="13sp" />
+
+    <EditText
+        android:id="@+id/timeFieldHour"
+        style="@style/RestrictionDigitBox"
+        android:layout_width="50dp"
+        android:textSize="18sp"
+        android:inputType="number"
+        android:maxLength="2"
+        android:hint="ЧЧ" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=":"
+        android:textColor="#FFFFFF"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp" />
+
+    <EditText
+        android:id="@+id/timeFieldMinute"
+        style="@style/RestrictionDigitBox"
+        android:layout_width="50dp"
+        android:textSize="18sp"
+        android:inputType="number"
+        android:maxLength="2"
+        android:hint="ММ" />
+
+</LinearLayout>

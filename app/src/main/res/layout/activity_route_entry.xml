@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    "Новый маршрут" / редактирование записи (RouteEntryActivity, из RoutesActivity) — набор
+    полей по образцу настоящего маршрутного листа (см. doc-комментарий в RouteEntry.kt).
+    Та же манера ввода, что в "Ограничениях"/"Параметрах"/"Вводе координаты": слева подписанные
+    поля в столбик (тут их много — весь столбик в ScrollView), справа одна общая цифровая
+    клавиатура на всю высоту, ↑/↓ переключают активное поле. Станции — обычные Spinner (их
+    нельзя набрать цифрами), остальное — digit-box'ы, как везде в приложении (см.
+    RouteEntryActivity.kt про то, как активные поля пересчитываются при скрытии/показе блоков
+    "по километрам"/пассажир/транспорт).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#000000">
+
+    <TextView
+        android:id="@+id/reHeaderText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#333333"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:text="Новый маршрут"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="3"
+            android:paddingEnd="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Дата -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ДАТА"
+                    android:textColor="#5AAADC"
+                    android:textSize="12sp"
+                    android:layout_marginBottom="4dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="14dp">
+                    <Button android:id="@+id/reDatePrev" style="@style/MenuButtonSmall" android:text="◀" android:layout_width="44dp" />
+                    <TextView
+                        android:id="@+id/reDateText"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:textColor="#FFFFFF"
+                        android:fontFamily="monospace"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                    <Button android:id="@+id/reDateNext" style="@style/MenuButtonSmall" android:text="▶" android:layout_width="44dp" />
+                    <Button android:id="@+id/reDateToday" style="@style/MenuButtonSmall" android:text="Сегодня" android:layout_marginStart="8dp" />
+                </LinearLayout>
+
+                <!-- Время -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ВРЕМЯ"
+                    android:textColor="#5AAADC"
+                    android:textSize="12sp"
+                    android:layout_marginBottom="4dp" />
+
+                <!-- Каждый ряд наполняется в коде через LayoutInflater (row_time_field.xml) —
+                     см. doc-комментарий в RouteEntryActivity.kt про то, почему не через
+                     <include>: при восьми одинаковых инклюдах одни и те же внутренние id
+                     (часы/минуты) повторялись бы восемь раз, и Activity.findViewById находил
+                     бы только самый первый ряд. -->
+                <LinearLayout android:id="@+id/reYavkaRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <LinearLayout android:id="@+id/rePriemkaStartRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <LinearLayout android:id="@+id/rePriemkaEndRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <LinearLayout android:id="@+id/reKpVyhodRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <LinearLayout android:id="@+id/reKpZahodRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <LinearLayout android:id="@+id/reSdachaStartRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <LinearLayout android:id="@+id/reSdachaEndRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <LinearLayout android:id="@+id/reSdachaFinalRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+                <!-- Маршрут -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="МАРШРУТ"
+                    android:textColor="#5AAADC"
+                    android:textSize="12sp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="4dp" />
+
+                <Button
+                    android:id="@+id/reRouteTypeToggle"
+                    style="@style/MenuButtonSmall"
+                    android:layout_width="match_parent"
+                    android:layout_marginBottom="8dp"
+                    android:text="По станциям" />
+
+                <LinearLayout
+                    android:id="@+id/reStationsBlock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="8dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="6dp">
+                        <TextView android:layout_width="70dp" android:layout_height="wrap_content" android:text="Откуда:" android:textColor="#CCCCCC" android:textSize="13sp" />
+                        <Spinner android:id="@+id/reFromStationSpinner" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        <TextView android:layout_width="70dp" android:layout_height="wrap_content" android:text="Куда:" android:textColor="#CCCCCC" android:textSize="13sp" />
+                        <Spinner android:id="@+id/reToStationSpinner" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/reKmBlock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    android:layout_marginBottom="8dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="6dp">
+                        <TextView android:layout_width="70dp" android:layout_height="wrap_content" android:text="От (км):" android:textColor="#CCCCCC" android:textSize="13sp" />
+                        <EditText android:id="@+id/reFromKmInput" style="@style/RestrictionDigitBox" android:layout_width="80dp" android:textSize="18sp" android:inputType="number" android:maxLength="4" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        <TextView android:layout_width="70dp" android:layout_height="wrap_content" android:text="До (км):" android:textColor="#CCCCCC" android:textSize="13sp" />
+                        <EditText android:id="@+id/reToKmInput" style="@style/RestrictionDigitBox" android:layout_width="80dp" android:textSize="18sp" android:inputType="number" android:maxLength="4" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/reDirectionToggle"
+                    style="@style/MenuButtonSmall"
+                    android:layout_width="match_parent"
+                    android:text="чётное" />
+
+                <!-- Транспорт -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ТРАНСПОРТ"
+                    android:textColor="#5AAADC"
+                    android:textSize="12sp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="4dp" />
+
+                <Button
+                    android:id="@+id/reVehicleToggle"
+                    style="@style/MenuButtonSmall"
+                    android:layout_width="match_parent"
+                    android:layout_marginBottom="8dp"
+                    android:text="Поезд" />
+
+                <LinearLayout
+                    android:id="@+id/reTrainNumberBlock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <TextView android:layout_width="70dp" android:layout_height="wrap_content" android:text="№ поезда:" android:textColor="#CCCCCC" android:textSize="13sp" />
+                    <EditText android:id="@+id/reTrainNumberInput" style="@style/RestrictionDigitBox" android:layout_width="100dp" android:textSize="18sp" android:inputType="number" android:maxLength="5" />
+                </LinearLayout>
+
+                <!-- Пассажир -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="СЛЕДОВАНИЕ ПАССАЖИРОМ"
+                    android:textColor="#5AAADC"
+                    android:textSize="12sp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="4dp" />
+
+                <Button
+                    android:id="@+id/rePassengerToggle"
+                    style="@style/MenuButtonSmall"
+                    android:layout_width="match_parent"
+                    android:layout_marginBottom="8dp"
+                    android:text="Выкл" />
+
+                <LinearLayout
+                    android:id="@+id/rePassengerBlock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    android:layout_marginBottom="20dp">
+
+                    <LinearLayout android:id="@+id/rePassYavkaRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                    <LinearLayout android:id="@+id/rePassSdachaRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                    <LinearLayout android:id="@+id/rePassOtprRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                    <LinearLayout android:id="@+id/rePassPribRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        <TextView android:layout_width="70dp" android:layout_height="wrap_content" android:text="№ поезда:" android:textColor="#CCCCCC" android:textSize="13sp" />
+                        <EditText android:id="@+id/rePassTrainNumberInput" style="@style/RestrictionDigitBox" android:layout_width="100dp" android:textSize="18sp" android:inputType="number" android:maxLength="5" />
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Правая колонка: клавиатура на всю высоту (та же причина, что в "Параметрах"). -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="2"
+            android:orientation="vertical">
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                <Button android:id="@+id/reKey1" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="1" />
+                <Button android:id="@+id/reKey2" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="2" />
+                <Button android:id="@+id/reKey3" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="3" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                <Button android:id="@+id/reKey4" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="4" />
+                <Button android:id="@+id/reKey5" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="5" />
+                <Button android:id="@+id/reKey6" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="6" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                <Button android:id="@+id/reKey7" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="7" />
+                <Button android:id="@+id/reKey8" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="8" />
+                <Button android:id="@+id/reKey9" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="9" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                <Button android:id="@+id/reKeyUp" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="↑" />
+                <Button android:id="@+id/reKey0" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="0" />
+                <Button android:id="@+id/reKeyDown" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="↓" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="3dp" android:orientation="horizontal">
+                <Button android:id="@+id/reBackspaceButton" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="Стереть" />
+                <Button android:id="@+id/reClearButton" style="@style/RestrictionKeypadButton" android:layout_height="match_parent" android:text="Очистить" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:padding="12dp">
+        <Button
+            android:id="@+id/reDeleteButton"
+            style="@style/HeaderToggleButton"
+            android:layout_margin="6dp"
+            android:text="УДАЛИТЬ"
+            android:visibility="gone" />
+        <Button
+            android:id="@+id/reSaveButton"
+            style="@style/HeaderToggleButton"
+            android:layout_margin="6dp"
+            android:text="СОХРАНИТЬ" />
+        <Button
+            android:id="@+id/reCloseButton"
+            style="@style/HeaderToggleButton"
+            android:layout_margin="6dp"
+            android:text="ЗАКРЫТЬ" />
+    </LinearLayout>
+
+</LinearLayout>

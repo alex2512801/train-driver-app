@@ -26,6 +26,9 @@ class MenuActivity : AppCompatActivity() {
         findViewById<Button>(R.id.menuTrainDrivingButton).setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))
         }
+        findViewById<Button>(R.id.menuRoutesButton).setOnClickListener {
+            startActivity(Intent(this, RoutesActivity::class.java))
+        }
         findViewById<Button>(R.id.menuShoesButton).setOnClickListener { showComingSoon() }
         findViewById<Button>(R.id.menuFuelButton).setOnClickListener { showComingSoon() }
         findViewById<Button>(R.id.menuTroubleshootingButton).setOnClickListener { showComingSoon() }

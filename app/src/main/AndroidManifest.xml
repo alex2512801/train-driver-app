@@ -103,6 +103,20 @@
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout" />
 
+        <!-- "Маршруты" (пункт главного меню, MenuActivity) — список маршрутных записей +
+             создание новой/редактирование. См. doc-комментарий в RouteEntry.kt. -->
+        <activity
+            android:name=".RoutesActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout" />
+
+        <activity
+            android:name=".RouteEntryActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout" />
+
         <!-- GpsForegroundService — см. doc-комментарий в GpsForegroundService.kt. -->
         <service
             android:name=".location.GpsForegroundService"
