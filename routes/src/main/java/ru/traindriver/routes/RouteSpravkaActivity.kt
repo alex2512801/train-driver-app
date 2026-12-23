@@ -43,7 +43,7 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
     )
 
     private data class OrderRow(val root: View, val text: EditText)
-    private data class BrakeTestRow(val root: View, val hour: EditText, val minute: EditText, val speed: EditText)
+    private data class BrakeTestRow(val root: View, val km: EditText, val pk: EditText, val speed: EditText)
 
     private val tractionRows = mutableListOf<TractionRow>()
     private val orderRows = mutableListOf<OrderRow>()
@@ -124,7 +124,7 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
                 densityFact2 = densityFact2Input.text.toString(),
                 densityFact4 = densityFact4Input.text.toString(),
                 brakeTests = brakeTestRows.map { row ->
-                    BrakeTest(time = timeString(row.hour, row.minute), speed = row.speed.text.toString())
+                    BrakeTest(km = row.km.text.toString(), pk = row.pk.text.toString(), speed = row.speed.text.toString())
                 },
                 autopilotPercent = autopilotInput.text.toString(),
                 dokDecoding = dokInput.text.toString()
@@ -172,13 +172,10 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         val container = findViewById<LinearLayout>(R.id.rsBrakeTestsContainer)
         val root = LayoutInflater.from(this).inflate(R.layout.row_brake_test, container, false)
         container.addView(root)
-        val hour = root.findViewById<EditText>(R.id.btHour)
-        val minute = root.findViewById<EditText>(R.id.btMinute)
+        val km = root.findViewById<EditText>(R.id.btKm).apply { setText(saved.km) }
+        val pk = root.findViewById<EditText>(R.id.btPk).apply { setText(saved.pk) }
         val speed = root.findViewById<EditText>(R.id.btSpeed).apply { setText(saved.speed) }
-        val parts = saved.time.split(":")
-        hour.setText(parts.getOrNull(0)?.takeIf { it.isNotBlank() } ?: "")
-        minute.setText(parts.getOrNull(1)?.takeIf { it.isNotBlank() } ?: "")
-        val row = BrakeTestRow(root, hour, minute, speed)
+        val row = BrakeTestRow(root, km, pk, speed)
         root.findViewById<Button>(R.id.btRemoveButton).setOnClickListener {
             container.removeView(root)
             brakeTestRows.remove(row)
@@ -236,19 +233,10 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         )
         for (row in tractionRows) specs.add(InputSpec(row.number, 5))
         for (row in brakeTestRows) {
-            specs.add(InputSpec(row.hour, 2))
-            specs.add(InputSpec(row.minute, 2))
+            specs.add(InputSpec(row.km, 4))
+            specs.add(InputSpec(row.pk, 2))
             specs.add(InputSpec(row.speed, 3))
         }
         bindKeypad(specs)
-    }
-
-    private fun timeString(hourField: EditText, minuteField: EditText): String {
-        val h = hourField.text.toString()
-        val m = minuteField.text.toString()
-        if (h.isBlank() && m.isBlank()) return ""
-        val hh = (h.toIntOrNull() ?: 0).coerceIn(0, 23)
-        val mm = (m.toIntOrNull() ?: 0).coerceIn(0, 59)
-        return "%02d:%02d".format(hh, mm)
     }
 }

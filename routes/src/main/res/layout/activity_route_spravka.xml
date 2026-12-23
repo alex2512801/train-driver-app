@@ -75,11 +75,13 @@
             <LinearLayout android:id="@+id/rsBrakeTestsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
             <Button android:id="@+id/rsAddBrakeTestButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:text="+ проба" android:layout_marginBottom="14dp" />
 
-            <TextView style="@style/RouteSectionLabel" android:text="АВТОВЕДЕНИЕ / ДОК" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+            <TextView style="@style/RouteSectionLabel" android:text="АВТОВЕДЕНИЕ" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="14dp">
                 <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="% автоведения" android:textColor="#CCCCCC" android:textSize="13sp" />
                 <EditText android:id="@+id/rsAutopilotInput" style="@style/RestrictionDigitBox" android:layout_width="70dp" android:textSize="16sp" android:inputType="number" android:maxLength="3" />
             </LinearLayout>
+
+            <TextView style="@style/RouteSectionLabel" android:text="ДОК / РАСШИФРОВКА" />
             <EditText
                 android:id="@+id/rsDokInput"
                 android:layout_width="match_parent"

@@ -43,9 +43,9 @@ data class TractionLeg(
 }
 
 /** Одна проба тормозов — машинист: "можно сначала одну делаем пробу тормозов, потом плюсиком,
- *  если еще надо сделать одну, вторую, третью, и с какой скорости" — список, не фиксированное
- *  число полей. */
-data class BrakeTest(val time: String = "", val speed: String = "")
+ *  если еще надо сделать одну, вторую, третью" — список, не фиксированное число полей; место —
+ *  километр + пикет (не время, машинист поправил), и скорость, на которой сделана проба. */
+data class BrakeTest(val km: String = "", val pk: String = "", val speed: String = "")
 
 /**
  * Одна запись маршрутного листа. Набор полей и их названия — по образцу настоящего
@@ -250,11 +250,13 @@ object RoutesStore {
     )
 
     private fun brakeTestToJson(b: BrakeTest): JSONObject = JSONObject().apply {
-        put("time", b.time)
+        put("km", b.km)
+        put("pk", b.pk)
         put("speed", b.speed)
     }
 
-    private fun brakeTestFromJson(o: JSONObject): BrakeTest = BrakeTest(o.optString("time"), o.optString("speed"))
+    private fun brakeTestFromJson(o: JSONObject): BrakeTest =
+        BrakeTest(o.optString("km"), o.optString("pk"), o.optString("speed"))
 
     private fun toJson(e: RouteEntry): JSONObject = JSONObject().apply {
         put("id", e.id)
