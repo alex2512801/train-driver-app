@@ -1,4 +1,4 @@
-package ru.traindriver.app
+package ru.traindriver.routes
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -8,9 +8,9 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
-import ru.traindriver.app.route.KeypadEntryActivity
-import ru.traindriver.app.route.LocomotiveTable
-import ru.traindriver.app.route.RouteDraftStore
+import ru.traindriver.routes.route.KeypadEntryActivity
+import ru.traindriver.routes.route.LocomotiveTable
+import ru.traindriver.routes.route.RouteDraftStore
 
 /**
  * Вкладка "Приёмка" — см. doc-комментарий в activity_route_priemka.xml и в RouteEntry.kt.
@@ -39,7 +39,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         val condLengthInput = findViewById<EditText>(R.id.rpCondLengthInput)
         val seriesSpinner = findViewById<Spinner>(R.id.rpSeriesSpinner)
 
-        val seriesNames = LocomotiveTable.SERIES.keys.toList()
+        val seriesNames = LocomotiveTable.SERIES
         seriesSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, seriesNames)
 
         setTime(yavka, draft.yavka)

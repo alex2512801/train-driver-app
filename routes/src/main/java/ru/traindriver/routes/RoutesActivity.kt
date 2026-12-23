@@ -1,4 +1,4 @@
-package ru.traindriver.app
+package ru.traindriver.routes
 
 import android.content.Intent
 import android.os.Bundle
@@ -9,13 +9,13 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import java.text.SimpleDateFormat
 import java.util.Locale
-import ru.traindriver.app.route.RoutesStore
+import ru.traindriver.routes.route.RoutesStore
 
 /**
- * "Маршруты" — пункт главного меню (MenuActivity), рядом с "Новый маршрут" (машинист:
- * "новый маршрут — кнопка, рядом кнопка «Маршруты», уже которые есть" — это два разных
- * пункта меню). Тут только список уже заполненных записей, нажатие на запись открывает её же
- * на редактирование (RouteEntryActivity). См. doc-комментарий в RouteEntry.kt про сами поля
+ * "Маршруты" — один из двух экранов стартового меню приложения (RoutesLauncherActivity, рядом
+ * с "Новый маршрут" — машинист: "новый маршрут — кнопка, рядом кнопка «Маршруты», уже которые
+ * есть"). Тут только список уже заполненных записей, нажатие на запись открывает её же на
+ * редактирование (RouteEntryActivity). См. doc-комментарий в RouteEntry.kt про сами поля
  * записи.
  */
 class RoutesActivity : AppCompatActivity() {

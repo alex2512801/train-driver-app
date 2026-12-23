@@ -1,4 +1,4 @@
-package ru.traindriver.app.route
+package ru.traindriver.routes.route
 
 import android.os.Bundle
 import android.view.View
@@ -6,21 +6,19 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
 import androidx.appcompat.app.AppCompatActivity
-import ru.traindriver.app.R
+import ru.traindriver.routes.R
 
 /**
  * Общая логика "общая цифровая клавиатура на все поля сразу" для экранов-вкладок "Нового
  * маршрута" (RoutePriemkaActivity/RouteEnergyActivity/RouteJourneyActivity/
- * RoutePassengerActivity) — та же логика курсора/активного поля, что раньше была прямо в
- * RouteEntryActivity (и в TrainParamsActivity/RestrictionsActivity), просто вынесена сюда,
- * чтобы не копировать её в каждый из четырёх экранов отдельно.
+ * RoutePassengerActivity).
  *
- * Подключение: разметка экрана должна содержать `<include layout="@layout/keypad_panel" />`
- * (см. doc-комментарий там). Наследник в [onCreate] после своего `setContentView` и настройки
- * полей вызывает [bindKeypad], передав актуальный список полей — список может быть НЕ
- * фиксированным (часть полей появляется/пропадает по переключателям), поэтому [inputsProvider]
- * — это функция, а не статичный список, и наследник вызывает [refreshKeypadTargets] каждый
- * раз, когда видимость полей меняется.
+ * Подключение: разметка экрана должна содержать `<include layout="@layout/keypad_panel" />`.
+ * Наследник в [onCreate] после своего `setContentView` и настройки полей вызывает
+ * [bindKeypad], передав актуальный список полей — список может быть НЕ фиксированным (часть
+ * полей появляется/пропадает по переключателям), поэтому [InputSpec.isVisible] — это функция,
+ * а не статичный флаг, и наследник вызывает [refreshKeypadTargets] каждый раз, когда видимость
+ * полей меняется.
  */
 abstract class KeypadEntryActivity : AppCompatActivity() {
 
@@ -89,9 +87,6 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
         val input = inputs[activeIndex].view
         input.requestFocus()
         if (moveCursorToEnd) {
-            // post{} — см. TrainParamsActivity.setActive: requestFocus() не через касание
-            // пальцем может позже сам выделить весь текст поля, затирая позицию курсора,
-            // если её поставить раньше этого системного выделения.
             input.post { input.setSelection(input.text.length) }
         }
         refreshFieldBackgrounds()

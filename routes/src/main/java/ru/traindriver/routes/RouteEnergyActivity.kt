@@ -1,4 +1,4 @@
-package ru.traindriver.app
+package ru.traindriver.routes
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -6,9 +6,9 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import ru.traindriver.app.route.EnergyMeter
-import ru.traindriver.app.route.KeypadEntryActivity
-import ru.traindriver.app.route.RouteDraftStore
+import ru.traindriver.routes.route.EnergyMeter
+import ru.traindriver.routes.route.KeypadEntryActivity
+import ru.traindriver.routes.route.RouteDraftStore
 
 /**
  * Вкладка "Электроэнергия" — см. doc-комментарий в activity_route_energy.xml и в

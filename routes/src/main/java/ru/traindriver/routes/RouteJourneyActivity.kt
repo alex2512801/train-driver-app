@@ -1,4 +1,4 @@
-package ru.traindriver.app
+package ru.traindriver.routes
 
 import android.os.Bundle
 import android.text.Editable
@@ -12,18 +12,18 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
-import ru.traindriver.app.route.Direction
-import ru.traindriver.app.route.KeypadEntryActivity
-import ru.traindriver.app.route.RouteDraftStore
-import ru.traindriver.app.route.Stop
-import ru.traindriver.app.route.StationAssetLoader
+import ru.traindriver.routes.route.Direction
+import ru.traindriver.routes.route.KeypadEntryActivity
+import ru.traindriver.routes.route.RouteDraftStore
+import ru.traindriver.routes.route.Stop
+import ru.traindriver.routes.route.StationAssetLoader
 
 /**
  * Вкладка "В пути следования" — см. doc-комментарий в activity_route_journey.xml и в
- * RouteEntry.kt. Маршрут (откуда-куда, направление считается само — см. doc-комментарий в
- * RouteEntry.kt про DirectionSelection.picketsGrowing) + список остановок (их число меняется,
- * поэтому клавиатура переподключается заново через [rebindKeypad] при каждом добавлении/
- * удалении строки) + хвост поездки (заход КП, сдача электровоза, сдача окончательная).
+ * RouteEntry.kt. Маршрут (откуда-куда, направление считается само) + список остановок (их
+ * число меняется, поэтому клавиатура переподключается заново через [rebindKeypad] при каждом
+ * добавлении/удалении строки) + хвост поездки (заход КП, сдача электровоза, сдача
+ * окончательная).
  */
 class RouteJourneyActivity : KeypadEntryActivity() {
 

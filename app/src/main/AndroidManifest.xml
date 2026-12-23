@@ -103,45 +103,6 @@
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout" />
 
-        <!-- "Маршруты" (пункт главного меню, MenuActivity) — список маршрутных записей +
-             создание новой/редактирование. См. doc-комментарий в RouteEntry.kt.
-             Портретная ориентация (machинист: "у нас будет ориентация... портретная") — в
-             отличие от "Ведения поезда" (там нужен широкий профиль пути), это обычная форма
-             ввода, её удобнее заполнять в портретной. -->
-        <activity
-            android:name=".RoutesActivity"
-            android:exported="false"
-            android:screenOrientation="sensorPortrait"
-            android:configChanges="orientation|screenSize|screenLayout" />
-
-        <activity
-            android:name=".RouteEntryActivity"
-            android:exported="false"
-            android:screenOrientation="sensorPortrait"
-            android:configChanges="orientation|screenSize|screenLayout" />
-
-        <!-- Вкладки "Нового маршрута" — см. doc-комментарий в activity_route_entry.xml. -->
-        <activity
-            android:name=".RoutePriemkaActivity"
-            android:exported="false"
-            android:screenOrientation="sensorPortrait"
-            android:configChanges="orientation|screenSize|screenLayout" />
-        <activity
-            android:name=".RouteEnergyActivity"
-            android:exported="false"
-            android:screenOrientation="sensorPortrait"
-            android:configChanges="orientation|screenSize|screenLayout" />
-        <activity
-            android:name=".RouteJourneyActivity"
-            android:exported="false"
-            android:screenOrientation="sensorPortrait"
-            android:configChanges="orientation|screenSize|screenLayout" />
-        <activity
-            android:name=".RoutePassengerActivity"
-            android:exported="false"
-            android:screenOrientation="sensorPortrait"
-            android:configChanges="orientation|screenSize|screenLayout" />
-
         <!-- GpsForegroundService — см. doc-комментарий в GpsForegroundService.kt. -->
         <service
             android:name=".location.GpsForegroundService"

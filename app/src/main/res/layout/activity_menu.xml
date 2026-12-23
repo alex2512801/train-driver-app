@@ -7,6 +7,8 @@
     "задел на будущее... будем это решать") — показывают тост "скоро" вместо перехода.
     "База данных" отсюда убрана (машинист: "я же специально перенёс туда" — в "Меню" из
     главного экрана раздела "Ведение поезда", см. AppMenuActivity.kt).
+    "Маршруты"/"Новый маршрут" тут больше нет — машинист попросил сделать это отдельным
+    приложением со своим ярлыком (модуль :routes), а не частью этого хаба.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -30,27 +32,6 @@
         style="@style/MenuButton"
         android:text="Ведение поезда"
         android:layout_marginBottom="12dp" />
-
-    <!-- "Новый маршрут" и "Маршруты" — рядом, по половине ширины (машинист: "новый маршрут —
-         кнопка, рядом кнопка «Маршруты», уже которые есть"). -->
-    <LinearLayout
-        android:layout_width="320dp"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginBottom="12dp">
-        <Button
-            android:id="@+id/menuNewRouteButton"
-            style="@style/MenuButtonHalf"
-            android:layout_weight="1"
-            android:layout_marginEnd="4dp"
-            android:text="Новый маршрут" />
-        <Button
-            android:id="@+id/menuRoutesButton"
-            style="@style/MenuButtonHalf"
-            android:layout_weight="1"
-            android:layout_marginStart="4dp"
-            android:text="Маршруты" />
-    </LinearLayout>
 
     <LinearLayout
         android:layout_width="320dp"

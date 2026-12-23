@@ -1,4 +1,4 @@
-package ru.traindriver.app
+package ru.traindriver.routes
 
 import android.content.Intent
 import android.os.Bundle
@@ -10,19 +10,20 @@ import androidx.appcompat.app.AppCompatActivity
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import ru.traindriver.app.route.RouteDraftStore
-import ru.traindriver.app.route.RouteEntry
-import ru.traindriver.app.route.RoutesStore
+import ru.traindriver.routes.route.RouteDraftStore
+import ru.traindriver.routes.route.RouteEntry
+import ru.traindriver.routes.route.RoutesStore
 
 /**
- * "Новый маршрут" / редактирование записи — ХАБ раздела "Маршруты" (не одна длинная форма,
+ * "Новый маршрут" / редактирование записи — ХАБ приложения "Маршруты" (не одна длинная форма,
  * машинист явно попросил "чтобы это все было вот по этим, как по кнопкам отдельно было").
  * Дата + 4 кнопки-вкладки (Приёмка/Электроэнергия/В пути следования/Следование пассажиром),
  * каждая — свой Activity; все вместе редактируют один черновик в RouteDraftStore (см.
  * doc-комментарий там же в RouteEntry.kt), "Сохранить" записывает его в RoutesStore.
  *
- * Открывается без EXTRA_ROUTE_ID для новой записи (прямо из главного меню, кнопка "Новый
- * маршрут"), с ним — для редактирования уже существующей (из списка в RoutesActivity).
+ * Открывается без EXTRA_ROUTE_ID для новой записи (прямо со стартового экрана приложения,
+ * кнопка "Новый маршрут"), с ним — для редактирования уже существующей (из списка в
+ * RoutesActivity).
  */
 class RouteEntryActivity : AppCompatActivity() {
 

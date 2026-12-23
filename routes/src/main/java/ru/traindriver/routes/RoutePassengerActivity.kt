@@ -1,4 +1,4 @@
-package ru.traindriver.app
+package ru.traindriver.routes
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -7,9 +7,9 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import ru.traindriver.app.route.KeypadEntryActivity
-import ru.traindriver.app.route.RouteDraftStore
-import ru.traindriver.app.route.RouteEntry
+import ru.traindriver.routes.route.KeypadEntryActivity
+import ru.traindriver.routes.route.RouteDraftStore
+import ru.traindriver.routes.route.RouteEntry
 
 /**
  * Вкладка "Следование пассажиром" — см. doc-комментарий в activity_route_passenger.xml и в

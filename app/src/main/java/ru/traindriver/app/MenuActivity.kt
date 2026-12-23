@@ -13,6 +13,8 @@ import androidx.appcompat.app.AppCompatActivity
  * LAUNCHER, а не MainActivity). Раздел "Ведение поезда" открывает то, что раньше было всем
  * приложением (MainActivity и всё, что с ним связано) — остальные пункты пока заглушки на
  * будущие разделы программы, см. doc-комментарий в activity_menu.xml.
+ * "Маршруты" тут больше нет — машинист попросил сделать это отдельным приложением (свой
+ * ярлык на экране), см. модуль :routes.
  * "База данных" отсюда убрана — она теперь только в "Меню" из главного экрана раздела
  * "Ведение поезда" (AppMenuActivity, машинист: "я же специально перенёс туда").
  */
@@ -25,12 +27,6 @@ class MenuActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.menuTrainDrivingButton).setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))
-        }
-        findViewById<Button>(R.id.menuNewRouteButton).setOnClickListener {
-            startActivity(Intent(this, RouteEntryActivity::class.java))
-        }
-        findViewById<Button>(R.id.menuRoutesButton).setOnClickListener {
-            startActivity(Intent(this, RoutesActivity::class.java))
         }
         findViewById<Button>(R.id.menuShoesButton).setOnClickListener { showComingSoon() }
         findViewById<Button>(R.id.menuFuelButton).setOnClickListener { showComingSoon() }
