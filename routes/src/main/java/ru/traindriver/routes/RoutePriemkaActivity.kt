@@ -33,10 +33,14 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
 
     private var byStations = true
     private var stationChainageM: Map<String, Double> = emptyMap()
+    private var borzyaStationNames: Set<String> = emptySet()
     private lateinit var fromStationInput: AutoCompleteTextView
     private lateinit var toStationInput: AutoCompleteTextView
     private lateinit var fromKmInput: EditText
     private lateinit var toKmInput: EditText
+    private lateinit var seriesSpinner: Spinner
+    private lateinit var condLengthInput: EditText
+    private lateinit var axlesInput: EditText
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,18 +51,30 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         val yavka = inflateTimeRow(R.id.rpYavkaRow, "Явка")
         val priemkaStart = inflateTimeRow(R.id.rpPriemkaStartRow, "Начало приёмки эл-за")
         val priemkaEnd = inflateTimeRow(R.id.rpPriemkaEndRow, "Окончание приёмки эл-за")
+        val sdachaPrevCrew = inflateTimeRow(R.id.rpSdachaPrevCrewRow, "Сдача предыдущей бригады")
         val kpVyhod = inflateTimeRow(R.id.rpKpVyhodRow, "Выход КП")
         val kpZahod = inflateTimeRow(R.id.rpKpZahodRow, "Заход КП (в депо)")
         val sdachaStart = inflateTimeRow(R.id.rpSdachaStartRow, "Начало сдачи эл-за")
         val sdachaEnd = inflateTimeRow(R.id.rpSdachaEndRow, "Окончание сдачи эл-за")
         val sdachaFinal = inflateTimeRow(R.id.rpSdachaFinalRow, "Сдача (окончательная)")
 
+        val routeNumberInput = findViewById<EditText>(R.id.rpRouteNumberInput)
         val locoNumberInput = findViewById<EditText>(R.id.rpLocoNumberInput)
         val bruttoInput = findViewById<EditText>(R.id.rpBruttoInput)
         val nettoInput = findViewById<EditText>(R.id.rpNettoInput)
-        val axlesInput = findViewById<EditText>(R.id.rpAxlesInput)
-        val condLengthInput = findViewById<EditText>(R.id.rpCondLengthInput)
-        val seriesSpinner = findViewById<Spinner>(R.id.rpSeriesSpinner)
+        axlesInput = findViewById(R.id.rpAxlesInput)
+        condLengthInput = findViewById(R.id.rpCondLengthInput)
+        seriesSpinner = findViewById(R.id.rpSeriesSpinner)
+        val depotInput = findViewById<EditText>(R.id.rpDepotInput)
+        val trainNumberInput = findViewById<EditText>(R.id.rpTrainNumberInput)
+        val safetyDeviceTypeInput = findViewById<EditText>(R.id.rpSafetyDeviceTypeInput)
+        val safetyDeviceNumberInput = findViewById<EditText>(R.id.rpSafetyDeviceNumberInput)
+        val cassetteInput = findViewById<EditText>(R.id.rpCassetteInput)
+        val usavpInput = findViewById<EditText>(R.id.rpUsavpInput)
+        val cardNumberInput = findViewById<EditText>(R.id.rpCardNumberInput)
+        val assistantInput = findViewById<EditText>(R.id.rpAssistantInput)
+        val handoverRoleInput = findViewById<EditText>(R.id.rpHandoverRoleInput)
+        val handoverNameInput = findViewById<EditText>(R.id.rpHandoverNameInput)
 
         val seriesNames = LocomotiveTable.SERIES
         seriesSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, seriesNames)
@@ -66,18 +82,42 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         setTime(yavka, draft.yavka)
         setTime(priemkaStart, draft.priemkaStart)
         setTime(priemkaEnd, draft.priemkaEnd)
+        setTime(sdachaPrevCrew, draft.sdachaPrevCrew)
         setTime(kpVyhod, draft.kpVyhod)
         setTime(kpZahod, draft.kpZahod)
         setTime(sdachaStart, draft.sdachaStart)
         setTime(sdachaEnd, draft.sdachaEnd)
         setTime(sdachaFinal, draft.sdachaFinal)
+        routeNumberInput.setText(draft.routeNumber)
         locoNumberInput.setText(draft.locoNumber)
         bruttoInput.setText(draft.bruttoT)
         nettoInput.setText(draft.nettoT)
         axlesInput.setText(draft.axles)
         condLengthInput.setText(draft.condLength)
+        depotInput.setText(draft.depotAssignment)
+        trainNumberInput.setText(draft.trainNumber)
+        safetyDeviceTypeInput.setText(draft.safetyDeviceType)
+        safetyDeviceNumberInput.setText(draft.safetyDeviceNumber)
+        cassetteInput.setText(draft.cassetteNumber)
+        usavpInput.setText(draft.usavpNumber)
+        cardNumberInput.setText(draft.cardNumber)
+        assistantInput.setText(draft.assistantDriver)
+        handoverRoleInput.setText(draft.handoverRole)
+        handoverNameInput.setText(draft.handoverName)
         if (draft.locoSeries.isNotBlank()) {
             seriesSpinner.setSelection(seriesNames.indexOf(draft.locoSeries).coerceAtLeast(0))
+        }
+
+        val lengthWatcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) = refreshLengthUi()
+        }
+        condLengthInput.addTextChangedListener(lengthWatcher)
+        axlesInput.addTextChangedListener(lengthWatcher)
+        seriesSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) = refreshLengthUi()
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
         }
 
         // Маршрут — машинист: "чётно это уже само определяется", считается из откуда/куда.
@@ -87,9 +127,11 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         fromKmInput = findViewById(R.id.rpFromKmInput)
         toKmInput = findViewById(R.id.rpToKmInput)
 
-        val allStations = StationAssetLoader.loadStations(this) +
-            StationAssetLoader.loadStations(this, "track_stations_borzya.json")
+        val mainStations = StationAssetLoader.loadStations(this)
+        val borzyaStations = StationAssetLoader.loadStations(this, "track_stations_borzya.json")
+        val allStations = mainStations + borzyaStations
         stationChainageM = allStations.groupBy { it.name }.mapValues { (_, list) -> list.first().chainageM }
+        borzyaStationNames = borzyaStations.map { it.name }.toSet() - mainStations.map { it.name }.toSet()
         val stationNames = allStations.map { it.name }.distinct().sorted()
         val stationAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, stationNames)
         fromStationInput.setAdapter(stationAdapter)
@@ -116,11 +158,13 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         }
         refreshRouteTypeUi()
         recomputeDirection()
+        refreshLengthUi()
 
         bindKeypad(listOf(
             InputSpec(yavka.hour, 2), InputSpec(yavka.minute, 2),
             InputSpec(priemkaStart.hour, 2), InputSpec(priemkaStart.minute, 2),
             InputSpec(priemkaEnd.hour, 2), InputSpec(priemkaEnd.minute, 2),
+            InputSpec(sdachaPrevCrew.hour, 2), InputSpec(sdachaPrevCrew.minute, 2),
             InputSpec(kpVyhod.hour, 2), InputSpec(kpVyhod.minute, 2),
             InputSpec(kpZahod.hour, 2), InputSpec(kpZahod.minute, 2),
             InputSpec(sdachaStart.hour, 2), InputSpec(sdachaStart.minute, 2),
@@ -131,14 +175,20 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
             InputSpec(nettoInput, 5),
             InputSpec(axlesInput, 3),
             InputSpec(condLengthInput, 3),
+            InputSpec(trainNumberInput, 5),
+            InputSpec(safetyDeviceNumberInput, 8),
+            InputSpec(cassetteInput, 8),
+            InputSpec(usavpInput, 8),
             InputSpec(fromKmInput, 4) { !byStations }, InputSpec(toKmInput, 4) { !byStations }
         ))
 
         findViewById<Button>(R.id.rpDoneButton).setOnClickListener {
             RouteDraftStore.draft = draft.copy(
+                routeNumber = routeNumberInput.text.toString(),
                 yavka = timeString(yavka),
                 priemkaStart = timeString(priemkaStart),
                 priemkaEnd = timeString(priemkaEnd),
+                sdachaPrevCrew = timeString(sdachaPrevCrew),
                 kpVyhod = timeString(kpVyhod),
                 kpZahod = timeString(kpZahod),
                 sdachaStart = timeString(sdachaStart),
@@ -150,6 +200,16 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                 nettoT = nettoInput.text.toString(),
                 axles = axlesInput.text.toString(),
                 condLength = condLengthInput.text.toString(),
+                depotAssignment = depotInput.text.toString(),
+                trainNumber = trainNumberInput.text.toString(),
+                safetyDeviceType = safetyDeviceTypeInput.text.toString(),
+                safetyDeviceNumber = safetyDeviceNumberInput.text.toString(),
+                cassetteNumber = cassetteInput.text.toString(),
+                usavpNumber = usavpInput.text.toString(),
+                cardNumber = cardNumberInput.text.toString(),
+                assistantDriver = assistantInput.text.toString(),
+                handoverRole = handoverRoleInput.text.toString(),
+                handoverName = handoverNameInput.text.toString(),
                 byStations = byStations,
                 fromStation = fromStationInput.text.toString(),
                 toStation = toStationInput.text.toString(),
@@ -181,6 +241,46 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         val d = currentDirection()
         findViewById<TextView>(R.id.rpDirectionText).text =
             "Направление: ${if (d == Direction.EVEN) "чётное" else "нечётное"}"
+        refreshBranchText()
+    }
+
+    /** Второе "направление" — машинист: "на восток или на юг... на юг это идёт на Борзю, а на
+     *  восток на Чернышевск" — ветка (развилка на Карымской), не чётное/нечётное. Определяется
+     *  по тому, в список станций какой ветки входит "откуда"/"куда" (список станций ветки
+     *  Карымская-Борзя загружен отдельно, см. track_stations_borzya.json). */
+    private fun refreshBranchText() {
+        val from = fromStationInput.text.toString()
+        val to = toStationInput.text.toString()
+        val text = if (!byStations) {
+            "Ветка: —"
+        } else if (from in borzyaStationNames || to in borzyaStationNames) {
+            "Ветка: Юг (Борзя)"
+        } else if (from.isNotBlank() || to.isNotBlank()) {
+            "Ветка: Восток (Чернышевск)"
+        } else {
+            "Ветка: —"
+        }
+        findViewById<TextView>(R.id.rpBranchText).text = text
+    }
+
+    private fun refreshLengthUi() {
+        val condLengthValue = condLengthInput.text.toString().toDoubleOrNull()
+        val series = (seriesSpinner.selectedItem as? String) ?: ""
+        val lengthM = condLengthValue?.let { LocomotiveTable.lengthMeters(series, it) }
+        val axlesValue = axlesInput.text.toString().toDoubleOrNull()
+        val freightWagons = axlesValue?.div(4.0)
+        val passengerWagons = lengthM?.div(25.0)
+        findViewById<TextView>(R.id.rpLengthComputedText).text =
+            "Длина: %s   Вагонов: гр. %s / пасс. %s".format(
+                lengthM?.let { trimNum(it) } ?: "—",
+                freightWagons?.let { trimNum(it) } ?: "—",
+                passengerWagons?.let { trimNum(it) } ?: "—"
+            )
+    }
+
+    private fun trimNum(value: Double): String {
+        val rounded = Math.round(value * 100) / 100.0
+        return if (rounded == Math.floor(rounded)) rounded.toInt().toString() else rounded.toString()
     }
 
     private fun inflateTimeRow(containerId: Int, label: String): TimeField {

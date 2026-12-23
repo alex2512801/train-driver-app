@@ -114,9 +114,11 @@ data class RouteEntry(
     val id: Long,
     val dateMillis: Long,
     // Приёмка
+    val routeNumber: String = "",
     val yavka: String = "",
     val priemkaStart: String = "",
     val priemkaEnd: String = "",
+    val sdachaPrevCrew: String = "",
     val kpVyhod: String = "",
     val locoNumber: String = "",
     val locoSeries: String = "",
@@ -124,6 +126,16 @@ data class RouteEntry(
     val nettoT: String = "",
     val axles: String = "",
     val condLength: String = "",
+    val depotAssignment: String = "",
+    val trainNumber: String = "",
+    val safetyDeviceType: String = "",
+    val safetyDeviceNumber: String = "",
+    val cassetteNumber: String = "",
+    val usavpNumber: String = "",
+    val cardNumber: String = "",
+    val assistantDriver: String = "",
+    val handoverRole: String = "",
+    val handoverName: String = "",
     // Электроэнергия
     val tractionMeters: List<EnergyMeter> = List(4) { EnergyMeter() },
     val regenMeters: List<EnergyMeter> = List(4) { EnergyMeter() },
@@ -166,6 +178,20 @@ data class RouteEntry(
         const val TERRAIN_PLAIN = "Равнинный"
         const val TERRAIN_MOUNTAIN = "Горный"
     }
+
+    /** Длина поезда в метрах, из усл.длины и серии эл-за — машинист: "чтобы длина, что
+     *  просчитывалась в метрах" — см. LocomotiveTable.lengthMeters(). */
+    fun lengthMeters(): Double? {
+        val condLengthValue = condLength.toDoubleOrNull() ?: return null
+        return LocomotiveTable.lengthMeters(locoSeries, condLengthValue)
+    }
+
+    /** Расчётное число вагонов — машинист: "сколько это в грузовых вагонах, сколько в
+     *  пассажирских" — грузовые считаются по осям (оси÷4), пассажирские по длине (длина÷25),
+     *  как в настоящем маршрутном листе (формулы E9/F9). */
+    fun freightWagonsEstimate(): Double? = axles.toDoubleOrNull()?.div(4.0)
+
+    fun passengerWagonsEstimate(): Double? = lengthMeters()?.div(25.0)
 
     /** Расчёт ТБ (справка ВУ-45) — машинист подтвердил: "0,8 равнины, 1,6 горный, 0,3
      *  равнинный, 0,6 горный" по нагрузке на ось (вес/оси): меньше 10 т/ось — 0,8%/1,6%,
@@ -351,9 +377,11 @@ object RoutesStore {
     private fun toJson(e: RouteEntry): JSONObject = JSONObject().apply {
         put("id", e.id)
         put("dateMillis", e.dateMillis)
+        put("routeNumber", e.routeNumber)
         put("yavka", e.yavka)
         put("priemkaStart", e.priemkaStart)
         put("priemkaEnd", e.priemkaEnd)
+        put("sdachaPrevCrew", e.sdachaPrevCrew)
         put("kpVyhod", e.kpVyhod)
         put("locoNumber", e.locoNumber)
         put("locoSeries", e.locoSeries)
@@ -361,6 +389,16 @@ object RoutesStore {
         put("nettoT", e.nettoT)
         put("axles", e.axles)
         put("condLength", e.condLength)
+        put("depotAssignment", e.depotAssignment)
+        put("trainNumber", e.trainNumber)
+        put("safetyDeviceType", e.safetyDeviceType)
+        put("safetyDeviceNumber", e.safetyDeviceNumber)
+        put("cassetteNumber", e.cassetteNumber)
+        put("usavpNumber", e.usavpNumber)
+        put("cardNumber", e.cardNumber)
+        put("assistantDriver", e.assistantDriver)
+        put("handoverRole", e.handoverRole)
+        put("handoverName", e.handoverName)
         put("tractionMeters", metersToJson(e.tractionMeters))
         put("regenMeters", metersToJson(e.regenMeters))
         put("byStations", e.byStations)
@@ -412,9 +450,11 @@ object RoutesStore {
         return RouteEntry(
             id = o.optLong("id"),
             dateMillis = o.optLong("dateMillis"),
+            routeNumber = o.optString("routeNumber"),
             yavka = o.optString("yavka"),
             priemkaStart = o.optString("priemkaStart"),
             priemkaEnd = o.optString("priemkaEnd"),
+            sdachaPrevCrew = o.optString("sdachaPrevCrew"),
             kpVyhod = o.optString("kpVyhod"),
             locoNumber = o.optString("locoNumber"),
             locoSeries = o.optString("locoSeries"),
@@ -422,6 +462,16 @@ object RoutesStore {
             nettoT = o.optString("nettoT"),
             axles = o.optString("axles"),
             condLength = o.optString("condLength"),
+            depotAssignment = o.optString("depotAssignment"),
+            trainNumber = o.optString("trainNumber"),
+            safetyDeviceType = o.optString("safetyDeviceType"),
+            safetyDeviceNumber = o.optString("safetyDeviceNumber"),
+            cassetteNumber = o.optString("cassetteNumber"),
+            usavpNumber = o.optString("usavpNumber"),
+            cardNumber = o.optString("cardNumber"),
+            assistantDriver = o.optString("assistantDriver"),
+            handoverRole = o.optString("handoverRole"),
+            handoverName = o.optString("handoverName"),
             tractionMeters = metersFromJson(o.optJSONArray("tractionMeters") ?: JSONArray(), 4),
             regenMeters = metersFromJson(o.optJSONArray("regenMeters") ?: JSONArray(), 4),
             byStations = o.optBoolean("byStations", true),
