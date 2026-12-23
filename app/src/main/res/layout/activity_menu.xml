@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Стартовое меню (ТЗ раздел 12) — первый экран при запуске приложения, до главного экрана.
+    Главное меню программы (ТЗ раздел 12) — первый экран при запуске приложения. "Крис" теперь
+    задуман как общая программа машиниста с несколькими разделами, а то, что раньше было всем
+    приложением целиком (ведение поезда по профилю/сигналам/ограничениям), стало одним из
+    пунктов меню — см. MenuActivity.kt. Остальные пункты пока заглушки на будущее (машинист:
+    "задел на будущее... будем это решать") — показывают тост "скоро" вместо перехода.
     "База данных" отсюда убрана (машинист: "я же специально перенёс туда" — в "Меню" из
-    главного экрана, см. AppMenuActivity.kt) — здесь остаётся только запуск самого приложения.
+    главного экрана раздела "Ведение поезда", см. AppMenuActivity.kt).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -19,11 +23,32 @@
         android:textStyle="bold"
         android:fontFamily="monospace"
         android:textSize="40sp"
-        android:layout_marginBottom="56dp" />
+        android:layout_marginBottom="32dp" />
 
     <Button
-        android:id="@+id/menuLaunchButton"
+        android:id="@+id/menuTrainDrivingButton"
         style="@style/MenuButton"
-        android:text="Запустить приложение" />
+        android:text="Ведение поезда"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/menuShoesButton"
+        style="@style/MenuButton"
+        android:text="Расчёт башмаков"
+        android:alpha="0.45"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/menuFuelButton"
+        style="@style/MenuButton"
+        android:text="Расчёт топливных норм"
+        android:alpha="0.45"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/menuTroubleshootingButton"
+        style="@style/MenuButton"
+        android:text="Устранение неисправностей"
+        android:alpha="0.45" />
 
 </LinearLayout>
