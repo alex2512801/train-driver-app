@@ -41,10 +41,9 @@ class ChoiceList(private val key: String?, val title: String, private val builtI
                 "ТЧЭ-8 Смоляниново Д-В ж.д.", "ТЧЭ-7 Абакан Кяр ж.д.", "ТЧЭ-12 Северобайкальск В-С ж.д."
             )
         )
-        val HANDOVER_ROLES = ChoiceList(
-            "handover_role", "Кто сдал",
-            listOf("ТЧЭ-3", "ТЧЭ-1", "ТЧЭ-14", "ТЧЭ-13", "ТЧП-78", "ТЧЭ-5", "ТЧЭ-6", "прогр.")
-        )
+        private val CREW_ROLES = listOf("ТЧЭ-3", "ТЧЭ-1", "ТЧЭ-14", "ТЧЭ-13", "ТЧП-78", "ТЧЭ-5", "ТЧЭ-6", RouteEntry.ROLE_WARMER)
+        val HANDOVER_ROLES = ChoiceList("handover_role", "Кто сдал", CREW_ROLES)
+        val RECEIVER_ROLES = ChoiceList("handover_role", "Кто принял", CREW_ROLES)
         val ASSISTANTS = ChoiceList("assistant", "Помощник машиниста", emptyList())
         val ORDER_SUBJECTS = ChoiceList(
             "order_subject", "На что приказ",

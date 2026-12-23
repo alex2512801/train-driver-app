@@ -33,6 +33,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
     private data class TimeField(val hour: EditText, val minute: EditText)
 
     private var byStations = true
+    private var certificatePassed = false
     private var stationChainageM: Map<String, Double> = emptyMap()
     private var borzyaStationNames: Set<String> = emptySet()
     private lateinit var fromStationInput: AutoCompleteTextView
@@ -100,6 +101,14 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         temperatureInput.setText(draft.temperatureC)
         safetyDeviceNumberInput.setText(draft.safetyDeviceNumber)
         handoverNameInput.setText(draft.handoverName)
+        val receiverRoleChoice = ChoiceButton(findViewById(R.id.rpReceiverRoleButton), ChoiceList.RECEIVER_ROLES, draft.receiverRole)
+        val receiverNameInput = findViewById<EditText>(R.id.rpReceiverNameInput).apply { setText(draft.receiverName) }
+        certificatePassed = draft.certificatePassed
+        findViewById<Button>(R.id.rpCertificateToggle).setOnClickListener {
+            certificatePassed = !certificatePassed
+            refreshCertificateUi()
+        }
+        refreshCertificateUi()
         if (draft.locoSeries.isNotBlank()) {
             seriesSpinner.setSelection(seriesNames.indexOf(draft.locoSeries).coerceAtLeast(0))
         }
@@ -206,6 +215,9 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                 assistantDriver = assistantChoice.value,
                 handoverRole = handoverRoleChoice.value,
                 handoverName = handoverNameInput.text.toString(),
+                receiverRole = receiverRoleChoice.value,
+                receiverName = receiverNameInput.text.toString(),
+                certificatePassed = certificatePassed,
                 byStations = byStations,
                 fromStation = fromStationInput.text.toString(),
                 toStation = toStationInput.text.toString(),
@@ -214,6 +226,10 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                 direction = currentDirection()
             )
         }
+    }
+
+    private fun refreshCertificateUi() {
+        findViewById<Button>(R.id.rpCertificateToggle).text = if (certificatePassed) "Передал" else "Нет"
     }
 
     private fun refreshRouteTypeUi() {

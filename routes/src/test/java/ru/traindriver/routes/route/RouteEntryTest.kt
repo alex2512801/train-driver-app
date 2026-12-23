@@ -34,7 +34,8 @@ class RouteEntryTest {
     fun jsonKeepsEveryField() {
         val e = entry().copy(
             routeNumber = "12", yavka = "20:15", sdachaFinal = "06:50", locoSeries = "3ЭС5К",
-            temperatureC = "-30", cardNumber = "7", direction = Direction.ODD, byStations = false,
+            temperatureC = "-30", cardNumber = "7",
+            receiverRole = "ТЧЭ-5", receiverName = "Петров", certificatePassed = true, direction = Direction.ODD, byStations = false,
             tractionMeters = List(4) { EnergyMeter("$it", "1$it") },
             stops = listOf(Stop("Хилок", "01:00", "01:20", "нет", "01:05", "01:10")),
             tractionLegs = listOf(TractionLeg(TractionLeg.KIND_TOLKACH, "А", "Б", listOf(TractionLocomotive("ВЛ85", "9")))),
@@ -55,6 +56,19 @@ class RouteEntryTest {
         assertTrue(text.contains("Тяга 2: принято 900, сдано 20\n"))
         assertFalse(text.contains("Тяга 3"))
         assertFalse(text.contains("Рекуперация"))
+    }
+
+    @Test
+    fun certificateGoesToReceiverNotToThoseWhoHandedOver() {
+        val e = entry().copy(
+            trainNumber = "9630", handoverRole = "ТЧЭ-3", handoverName = "Сидоров",
+            receiverRole = "ТЧЭ-5", receiverName = "Петров", certificatePassed = true
+        )
+        assertTrue(e.printoutHeader("", "", "").contains("передал маш. ТЧЭ-5 Петров"))
+        assertTrue(e.copy(receiverRole = "прогр.").printoutHeader("", "", "").contains("передал прогр. Петров"))
+        val notPassed = e.copy(certificatePassed = false).printoutHeader("", "", "")
+        assertFalse(notPassed.contains("Справку"))
+        assertTrue(notPassed.contains("Принял: ТЧЭ-5 Петров"))
     }
 
     @Test

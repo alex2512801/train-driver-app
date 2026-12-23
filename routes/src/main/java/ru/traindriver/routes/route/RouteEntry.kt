@@ -143,6 +143,11 @@ data class RouteEntry(
     val assistantDriver: String = "",
     val handoverRole: String = "",
     val handoverName: String = "",
+    /** Кому сдан локомотив (строка "Принял") и передана ли ему справка ВУ-45: это отдельная
+     *  отметка — принять могут и без передачи справки. */
+    val receiverRole: String = "",
+    val receiverName: String = "",
+    val certificatePassed: Boolean = false,
     // Электроэнергия
     val tractionMeters: List<EnergyMeter> = List(4) { EnergyMeter() },
     val regenMeters: List<EnergyMeter> = List(4) { EnergyMeter() },
@@ -182,6 +187,7 @@ data class RouteEntry(
     companion object {
         const val VEHICLE_TRAIN = "Поезд"
         const val VEHICLE_CAR = "Авто (УАЗ)"
+        const val ROLE_WARMER = "прогр."
         const val TERRAIN_PLAIN = "Равнинный"
         const val TERRAIN_MOUNTAIN = "Горный"
     }
@@ -277,6 +283,11 @@ data class RouteEntry(
         return BrakeShoeTotals(totalAxles, totalForce, totalAxles / 4.0, trainAxles?.let { it - totalAxles })
     }
 
+    private fun receiverLabel(): String {
+        val who = if (receiverRole == ROLE_WARMER) listOf(ROLE_WARMER, receiverName) else listOf("маш.", receiverRole, receiverName)
+        return who.filter { it.isNotBlank() }.joinToString(" ")
+    }
+
     /** Какая система стоит с этим прибором — формула AX4 настоящего маршрутного листа. */
     private fun safetySystem(): String? = when (safetyDeviceType) {
         "" -> null
@@ -321,10 +332,12 @@ data class RouteEntry(
         if (handoverRole.isNotBlank() || handoverName.isNotBlank()) {
             lines.add("Сдал: ${handoverRole} ${handoverName}".trim())
         }
-        val shoeTotals = brakeShoeTotals()
-        if (shoeTotals.totalAxles > 0.0) {
+        if (receiverRole.isNotBlank() || receiverName.isNotBlank()) {
+            lines.add("Принял: $receiverRole $receiverName".trim())
+        }
+        if (certificatePassed) {
             lines.add("Справку об обеспечении поезда №${trainNumber.ifBlank { "?" }} тормозами с фактическим" +
-                " нажатием ${trimPrintNum(shoeTotals.totalForce)} передал ${handoverRole} ${handoverName}".trim())
+                " нажатием ${trimPrintNum(brakeShoeTotals().totalForce)} передал ${receiverLabel()}")
         }
         brakeCalc()?.let { (weight, percent, result) ->
             lines.add("Расчёт ТБ: ${trimPrintNum(weight)} Х ${trimPrintNum(percent)} ÷ 100 = ${trimPrintNum(result)}")
@@ -535,6 +548,9 @@ object RoutesStore {
         put("assistantDriver", e.assistantDriver)
         put("handoverRole", e.handoverRole)
         put("handoverName", e.handoverName)
+        put("receiverRole", e.receiverRole)
+        put("receiverName", e.receiverName)
+        put("certificatePassed", e.certificatePassed)
         put("tractionMeters", metersToJson(e.tractionMeters))
         put("regenMeters", metersToJson(e.regenMeters))
         put("byStations", e.byStations)
@@ -609,6 +625,9 @@ object RoutesStore {
             assistantDriver = o.optString("assistantDriver"),
             handoverRole = o.optString("handoverRole"),
             handoverName = o.optString("handoverName"),
+            receiverRole = o.optString("receiverRole"),
+            receiverName = o.optString("receiverName"),
+            certificatePassed = o.optBoolean("certificatePassed"),
             tractionMeters = metersFromJson(o.optJSONArray("tractionMeters") ?: JSONArray(), 4),
             regenMeters = metersFromJson(o.optJSONArray("regenMeters") ?: JSONArray(), 4),
             byStations = o.optBoolean("byStations", true),
