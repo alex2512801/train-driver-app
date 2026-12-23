@@ -1,5 +1,7 @@
 <resources>
-    <style name="Theme.RoutesApp" parent="Theme.MaterialComponents.DayNight.NoActionBar" />
+    <!-- Всегда тёмная: фон экранов чёрный, а в светлой теме телефона текст выпадающих списков
+         ("Серия" и др.) становился чёрным на чёрном. -->
+    <style name="Theme.RoutesApp" parent="Theme.MaterialComponents.NoActionBar" />
 
     <!-- Тот же набор стилей, что в приложении "Ведение поезда" (app/src/main/res/values/themes.xml)
          — чёрный фон, тонкая белая рамка на кнопках (bg_header_toggle), белый моноширинный

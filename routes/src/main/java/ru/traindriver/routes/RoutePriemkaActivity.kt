@@ -12,6 +12,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
+import ru.traindriver.routes.route.ChoiceList
 import ru.traindriver.routes.route.Direction
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.LocomotiveTable
@@ -68,11 +69,11 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         val depotInput = findViewById<EditText>(R.id.rpDepotInput)
         val trainNumberInput = findViewById<EditText>(R.id.rpTrainNumberInput)
         val temperatureInput = findViewById<EditText>(R.id.rpTemperatureInput)
-        val safetyDeviceTypeInput = findViewById<EditText>(R.id.rpSafetyDeviceTypeInput)
+        val safetyDeviceChoice = ChoiceButton(findViewById(R.id.rpSafetyDeviceButton), ChoiceList.SAFETY_DEVICES, draft.safetyDeviceType)
         val safetyDeviceNumberInput = findViewById<EditText>(R.id.rpSafetyDeviceNumberInput)
         val cassetteInput = findViewById<EditText>(R.id.rpCassetteInput)
         val usavpInput = findViewById<EditText>(R.id.rpUsavpInput)
-        val cardNumberInput = findViewById<EditText>(R.id.rpCardNumberInput)
+        val cardChoice = ChoiceButton(findViewById(R.id.rpCardButton), ChoiceList.CARDS, draft.cardNumber)
         val assistantInput = findViewById<EditText>(R.id.rpAssistantInput)
         val handoverRoleInput = findViewById<EditText>(R.id.rpHandoverRoleInput)
         val handoverNameInput = findViewById<EditText>(R.id.rpHandoverNameInput)
@@ -98,11 +99,9 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         depotInput.setText(draft.depotAssignment)
         trainNumberInput.setText(draft.trainNumber)
         temperatureInput.setText(draft.temperatureC)
-        safetyDeviceTypeInput.setText(draft.safetyDeviceType)
         safetyDeviceNumberInput.setText(draft.safetyDeviceNumber)
         cassetteInput.setText(draft.cassetteNumber)
         usavpInput.setText(draft.usavpNumber)
-        cardNumberInput.setText(draft.cardNumber)
         assistantInput.setText(draft.assistantDriver)
         handoverRoleInput.setText(draft.handoverRole)
         handoverNameInput.setText(draft.handoverName)
@@ -206,11 +205,11 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                 depotAssignment = depotInput.text.toString(),
                 trainNumber = trainNumberInput.text.toString(),
                 temperatureC = temperatureInput.text.toString(),
-                safetyDeviceType = safetyDeviceTypeInput.text.toString(),
+                safetyDeviceType = safetyDeviceChoice.value,
                 safetyDeviceNumber = safetyDeviceNumberInput.text.toString(),
                 cassetteNumber = cassetteInput.text.toString(),
                 usavpNumber = usavpInput.text.toString(),
-                cardNumber = cardNumberInput.text.toString(),
+                cardNumber = cardChoice.value,
                 assistantDriver = assistantInput.text.toString(),
                 handoverRole = handoverRoleInput.text.toString(),
                 handoverName = handoverNameInput.text.toString(),
