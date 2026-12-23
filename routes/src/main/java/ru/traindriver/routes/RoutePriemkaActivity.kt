@@ -15,6 +15,7 @@ import android.widget.TextView
 import ru.traindriver.routes.route.ChoiceList
 import ru.traindriver.routes.route.Direction
 import ru.traindriver.routes.route.KeypadEntryActivity
+import ru.traindriver.routes.route.LineStations
 import ru.traindriver.routes.route.LocomotiveTable
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.StationAssetLoader
@@ -33,6 +34,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
     private data class TimeField(val hour: EditText, val minute: EditText)
 
     private var byStations = true
+    private var branch = ""
     private var certificatePassed = false
     private var stationChainageM: Map<String, Double> = emptyMap()
     private var borzyaStationNames: Set<String> = emptySet()
@@ -131,6 +133,11 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
 
         // Маршрут — машинист: "чётно это уже само определяется", считается из откуда/куда.
         byStations = draft.byStations
+        branch = draft.branch
+        findViewById<Button>(R.id.rpBranchButton).setOnClickListener {
+            branch = if (branch == LineStations.BRANCH_SOUTH) LineStations.BRANCH_EAST else LineStations.BRANCH_SOUTH
+            refreshBranchText()
+        }
         fromStationInput = findViewById(R.id.rpFromStationInput)
         toStationInput = findViewById(R.id.rpToStationInput)
         fromKmInput = findViewById(R.id.rpFromKmInput)
@@ -227,7 +234,8 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                 toStation = toStationInput.text.toString(),
                 fromKm = fromKmInput.text.toString(),
                 toKm = toKmInput.text.toString(),
-                direction = currentDirection()
+                direction = currentDirection(),
+                branch = branch
             )
         }
     }
@@ -266,8 +274,12 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
     private fun refreshBranchText() {
         val from = fromStationInput.text.toString()
         val to = toStationInput.text.toString()
+        val farthestKm = listOf(fromKmInput, toKmInput).mapNotNull { it.text.toString().toIntOrNull() }.maxOrNull() ?: 0
+        val branchButton = findViewById<Button>(R.id.rpBranchButton)
+        branchButton.visibility = if (!byStations && farthestKm > LineStations.KM_KARYMSKAYA) View.VISIBLE else View.GONE
+        branchButton.text = "Ветка: ${branch.ifBlank { "выбрать" }}"
         val text = if (!byStations) {
-            "Ветка: —"
+            ""
         } else if (from in borzyaStationNames || to in borzyaStationNames) {
             "Ветка: Юг (Борзя)"
         } else if (from.isNotBlank() || to.isNotBlank()) {

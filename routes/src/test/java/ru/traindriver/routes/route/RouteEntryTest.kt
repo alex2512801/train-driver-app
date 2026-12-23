@@ -37,7 +37,9 @@ class RouteEntryTest {
             temperatureC = "-30", cardNumber = "7",
             receiverRole = "ТЧЭ-5", receiverName = "Петров", certificatePassed = true, direction = Direction.ODD, byStations = false,
             tractionMeters = List(4) { EnergyMeter("$it", "1$it") },
-            stops = listOf(Stop("Хилок", "01:00", "01:20", "нет", "01:05", "01:10")),
+            stops = listOf(Stop("Хилок", "01:00", "01:20", "нет", "01:05", "01:10", true)),
+            tractionMetersOk = false, regenMetersOk = false, metersInHundredths = false, branch = "Юг",
+            speedRestrictions = listOf(SpeedRestriction("6221", "60")),
             tractionLegs = listOf(TractionLeg(TractionLeg.KIND_TOLKACH, "А", "Б", listOf(TractionLocomotive("ВЛ85", "9")))),
             orders = listOf(OrderItem("5", "проезд", listOf("Первый", "Второй"))),
             brakeTests = listOf(BrakeTest("6290", "7", "60")), passengerLeg = true

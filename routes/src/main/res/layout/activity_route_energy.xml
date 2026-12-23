@@ -48,11 +48,14 @@
             android:padding="12dp">
 
             <TextView style="@style/RouteSectionLabel" android:text="ТЯГА" />
+            <Button android:id="@+id/reeTractionOkButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="6dp" android:text="Счётчики исправны" />
             <LinearLayout android:id="@+id/reeTractionContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
 
             <TextView style="@style/RouteSectionLabel" android:text="РЕКУПЕРАЦИЯ" android:layout_marginTop="10dp" />
+            <Button android:id="@+id/reeRegenOkButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="6dp" android:text="Счётчики исправны" />
             <LinearLayout android:id="@+id/reeRegenContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
 
+            <Button android:id="@+id/reeDecimalsButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="6dp" android:text="Последние две цифры — сотые" />
             <TextView android:id="@+id/reeTotalText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:layout_marginTop="6dp" />
 
         </LinearLayout>

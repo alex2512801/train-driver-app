@@ -45,6 +45,7 @@ class ChoiceList(private val key: String?, val title: String, private val builtI
         val HANDOVER_ROLES = ChoiceList("handover_role", "Кто сдал", CREW_ROLES)
         val RECEIVER_ROLES = ChoiceList("handover_role", "Кто принял", CREW_ROLES)
         val ASSISTANTS = ChoiceList("assistant", "Помощник машиниста", emptyList())
+        val SPEEDS = ChoiceList(null, "Скорость, км/ч", SpeedRestriction.SPEEDS)
         val ORDER_SUBJECTS = ChoiceList(
             "order_subject", "На что приказ",
             listOf(

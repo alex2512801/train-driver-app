@@ -7,9 +7,11 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import ru.traindriver.routes.route.EnergyNormTable
 import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.RoutesStore
+import ru.traindriver.routes.route.TripReport
 import ru.traindriver.routes.route.WorkTime
 
 /**
@@ -77,15 +79,7 @@ class RoutesActivity : AppCompatActivity() {
     /** Итог за месяц. Поездки без явки или сдачи в сумму не попадают — их число показано
      *  отдельно, чтобы неполный итог не выглядел полным. */
     private fun monthHeader(month: String, routes: List<RouteEntry>): TextView {
-        val work = routes.mapNotNull { it.workMinutes() }
-        val passenger = routes.mapNotNull { it.passengerMinutes() }
-        val lines = mutableListOf(
-            month.replaceFirstChar { it.uppercase() },
-            "Поездок: ${routes.size}, рабочее время: ${WorkTime.format(work.sum())}"
-        )
-        if (passenger.isNotEmpty()) lines.add("Пассажиром: ${WorkTime.format(passenger.sum())}")
-        val incomplete = routes.size - work.size
-        if (incomplete > 0) lines.add("Без явки или сдачи: $incomplete (не посчитаны)")
+        val lines = listOf(month.replaceFirstChar { it.uppercase() }) + TripReport.month(routes, EnergyNormTable.load(this))
         return TextView(this).apply {
             text = lines.joinToString("\n")
             setTextColor(0xFF5AAADC.toInt())

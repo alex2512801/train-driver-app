@@ -89,7 +89,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="20dp">
+            android:layout_marginBottom="10dp">
             <Button
                 android:id="@+id/reTabJourneyButton"
                 style="@style/MenuButtonHalf"
@@ -104,6 +104,28 @@
                 android:layout_height="72dp"
                 android:layout_marginStart="5dp"
                 android:text="Следование пассажиром" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:layout_marginBottom="10dp">
+            <Button
+                android:id="@+id/reTabRestrictionsButton"
+                style="@style/MenuButtonHalf"
+                android:layout_weight="1"
+                android:layout_height="60dp"
+                android:layout_marginEnd="5dp"
+                android:text="Ограничения скорости" />
+            <Button
+                android:id="@+id/reTabCalcButton"
+                style="@style/MenuButtonHalf"
+                android:layout_weight="1"
+                android:layout_height="60dp"
+                android:layout_marginStart="5dp"
+                android:text="Расчёт" />
         </LinearLayout>
 
         <LinearLayout

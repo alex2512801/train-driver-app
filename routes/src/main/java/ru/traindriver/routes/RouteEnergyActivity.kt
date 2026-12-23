@@ -11,8 +11,11 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
 import ru.traindriver.routes.route.EnergyCheck
 import ru.traindriver.routes.route.EnergyMeter
+import ru.traindriver.routes.route.EnergyNorm
+import ru.traindriver.routes.route.EnergyNormTable
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.RouteDraftStore
+import ru.traindriver.routes.route.RouteEntry
 
 /**
  * Вкладка "Электроэнергия" — см. doc-комментарий в activity_route_energy.xml и в
@@ -25,21 +28,44 @@ class RouteEnergyActivity : KeypadEntryActivity() {
     }
 
     private lateinit var rows: List<MeterRow>
+    private lateinit var draft: RouteEntry
+    private var tractionOk = true
+    private var regenOk = true
+    private var hundredths = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_route_energy)
 
-        val draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
+        draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
+        tractionOk = draft.tractionMetersOk
+        regenOk = draft.regenMetersOk
+        hundredths = draft.metersInHundredths
 
         rows = (1..4).map { addRow(R.id.reeTractionContainer, "\"Тяга\" $it", true, draft.tractionMeters.getOrNull(it - 1)) } +
             (1..4).map { addRow(R.id.reeRegenContainer, "\"Рекуп\" $it", false, draft.regenMeters.getOrNull(it - 1)) }
-        rows.forEach { refreshNote(it) }
-        refreshTotal()
+        findViewById<Button>(R.id.reeTractionOkButton).setOnClickListener { tractionOk = !tractionOk; refreshAll() }
+        findViewById<Button>(R.id.reeRegenOkButton).setOnClickListener { regenOk = !regenOk; refreshAll() }
+        findViewById<Button>(R.id.reeDecimalsButton).setOnClickListener { hundredths = !hundredths; refreshAll() }
+        refreshAll()
         bindKeypad(rows.flatMap { listOf(InputSpec(it.prinyato, MAX_DIGITS), InputSpec(it.sdano, MAX_DIGITS)) })
 
         findViewById<Button>(R.id.reeDoneButton).setOnClickListener { finishWithCheck() }
-        autosave { current -> current.copy(tractionMeters = meters(traction = true), regenMeters = meters(traction = false)) }
+        autosave { withMeters(it) }
+    }
+
+    private fun withMeters(entry: RouteEntry) = entry.copy(
+        tractionMeters = meters(traction = true), regenMeters = meters(traction = false),
+        tractionMetersOk = tractionOk, regenMetersOk = regenOk, metersInHundredths = hundredths
+    )
+
+    private fun refreshAll() {
+        findViewById<Button>(R.id.reeTractionOkButton).text = if (tractionOk) "Счётчики исправны" else "НЕИСПРАВНЫ"
+        findViewById<Button>(R.id.reeRegenOkButton).text = if (regenOk) "Счётчики исправны" else "НЕИСПРАВНЫ"
+        findViewById<Button>(R.id.reeDecimalsButton).text =
+            if (hundredths) "Последние две цифры — сотые" else "Последняя цифра — десятые"
+        rows.forEach { refreshNote(it) }
+        refreshTotal()
     }
 
     private fun meters(traction: Boolean) = rows.filter { it.traction == traction }.map { it.meter() }
@@ -65,7 +91,7 @@ class RouteEnergyActivity : KeypadEntryActivity() {
         val meter = row.meter()
         // Пока показание набирают, оно короче принятого и потому "меньше" — это ещё не ошибка.
         val typing = (row.sdano.isFocused || row.prinyato.isFocused) && meter.sdano.length < meter.prinyato.length
-        val text = if (typing) "" else EnergyCheck.note(meter, row.traction)
+        val text = if (typing) "" else EnergyCheck.note(meter, row.traction, withMeters(draft).meterDivisor)
         row.note.text = text
         row.note.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
         row.note.setTextColor(
@@ -78,8 +104,12 @@ class RouteEnergyActivity : KeypadEntryActivity() {
     }
 
     private fun refreshTotal() {
+        val entry = withMeters(draft)
+        val total = EnergyCheck.total(entry.tractionMeters, if (regenOk) entry.regenMeters else emptyList(), entry.meterDivisor)
+        val result = EnergyNorm.calculate(entry, EnergyNormTable.load(this))
+        val norm = result.norm?.let { "Норма: ${EnergyNorm.number(it)}" } ?: "Нормы нет: ${result.problem}"
         findViewById<TextView>(R.id.reeTotalText).text =
-            "Итого: ${EnergyCheck.total(meters(traction = true), meters(traction = false)) ?: "—"}"
+            listOfNotNull("Итого: ${total ?: "—"}", norm, EnergyNorm.savingText(result)).joinToString("\n")
     }
 
     private fun finishWithCheck() {

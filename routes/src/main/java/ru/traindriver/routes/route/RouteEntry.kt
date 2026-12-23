@@ -22,32 +22,34 @@ data class EnergyMeter(val prinyato: String = "", val sdano: String = "") {
     val isWrong: Boolean get() = (difference ?: 0) < 0
 }
 
-/** Проверка и подсчёт счётчиков. Последние две цифры показания — сотые доли, поэтому расход
- *  делится на 100, как в столбце "сожгли" маршрутного листа. */
+/** Проверка и подсчёт счётчиков. [divisor] — сколько единиц счётчика в одной целой: 100, если
+ *  последние две цифры показания — сотые доли, иначе 10 (столбец "десятичн." таблицы). */
 object EnergyCheck {
     /** Пояснение к счётчику тяги или рекуперации; "" — сказать нечего.
      *  Тяга за поездку обязана накрутить, рекуперацию могли не применять. */
-    fun note(meter: EnergyMeter, traction: Boolean): String {
+    fun note(meter: EnergyMeter, traction: Boolean, divisor: Double = 100.0): String {
         val difference = meter.difference ?: return ""
         return when {
             difference < 0 -> "ошибка: сдано меньше принятого"
             difference == 0L -> if (traction) "не крутит — счётчик неисправен" else "рекуперации не было"
-            else -> (if (traction) "сожгли " else "вернули ") + hundredths(difference)
+            else -> (if (traction) "сожгли " else "вернули ") + EnergyNorm.number(difference / divisor)
         }
     }
 
     /** null, пока есть ошибочный счётчик или не заполнен ни один. */
-    fun total(traction: List<EnergyMeter>, regen: List<EnergyMeter>): String? {
+    fun total(traction: List<EnergyMeter>, regen: List<EnergyMeter>, divisor: Double = 100.0): String? {
         val all = traction + regen
         if (all.any { it.isWrong } || all.all { it.difference == null }) return null
-        val burned = traction.sumOf { it.difference ?: 0 }
-        val returned = regen.sumOf { it.difference ?: 0 }
-        return "тяга ${hundredths(burned)} − рекуперация ${hundredths(returned)} = ${hundredths(burned - returned)}"
+        val burned = traction.sumOf { it.difference ?: 0 } / divisor
+        val returned = regen.sumOf { it.difference ?: 0 } / divisor
+        return "тяга ${EnergyNorm.number(burned)} − рекуперация ${EnergyNorm.number(returned)} = ${EnergyNorm.number(burned - returned)}"
     }
+}
 
-    private fun hundredths(value: Long): String {
-        val abs = kotlin.math.abs(value)
-        return "${if (value < 0) "-" else ""}${abs / 100},${(abs % 100).toString().padStart(2, '0')}"
+/** Одно ограничение скорости: станция или километр и скорость. */
+data class SpeedRestriction(val place: String = "", val speed: String = "") {
+    companion object {
+        val SPEEDS = listOf("15", "25", "40", "50", "60", "70")
     }
 }
 
@@ -63,8 +65,13 @@ data class Stop(
     val departure: String = "",
     val warning: String = "",
     val maneuverStart: String = "",
-    val maneuverEnd: String = ""
-)
+    val maneuverEnd: String = "",
+    /** Принимали на боковой путь (столбец "бок."). */
+    val sideTrack: Boolean = false
+) {
+    /** Стоянка; null, если нет прибытия или отправления (первая и последняя станции). */
+    fun idleMinutes(): Int? = WorkTime.between(arrival, departure)
+}
 
 /** Один локомотив внутри участка следования сплоткой/толкачом/двойной тягой ([TractionLeg]) —
  *  машинист: "указываем электровоз, плюс добавить локомотив... могут там локомотивы
@@ -190,6 +197,10 @@ data class RouteEntry(
     // Электроэнергия
     val tractionMeters: List<EnergyMeter> = List(4) { EnergyMeter() },
     val regenMeters: List<EnergyMeter> = List(4) { EnergyMeter() },
+    val tractionMetersOk: Boolean = true,
+    val regenMetersOk: Boolean = true,
+    /** Последние две цифры счётчиков — сотые доли; иначе последняя цифра — десятые. */
+    val metersInHundredths: Boolean = true,
     // В пути следования
     val byStations: Boolean = true,
     val fromStation: String = "",
@@ -197,7 +208,10 @@ data class RouteEntry(
     val fromKm: String = "",
     val toKm: String = "",
     val direction: Direction = Direction.EVEN,
+    /** Ветка после Карымской, выбранная вручную: нужна, когда вместо станций указаны километры. */
+    val branch: String = "",
     val stops: List<Stop> = emptyList(),
+    val speedRestrictions: List<SpeedRestriction> = emptyList(),
     val kpZahod: String = "",
     val sdachaStart: String = "",
     val sdachaEnd: String = "",
@@ -244,6 +258,34 @@ data class RouteEntry(
     /** Время следования пассажиром: своя явка — своя сдача. В [workMinutes] не входит. */
     fun passengerMinutes(): Int? = if (passengerLeg) WorkTime.between(passYavka, passSdacha) else null
 
+    val meterDivisor: Double get() = if (metersInHundredths) 100.0 else 10.0
+
+    fun startKm(): Int? = LineStations.kmOf(if (byStations) fromStation else fromKm)
+
+    fun endKm(): Int? = LineStations.kmOf(if (byStations) toStation else toKm)
+
+    fun isEven(): Boolean? {
+        val from = startKm() ?: return null
+        val to = endKm() ?: return null
+        return if (from == to) null else to > from
+    }
+
+    /** Ветка по станциям поездки, а если везде километры — выбранная вручную. */
+    fun lineBranch(): String? =
+        ((if (byStations) listOf(fromStation, toStation) else emptyList()) + stops.map { it.place } + speedRestrictions.map { it.place })
+            .firstNotNullOfOrNull { LineStations.branchOf(it) } ?: branch.ifBlank { null }
+
+    fun firstDeparture(): String? = stops.firstOrNull { it.departure.isNotBlank() }?.departure
+
+    fun lastArrival(): String? = stops.lastOrNull { it.arrival.isNotBlank() }?.arrival
+
+    fun idleMinutes(): Int = stops.sumOf { it.idleMinutes() ?: 0 }
+
+    fun maneuverMinutes(): Int = stops.sumOf { WorkTime.between(it.maneuverStart, it.maneuverEnd) ?: 0 }
+
+    /** Поезда, для которых норма считается "резервом". */
+    fun isReserveForNorm(): Boolean = trainNumber.toIntOrNull()?.let { it in 4001..4998 || it in 8901..8998 } ?: false
+
     private fun timesLines(): List<String> {
         fun part(label: String, value: String) = value.takeIf { it.isNotBlank() }?.let { "$label $it" }
         val crew = listOfNotNull(
@@ -273,7 +315,7 @@ data class RouteEntry(
     private fun meterLines(title: String, meters: List<EnergyMeter>, traction: Boolean): List<String> =
         meters.mapIndexedNotNull { i, m ->
             if (m.prinyato.isBlank() && m.sdano.isBlank()) return@mapIndexedNotNull null
-            val note = EnergyCheck.note(m, traction).let { if (it.isEmpty()) "" else "; $it" }
+            val note = EnergyCheck.note(m, traction, meterDivisor).let { if (it.isEmpty()) "" else "; $it" }
             "$title ${i + 1}: принято ${m.prinyato.ifBlank { "—" }}, сдано ${m.sdano.ifBlank { "—" }}$note"
         }
 
@@ -365,7 +407,7 @@ data class RouteEntry(
         lines.addAll(timesLines())
         lines.addAll(meterLines("Тяга", tractionMeters, traction = true))
         lines.addAll(meterLines("Рекуперация", regenMeters, traction = false))
-        EnergyCheck.total(tractionMeters, regenMeters)?.let { lines.add("Итого: $it") }
+        EnergyCheck.total(tractionMeters, if (regenMetersOk) regenMeters else emptyList(), meterDivisor)?.let { lines.add("Итого: $it") }
         if (handoverRole.isNotBlank() || handoverName.isNotBlank()) {
             lines.add("Сдал: ${handoverRole} ${handoverName}".trim())
         }
@@ -381,6 +423,12 @@ data class RouteEntry(
         }
         if (brakeTests.isNotEmpty()) {
             lines.add("Проба тормозов: " + brakeTests.joinToString("; ") { "км ${it.km} пк ${it.pk}, ${it.speed} км/ч" })
+        }
+        val restrictions = speedRestrictions.filter { it.place.isNotBlank() }
+        if (restrictions.isNotEmpty()) {
+            lines.add("Ограничения скорости: " + restrictions.joinToString("; ") { r ->
+                r.place + (if (r.place.toIntOrNull() != null) " км" else "") + " — ${r.speed.ifBlank { "?" }} км/ч"
+            })
         }
         if (assistantDriver.isNotBlank()) lines.add("ТЧПМ $assistantDriver")
         if (orders.isNotEmpty()) {
@@ -403,8 +451,9 @@ data class RouteEntry(
             val place = stop.place.ifBlank { "?" }
             val times = "приб. ${stop.arrival.ifBlank { "—" }}  отпр. ${stop.departure.ifBlank { "—" }}"
             val maneuverPart = if (maneuver) "  манёвры ${stop.maneuverStart.ifBlank { "—" }}-${stop.maneuverEnd.ifBlank { "—" }}" else ""
+            val sidePart = if (stop.sideTrack) "  боковой" else ""
             val warningPart = stop.warning.takeIf { it.isNotBlank() }?.let { "  предупр.: $it" } ?: ""
-            "$prefix$place  $times$maneuverPart$warningPart"
+            "$prefix$place  $times$sidePart$maneuverPart$warningPart"
         }
     }
 
@@ -486,6 +535,7 @@ object RoutesStore {
         put("warning", s.warning)
         put("maneuverStart", s.maneuverStart)
         put("maneuverEnd", s.maneuverEnd)
+        put("sideTrack", s.sideTrack)
     }
 
     private fun stopFromJson(o: JSONObject): Stop = Stop(
@@ -494,7 +544,8 @@ object RoutesStore {
         departure = o.optString("departure"),
         warning = o.optString("warning"),
         maneuverStart = o.optString("maneuverStart"),
-        maneuverEnd = o.optString("maneuverEnd")
+        maneuverEnd = o.optString("maneuverEnd"),
+        sideTrack = o.optBoolean("sideTrack")
     )
 
     private fun locomotiveToJson(l: TractionLocomotive): JSONObject = JSONObject().apply {
@@ -590,6 +641,13 @@ object RoutesStore {
         put("certificatePassed", e.certificatePassed)
         put("tractionMeters", metersToJson(e.tractionMeters))
         put("regenMeters", metersToJson(e.regenMeters))
+        put("tractionMetersOk", e.tractionMetersOk)
+        put("regenMetersOk", e.regenMetersOk)
+        put("metersInHundredths", e.metersInHundredths)
+        put("branch", e.branch)
+        val restrictionsArray = JSONArray()
+        for (r in e.speedRestrictions) restrictionsArray.put(JSONObject().put("place", r.place).put("speed", r.speed))
+        put("speedRestrictions", restrictionsArray)
         put("byStations", e.byStations)
         put("fromStation", e.fromStation)
         put("toStation", e.toStation)
@@ -667,6 +725,14 @@ object RoutesStore {
             certificatePassed = o.optBoolean("certificatePassed"),
             tractionMeters = metersFromJson(o.optJSONArray("tractionMeters") ?: JSONArray(), 4),
             regenMeters = metersFromJson(o.optJSONArray("regenMeters") ?: JSONArray(), 4),
+            tractionMetersOk = o.optBoolean("tractionMetersOk", true),
+            regenMetersOk = o.optBoolean("regenMetersOk", true),
+            metersInHundredths = o.optBoolean("metersInHundredths", true),
+            branch = o.optString("branch"),
+            speedRestrictions = run {
+                val array = o.optJSONArray("speedRestrictions") ?: JSONArray()
+                List(array.length()) { array.getJSONObject(it).let { r -> SpeedRestriction(r.optString("place"), r.optString("speed")) } }
+            },
             byStations = o.optBoolean("byStations", true),
             fromStation = o.optString("fromStation"),
             toStation = o.optString("toStation"),

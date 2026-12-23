@@ -62,6 +62,8 @@ class RouteEntryActivity : AppCompatActivity() {
         findViewById<Button>(R.id.reTabJourneyButton).setOnClickListener { startActivity(Intent(this, RouteJourneyActivity::class.java)) }
         findViewById<Button>(R.id.reTabPassengerButton).setOnClickListener { startActivity(Intent(this, RoutePassengerActivity::class.java)) }
         findViewById<Button>(R.id.reTabSpravkaButton).setOnClickListener { startActivity(Intent(this, RouteSpravkaActivity::class.java)) }
+        findViewById<Button>(R.id.reTabRestrictionsButton).setOnClickListener { startActivity(Intent(this, RouteRestrictionsActivity::class.java)) }
+        findViewById<Button>(R.id.reTabCalcButton).setOnClickListener { startActivity(Intent(this, RouteCalcActivity::class.java)) }
         findViewById<Button>(R.id.reTabPrintButton).setOnClickListener { startActivity(Intent(this, RoutePrintActivity::class.java)) }
 
         findViewById<Button>(R.id.reSaveButton).setOnClickListener { saveAndClose() }

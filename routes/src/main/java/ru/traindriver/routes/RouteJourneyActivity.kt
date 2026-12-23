@@ -33,7 +33,8 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         val idleText: TextView,
         val warning: EditText,
         val maneuverStart: TimeField,
-        val maneuverEnd: TimeField
+        val maneuverEnd: TimeField,
+        var sideTrack: Boolean
     )
 
     private val stopRows = mutableListOf<StopRow>()
@@ -69,7 +70,8 @@ class RouteJourneyActivity : KeypadEntryActivity() {
                         departure = timeString(row.departure),
                         warning = row.warning.text.toString(),
                         maneuverStart = timeString(row.maneuverStart),
-                        maneuverEnd = timeString(row.maneuverEnd)
+                        maneuverEnd = timeString(row.maneuverEnd),
+                        sideTrack = row.sideTrack
                     )
                 }
             )
@@ -94,7 +96,16 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         setTime(departure, saved.departure)
         setTime(maneuverStart, saved.maneuverStart)
         setTime(maneuverEnd, saved.maneuverEnd)
-        val row = StopRow(root, place, arrival, departure, idleText, warning, maneuverStart, maneuverEnd)
+        val row = StopRow(root, place, arrival, departure, idleText, warning, maneuverStart, maneuverEnd, saved.sideTrack)
+        val sideButton = root.findViewById<Button>(R.id.stopSideTrackButton)
+        fun refreshSide() {
+            sideButton.text = if (row.sideTrack) "Боковой: да" else "Боковой: нет"
+        }
+        sideButton.setOnClickListener {
+            row.sideTrack = !row.sideTrack
+            refreshSide()
+        }
+        refreshSide()
         val idleWatcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}

@@ -146,6 +146,7 @@
             </LinearLayout>
 
             <TextView android:id="@+id/rpDirectionText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="12sp" android:layout_marginTop="4dp" android:text="Направление: чётное" />
+            <Button android:id="@+id/rpBranchButton" style="@style/HeaderToggleButton" android:visibility="gone" />
             <TextView android:id="@+id/rpBranchText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#888888" android:textSize="12sp" android:layout_marginBottom="4dp" android:text="Ветка: —" />
 
             <TextView style="@style/RouteSectionLabel" android:text="ЗАВЕРШЕНИЕ" android:layout_marginTop="6dp" />
