@@ -26,7 +26,7 @@ class RoutePassengerActivity : KeypadEntryActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_route_passenger)
 
-        val draft = RouteDraftStore.draft ?: run { finish(); return }
+        val draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
         enabled = draft.passengerLeg
         vehicle = draft.passVehicle
 
@@ -43,10 +43,10 @@ class RoutePassengerActivity : KeypadEntryActivity() {
         trainNumberInput.setText(draft.passTrainNumber)
 
         bindKeypad(listOf(
-            InputSpec(yavka.hour, 2), InputSpec(yavka.minute, 2),
-            InputSpec(sdacha.hour, 2), InputSpec(sdacha.minute, 2),
-            InputSpec(otpr.hour, 2), InputSpec(otpr.minute, 2),
-            InputSpec(prib.hour, 2), InputSpec(prib.minute, 2),
+            InputSpec(yavka.hour, 2, 23), InputSpec(yavka.minute, 2, 59),
+            InputSpec(sdacha.hour, 2, 23), InputSpec(sdacha.minute, 2, 59),
+            InputSpec(otpr.hour, 2, 23), InputSpec(otpr.minute, 2, 59),
+            InputSpec(prib.hour, 2, 23), InputSpec(prib.minute, 2, 59),
             InputSpec(trainNumberInput, 5) { vehicle == RouteEntry.VEHICLE_TRAIN }
         ))
 
@@ -61,8 +61,9 @@ class RoutePassengerActivity : KeypadEntryActivity() {
         refreshEnabledUi()
         refreshVehicleUi()
 
-        findViewById<Button>(R.id.rpaDoneButton).setOnClickListener {
-            RouteDraftStore.draft = draft.copy(
+        findViewById<Button>(R.id.rpaDoneButton).setOnClickListener { finish() }
+        autosave { current ->
+            current.copy(
                 passengerLeg = enabled,
                 passYavka = timeString(yavka),
                 passSdacha = timeString(sdacha),
@@ -71,7 +72,6 @@ class RoutePassengerActivity : KeypadEntryActivity() {
                 passVehicle = vehicle,
                 passTrainNumber = trainNumberInput.text.toString()
             )
-            finish()
         }
     }
 

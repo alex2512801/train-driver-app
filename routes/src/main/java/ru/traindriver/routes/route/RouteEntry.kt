@@ -1,9 +1,12 @@
 package ru.traindriver.routes.route
 
 import android.content.Context
+import android.util.AtomicFile
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -191,6 +194,48 @@ data class RouteEntry(
         return LocomotiveTable.lengthMeters(locoSeries, condLengthValue)
     }
 
+    /** Рабочее время поездки: явка — сдача окончательная. */
+    fun workMinutes(): Int? = WorkTime.between(yavka, sdachaFinal)
+
+    /** Время следования пассажиром: своя явка — своя сдача. В [workMinutes] не входит. */
+    fun passengerMinutes(): Int? = if (passengerLeg) WorkTime.between(passYavka, passSdacha) else null
+
+    private fun timesLines(): List<String> {
+        fun part(label: String, value: String) = value.takeIf { it.isNotBlank() }?.let { "$label $it" }
+        val crew = listOfNotNull(
+            part("явка", yavka), part("сдача пред. бригады", sdachaPrevCrew),
+            priemkaStart.takeIf { it.isNotBlank() || priemkaEnd.isNotBlank() }
+                ?.let { "приёмка ${it.ifBlank { "—" }}-${priemkaEnd.ifBlank { "—" }}" },
+            part("выход КП", kpVyhod), part("заход КП", kpZahod),
+            sdachaStart.takeIf { it.isNotBlank() || sdachaEnd.isNotBlank() }
+                ?.let { "сдача эл-за ${it.ifBlank { "—" }}-${sdachaEnd.ifBlank { "—" }}" },
+            part("сдача", sdachaFinal)
+        )
+        val result = mutableListOf<String>()
+        if (crew.isNotEmpty()) result.add("Время: " + crew.joinToString("; "))
+        workMinutes()?.let { result.add("Рабочее время: ${WorkTime.format(it)}") }
+        if (passengerLeg) {
+            val vehicle = if (passVehicle == VEHICLE_TRAIN) "поезд №${passTrainNumber.ifBlank { "?" }}" else passVehicle
+            val passenger = listOfNotNull(
+                vehicle, part("явка", passYavka), part("отпр.", passOtpravlenie),
+                part("приб.", passPribytie), part("сдача", passSdacha),
+                passengerMinutes()?.let { "всего ${WorkTime.format(it)}" }
+            )
+            result.add("Пассажиром: " + passenger.joinToString("; "))
+        }
+        return result
+    }
+
+    private fun meterLines(title: String, meters: List<EnergyMeter>): List<String> =
+        meters.mapIndexedNotNull { i, m ->
+            if (m.prinyato.isBlank() && m.sdano.isBlank()) return@mapIndexedNotNull null
+            val from = m.prinyato.toLongOrNull()
+            val to = m.sdano.toLongOrNull()
+            // Сдано меньше принятого — опечатка или переход счётчика через ноль: разницу не выдумываем.
+            val diff = if (from != null && to != null && to >= from) "; разница ${to - from}" else ""
+            "$title ${i + 1}: принято ${m.prinyato.ifBlank { "—" }}, сдано ${m.sdano.ifBlank { "—" }}$diff"
+        }
+
     /** Расчётное число вагонов — машинист: "сколько это в грузовых вагонах, сколько в
      *  пассажирских" — грузовые считаются по осям (оси÷4), пассажирские по длине (длина÷25),
      *  как в настоящем маршрутном листе (формулы E9/F9). */
@@ -263,6 +308,9 @@ data class RouteEntry(
         if (devicePart.isNotBlank()) lines.add(devicePart)
         lines.add("Поезд №${trainNumber.ifBlank { "?" }}; вес нт/бр: ${nettoT.ifBlank { "?" }}/${bruttoT.ifBlank { "?" }}; осей ${axles.ifBlank { "?" }}; усл. дл. ${condLength.ifBlank { "?" }}" +
             (lengthMeters()?.let { " (${trimPrintNum(it)} м)" } ?: ""))
+        lines.addAll(timesLines())
+        lines.addAll(meterLines("Тяга", tractionMeters))
+        lines.addAll(meterLines("Рекуперация", regenMeters))
         if (handoverRole.isNotBlank() || handoverName.isNotBlank()) {
             lines.add("Сдал: ${handoverRole} ${handoverName}".trim())
         }
@@ -324,12 +372,12 @@ data class RouteEntry(
 object RoutesStore {
     private const val FILE_NAME = "routes.json"
 
-    private fun file(context: Context) = File(context.filesDir, FILE_NAME)
+    private fun file(context: Context) = AtomicFile(File(context.filesDir, FILE_NAME))
 
     fun loadAll(context: Context): List<RouteEntry> {
         val f = file(context)
-        if (!f.exists()) return emptyList()
-        val array = JSONArray(f.readText(Charsets.UTF_8))
+        if (!f.baseFile.exists()) return emptyList()
+        val array = JSONArray(f.readFully().toString(Charsets.UTF_8))
         return buildList(array.length()) {
             for (i in 0 until array.length()) add(fromJson(array.getJSONObject(i)))
         }.sortedByDescending { it.dateMillis }
@@ -351,7 +399,7 @@ object RoutesStore {
     private fun writeAll(context: Context, list: List<RouteEntry>) {
         val array = JSONArray()
         for (e in list) array.put(toJson(e))
-        file(context).writeText(array.toString(), Charsets.UTF_8)
+        file(context).writeText(array.toString())
     }
 
     private fun meterToJson(m: EnergyMeter): JSONObject = JSONObject().apply {
@@ -454,7 +502,7 @@ object RoutesStore {
     private fun brakeTestFromJson(o: JSONObject): BrakeTest =
         BrakeTest(o.optString("km"), o.optString("pk"), o.optString("speed"))
 
-    private fun toJson(e: RouteEntry): JSONObject = JSONObject().apply {
+    internal fun toJson(e: RouteEntry): JSONObject = JSONObject().apply {
         put("id", e.id)
         put("dateMillis", e.dateMillis)
         put("routeNumber", e.routeNumber)
@@ -523,7 +571,7 @@ object RoutesStore {
         put("dokDecoding", e.dokDecoding)
     }
 
-    private fun fromJson(o: JSONObject): RouteEntry {
+    internal fun fromJson(o: JSONObject): RouteEntry {
         val stopsArray = o.optJSONArray("stops") ?: JSONArray()
         val stops = buildList(stopsArray.length()) {
             for (i in 0 until stopsArray.length()) add(stopFromJson(stopsArray.getJSONObject(i)))
@@ -606,12 +654,70 @@ object RoutesStore {
 }
 
 /**
- * Черновик записи, пока машинист переходит между вкладками "Нового маршрута" — каждая вкладка
- * читает и дописывает именно в этот объект, а не сохраняет в RoutesStore напрямую; в
- * RoutesStore запись попадает только по кнопке "Сохранить" на хабе (RouteEntryActivity).
- * Простой in-memory объект на время навигации между экранами одного процесса, не
- * SharedPreferences.
+ * Черновик записи, пока машинист переходит между вкладками "Нового маршрута". В RoutesStore
+ * запись попадает только по "Сохранить" на хабе (RouteEntryActivity), но изменённый черновик
+ * сразу пишется и в отдельный файл: поездка длится часами, телефон за это время может выгрузить
+ * приложение или разрядиться.
  */
 object RouteDraftStore {
+    private const val FILE_NAME = "draft.json"
+
     var draft: RouteEntry? = null
+        private set
+    private var original: RouteEntry? = null
+
+    val hasChanges: Boolean get() = draft != original
+
+    private fun file(context: Context) = AtomicFile(File(context.filesDir, FILE_NAME))
+
+    fun open(entry: RouteEntry) {
+        original = entry
+        draft = entry
+    }
+
+    fun update(context: Context, entry: RouteEntry) {
+        if (entry == draft) return
+        draft = entry
+        if (hasChanges) file(context).writeText(RoutesStore.toJson(entry).toString()) else file(context).delete()
+    }
+
+    /** Несохранённый черновик с диска — null, если его нет. */
+    fun pending(context: Context): RouteEntry? {
+        val f = file(context)
+        if (!f.baseFile.exists()) return null
+        return try {
+            RoutesStore.fromJson(JSONObject(f.readFully().toString(Charsets.UTF_8)))
+        } catch (e: JSONException) {
+            null
+        }
+    }
+
+    /** Черновик из памяти, а если приложение было выгружено — с диска. */
+    fun currentOrRestore(context: Context): RouteEntry? {
+        if (draft == null) {
+            pending(context)?.let {
+                original = RoutesStore.find(context, it.id)
+                draft = it
+            }
+        }
+        return draft
+    }
+
+    fun close(context: Context) {
+        draft = null
+        original = null
+        file(context).delete()
+    }
+}
+
+/** Запись целиком или никак: при сбое посреди записи остаётся прежний файл. */
+private fun AtomicFile.writeText(text: String) {
+    val stream = startWrite()
+    try {
+        stream.write(text.toByteArray(Charsets.UTF_8))
+        finishWrite(stream)
+    } catch (e: IOException) {
+        failWrite(stream)
+        throw e
+    }
 }

@@ -22,7 +22,7 @@ class RouteEnergyActivity : KeypadEntryActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_route_energy)
 
-        val draft = RouteDraftStore.draft ?: run { finish(); return }
+        val draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
 
         val tractionFields = (1..4).map { i ->
             inflateMeterRow(R.id.reeTractionContainer, "\"Тяга\" $i") to draft.tractionMeters.getOrElse(i - 1) { EnergyMeter() }
@@ -40,12 +40,12 @@ class RouteEnergyActivity : KeypadEntryActivity() {
         }
         bindKeypad(allInputs)
 
-        findViewById<Button>(R.id.reeDoneButton).setOnClickListener {
-            RouteDraftStore.draft = draft.copy(
+        findViewById<Button>(R.id.reeDoneButton).setOnClickListener { finish() }
+        autosave { current ->
+            current.copy(
                 tractionMeters = tractionFields.map { (fields, _) -> EnergyMeter(fields.prinyato.text.toString(), fields.sdano.text.toString()) },
                 regenMeters = regenFields.map { (fields, _) -> EnergyMeter(fields.prinyato.text.toString(), fields.sdano.text.toString()) }
             )
-            finish()
         }
     }
 

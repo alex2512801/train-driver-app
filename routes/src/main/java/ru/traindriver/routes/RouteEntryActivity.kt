@@ -6,6 +6,8 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
+import androidx.activity.addCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -29,9 +31,9 @@ class RouteEntryActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_ROUTE_ID = "route_id"
+        const val EXTRA_RESUME_DRAFT = "resume_draft"
     }
 
-    private var routeId: Long? = null
     private val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale("ru"))
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,17 +42,11 @@ class RouteEntryActivity : AppCompatActivity() {
         setContentView(R.layout.activity_route_entry)
         hideSystemUi()
 
-        routeId = intent.getLongExtra(EXTRA_ROUTE_ID, -1L).takeIf { it != -1L }
+        openDraft(savedInstanceState != null || intent.getBooleanExtra(EXTRA_RESUME_DRAFT, false))
+        val draft = RouteDraftStore.draft ?: run { finish(); return }
 
-        // onCreate выполняется только один раз за время жизни хаба — переходы на вкладки и
-        // обратно возвращаются через onResume, а не пересоздают эту Activity (ориентация
-        // зафиксирована, поворот её тоже не пересоздаёт), так что черновик достаточно
-        // инициализировать здесь один раз.
-        RouteDraftStore.draft = routeId?.let { RoutesStore.find(this, it) }
-            ?: RouteEntry(id = System.currentTimeMillis(), dateMillis = System.currentTimeMillis())
-
-        if (routeId != null) {
-            findViewById<TextView>(R.id.reHeaderText).text = "Маршрут от ${dateFormat.format(RouteDraftStore.draft!!.dateMillis)}"
+        if (RoutesStore.find(this, draft.id) != null) {
+            findViewById<TextView>(R.id.reHeaderText).text = "Маршрут от ${dateFormat.format(draft.dateMillis)}"
             findViewById<Button>(R.id.reDeleteButton).visibility = View.VISIBLE
         }
 
@@ -59,7 +55,7 @@ class RouteEntryActivity : AppCompatActivity() {
         findViewById<Button>(R.id.reDatePrev).setOnClickListener { shiftDate(-1) }
         findViewById<Button>(R.id.reDateNext).setOnClickListener { shiftDate(1) }
         findViewById<Button>(R.id.reDateToday).setOnClickListener {
-            RouteDraftStore.draft = RouteDraftStore.draft?.copy(dateMillis = System.currentTimeMillis())
+            RouteDraftStore.draft?.let { RouteDraftStore.update(this, it.copy(dateMillis = System.currentTimeMillis())) }
             refreshDateText()
         }
 
@@ -70,20 +66,63 @@ class RouteEntryActivity : AppCompatActivity() {
         findViewById<Button>(R.id.reTabSpravkaButton).setOnClickListener { startActivity(Intent(this, RouteSpravkaActivity::class.java)) }
         findViewById<Button>(R.id.reTabPrintButton).setOnClickListener { startActivity(Intent(this, RoutePrintActivity::class.java)) }
 
-        findViewById<Button>(R.id.reSaveButton).setOnClickListener {
-            RouteDraftStore.draft?.let { RoutesStore.save(this, it) }
-            RouteDraftStore.draft = null
-            finish()
+        findViewById<Button>(R.id.reSaveButton).setOnClickListener { saveAndClose() }
+        findViewById<Button>(R.id.reDeleteButton).setOnClickListener { confirmDelete() }
+        findViewById<Button>(R.id.reCloseButton).setOnClickListener { closeWithCheck() }
+        onBackPressedDispatcher.addCallback(this) { closeWithCheck() }
+    }
+
+    /** [resume] — вернуться к начатому черновику (в том числе когда система выгрузила
+     *  приложение и экран создаётся заново). Иначе открывается запись из списка или новая, а
+     *  чужой несохранённый черновик сначала уходит в список, чтобы не пропасть. */
+    private fun openDraft(resume: Boolean) {
+        if (resume && RouteDraftStore.currentOrRestore(this) != null) return
+        val routeId = intent.getLongExtra(EXTRA_ROUTE_ID, -1L).takeIf { it != -1L }
+        val pending = RouteDraftStore.pending(this)
+        if (pending != null && pending.id != routeId) RoutesStore.save(this, pending)
+        if (pending != null && pending.id == routeId) {
+            RouteDraftStore.currentOrRestore(this)
+            return
         }
-        findViewById<Button>(R.id.reDeleteButton).setOnClickListener {
-            routeId?.let { RoutesStore.delete(this, it) }
-            RouteDraftStore.draft = null
+        RouteDraftStore.close(this)
+        val now = System.currentTimeMillis()
+        RouteDraftStore.open(routeId?.let { RoutesStore.find(this, it) } ?: RouteEntry(id = now, dateMillis = now))
+    }
+
+    private fun saveAndClose() {
+        RouteDraftStore.draft?.let { RoutesStore.save(this, it) }
+        RouteDraftStore.close(this)
+        finish()
+    }
+
+    private fun closeWithCheck() {
+        if (!RouteDraftStore.hasChanges) {
+            RouteDraftStore.close(this)
             finish()
+            return
         }
-        findViewById<Button>(R.id.reCloseButton).setOnClickListener {
-            RouteDraftStore.draft = null
-            finish()
-        }
+        AlertDialog.Builder(this)
+            .setMessage("Сохранить изменения в маршруте?")
+            .setPositiveButton("Сохранить") { _, _ -> saveAndClose() }
+            .setNegativeButton("Не сохранять") { _, _ ->
+                RouteDraftStore.close(this)
+                finish()
+            }
+            .setNeutralButton("Отмена", null)
+            .show()
+    }
+
+    private fun confirmDelete() {
+        val draft = RouteDraftStore.draft ?: return
+        AlertDialog.Builder(this)
+            .setMessage("Удалить маршрут от ${dateFormat.format(draft.dateMillis)}? Вернуть его будет нельзя.")
+            .setPositiveButton("Удалить") { _, _ ->
+                RoutesStore.delete(this, draft.id)
+                RouteDraftStore.close(this)
+                finish()
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
     }
 
     private fun refreshDateText() {
@@ -95,13 +134,8 @@ class RouteEntryActivity : AppCompatActivity() {
         val cal = Calendar.getInstance()
         cal.timeInMillis = draft.dateMillis
         cal.add(Calendar.DAY_OF_MONTH, days)
-        RouteDraftStore.draft = draft.copy(dateMillis = cal.timeInMillis)
+        RouteDraftStore.update(this, draft.copy(dateMillis = cal.timeInMillis))
         refreshDateText()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        if (isFinishing) RouteDraftStore.draft = null
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

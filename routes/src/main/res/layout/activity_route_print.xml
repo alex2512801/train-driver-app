@@ -82,6 +82,7 @@
         android:gravity="center"
         android:padding="8dp">
         <Button android:id="@+id/printCopyButton" style="@style/HeaderToggleButton" android:layout_margin="6dp" android:text="КОПИРОВАТЬ" />
+        <Button android:id="@+id/printPaperButton" style="@style/HeaderToggleButton" android:layout_margin="6dp" android:text="ПЕЧАТЬ / PDF" />
         <Button android:id="@+id/printDoneButton" style="@style/HeaderToggleButton" android:layout_margin="6dp" android:text="ГОТОВО" />
     </LinearLayout>
 

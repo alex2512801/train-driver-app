@@ -43,7 +43,7 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_route_journey)
 
-        val draft = RouteDraftStore.draft ?: run { finish(); return }
+        val draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
 
         val allStations = StationAssetLoader.loadStations(this) +
             StationAssetLoader.loadStations(this, "track_stations_borzya.json")
@@ -59,8 +59,9 @@ class RouteJourneyActivity : KeypadEntryActivity() {
 
         rebindKeypad()
 
-        findViewById<Button>(R.id.rjDoneButton).setOnClickListener {
-            RouteDraftStore.draft = draft.copy(
+        findViewById<Button>(R.id.rjDoneButton).setOnClickListener { finish() }
+        autosave { current ->
+            current.copy(
                 stops = stopRows.map { row ->
                     Stop(
                         place = row.place.text.toString(),
@@ -72,7 +73,6 @@ class RouteJourneyActivity : KeypadEntryActivity() {
                     )
                 }
             )
-            finish()
         }
     }
 
@@ -136,14 +136,14 @@ class RouteJourneyActivity : KeypadEntryActivity() {
     private fun rebindKeypad() {
         val specs = mutableListOf<InputSpec>()
         for (row in stopRows) {
-            specs.add(InputSpec(row.arrival.hour, 2))
-            specs.add(InputSpec(row.arrival.minute, 2))
-            specs.add(InputSpec(row.departure.hour, 2))
-            specs.add(InputSpec(row.departure.minute, 2))
-            specs.add(InputSpec(row.maneuverStart.hour, 2))
-            specs.add(InputSpec(row.maneuverStart.minute, 2))
-            specs.add(InputSpec(row.maneuverEnd.hour, 2))
-            specs.add(InputSpec(row.maneuverEnd.minute, 2))
+            specs.add(InputSpec(row.arrival.hour, 2, 23))
+            specs.add(InputSpec(row.arrival.minute, 2, 59))
+            specs.add(InputSpec(row.departure.hour, 2, 23))
+            specs.add(InputSpec(row.departure.minute, 2, 59))
+            specs.add(InputSpec(row.maneuverStart.hour, 2, 23))
+            specs.add(InputSpec(row.maneuverStart.minute, 2, 59))
+            specs.add(InputSpec(row.maneuverEnd.hour, 2, 23))
+            specs.add(InputSpec(row.maneuverEnd.minute, 2, 59))
         }
         bindKeypad(specs)
     }

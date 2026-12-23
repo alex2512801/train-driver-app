@@ -22,7 +22,29 @@ import ru.traindriver.routes.R
  */
 abstract class KeypadEntryActivity : AppCompatActivity() {
 
-    data class InputSpec(val view: EditText, val maxLength: Int, val isVisible: () -> Boolean = { true })
+    /** [maxValue] — цифра, с которой число стало бы больше, не вводится (часы 23, минуты 59). */
+    data class InputSpec(
+        val view: EditText,
+        val maxLength: Int,
+        val maxValue: Int? = null,
+        val isVisible: () -> Boolean = { true }
+    )
+
+    private var collectForm: ((RouteEntry) -> RouteEntry)? = null
+
+    /** Как перенести поля экрана в черновик. Вызывается на каждом onPause — «Готово», «Назад»,
+     *  сворачивание, звонок, — чтобы введённое не терялось. */
+    protected fun autosave(collect: (RouteEntry) -> RouteEntry) {
+        collectForm = collect
+    }
+
+    override fun onPause() {
+        super.onPause()
+        val collect = collectForm ?: return
+        val draft = RouteDraftStore.draft ?: return
+        RouteDraftStore.update(this, collect(draft))
+    }
+
 
     private var allSpecs: List<InputSpec> = emptyList()
     private var activeIndex = 0
@@ -104,7 +126,14 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
         if (inputs.isEmpty()) return
         activeIndex = activeIndex.coerceIn(0, inputs.lastIndex)
         val spec = inputs[activeIndex]
-        val (lo, hi) = selectionRange(spec.view)
+        var (lo, hi) = selectionRange(spec.view)
+        // Поле уже заполнено — новая цифра начинает его заново, а не удлиняет сверх нормы.
+        if (spec.view.text.length - (hi - lo) + digit.length > spec.maxLength) {
+            lo = 0
+            hi = spec.view.text.length
+        }
+        val candidate = spec.view.text.toString().replaceRange(lo, hi, digit)
+        if (spec.maxValue != null && (candidate.toIntOrNull() ?: 0) > spec.maxValue) return
         spec.view.text.replace(lo, hi, digit)
         spec.view.setSelection((lo + digit.length).coerceAtMost(spec.view.text.length))
         if (spec.view.text.length >= spec.maxLength && activeIndex < inputs.lastIndex) {

@@ -46,7 +46,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_route_priemka)
 
-        val draft = RouteDraftStore.draft ?: run { finish(); return }
+        val draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
 
         val yavka = inflateTimeRow(R.id.rpYavkaRow, "Явка")
         val priemkaStart = inflateTimeRow(R.id.rpPriemkaStartRow, "Начало приёмки эл-за")
@@ -77,7 +77,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         val handoverRoleInput = findViewById<EditText>(R.id.rpHandoverRoleInput)
         val handoverNameInput = findViewById<EditText>(R.id.rpHandoverNameInput)
 
-        val seriesNames = LocomotiveTable.SERIES
+        val seriesNames = listOf(LocomotiveTable.NOT_SELECTED) + LocomotiveTable.SERIES
         seriesSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, seriesNames)
 
         setTime(yavka, draft.yavka)
@@ -163,15 +163,15 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         refreshLengthUi()
 
         bindKeypad(listOf(
-            InputSpec(yavka.hour, 2), InputSpec(yavka.minute, 2),
-            InputSpec(priemkaStart.hour, 2), InputSpec(priemkaStart.minute, 2),
-            InputSpec(priemkaEnd.hour, 2), InputSpec(priemkaEnd.minute, 2),
-            InputSpec(sdachaPrevCrew.hour, 2), InputSpec(sdachaPrevCrew.minute, 2),
-            InputSpec(kpVyhod.hour, 2), InputSpec(kpVyhod.minute, 2),
-            InputSpec(kpZahod.hour, 2), InputSpec(kpZahod.minute, 2),
-            InputSpec(sdachaStart.hour, 2), InputSpec(sdachaStart.minute, 2),
-            InputSpec(sdachaEnd.hour, 2), InputSpec(sdachaEnd.minute, 2),
-            InputSpec(sdachaFinal.hour, 2), InputSpec(sdachaFinal.minute, 2),
+            InputSpec(yavka.hour, 2, 23), InputSpec(yavka.minute, 2, 59),
+            InputSpec(priemkaStart.hour, 2, 23), InputSpec(priemkaStart.minute, 2, 59),
+            InputSpec(priemkaEnd.hour, 2, 23), InputSpec(priemkaEnd.minute, 2, 59),
+            InputSpec(sdachaPrevCrew.hour, 2, 23), InputSpec(sdachaPrevCrew.minute, 2, 59),
+            InputSpec(kpVyhod.hour, 2, 23), InputSpec(kpVyhod.minute, 2, 59),
+            InputSpec(kpZahod.hour, 2, 23), InputSpec(kpZahod.minute, 2, 59),
+            InputSpec(sdachaStart.hour, 2, 23), InputSpec(sdachaStart.minute, 2, 59),
+            InputSpec(sdachaEnd.hour, 2, 23), InputSpec(sdachaEnd.minute, 2, 59),
+            InputSpec(sdachaFinal.hour, 2, 23), InputSpec(sdachaFinal.minute, 2, 59),
             InputSpec(locoNumberInput, 5),
             InputSpec(bruttoInput, 5),
             InputSpec(nettoInput, 5),
@@ -184,8 +184,9 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
             InputSpec(fromKmInput, 4) { !byStations }, InputSpec(toKmInput, 4) { !byStations }
         ))
 
-        findViewById<Button>(R.id.rpDoneButton).setOnClickListener {
-            RouteDraftStore.draft = draft.copy(
+        findViewById<Button>(R.id.rpDoneButton).setOnClickListener { finish() }
+        autosave { current ->
+            current.copy(
                 routeNumber = routeNumberInput.text.toString(),
                 yavka = timeString(yavka),
                 priemkaStart = timeString(priemkaStart),
@@ -197,7 +198,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                 sdachaEnd = timeString(sdachaEnd),
                 sdachaFinal = timeString(sdachaFinal),
                 locoNumber = locoNumberInput.text.toString(),
-                locoSeries = (seriesSpinner.selectedItem as? String) ?: "",
+                locoSeries = LocomotiveTable.selectedSeries(seriesSpinner.selectedItem),
                 bruttoT = bruttoInput.text.toString(),
                 nettoT = nettoInput.text.toString(),
                 axles = axlesInput.text.toString(),
@@ -220,7 +221,6 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                 toKm = toKmInput.text.toString(),
                 direction = currentDirection()
             )
-            finish()
         }
     }
 

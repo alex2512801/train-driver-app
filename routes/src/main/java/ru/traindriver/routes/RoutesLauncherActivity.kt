@@ -4,7 +4,9 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import ru.traindriver.routes.route.RouteDraftStore
 
 /**
  * Стартовый экран приложения "Маршруты" — машинист попросил разделить его с "Ведением поезда"
@@ -20,12 +22,27 @@ class RoutesLauncherActivity : AppCompatActivity() {
         setContentView(R.layout.activity_routes_launcher)
         hideSystemUi()
 
-        findViewById<Button>(R.id.rlNewRouteButton).setOnClickListener {
-            startActivity(Intent(this, RouteEntryActivity::class.java))
-        }
+        findViewById<Button>(R.id.rlNewRouteButton).setOnClickListener { openNewRoute() }
         findViewById<Button>(R.id.rlRoutesButton).setOnClickListener {
             startActivity(Intent(this, RoutesActivity::class.java))
         }
+    }
+
+    private fun openNewRoute() {
+        val intent = Intent(this, RouteEntryActivity::class.java)
+        val pending = RouteDraftStore.pending(this)
+        if (pending == null) {
+            startActivity(intent)
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Есть незаконченный маршрут")
+            .setMessage(pending.summary() + "\n\nЕсли начать новый, этот сохранится в списке «Маршруты».")
+            .setPositiveButton("Продолжить") { _, _ ->
+                startActivity(intent.putExtra(RouteEntryActivity.EXTRA_RESUME_DRAFT, true))
+            }
+            .setNegativeButton("Начать новый") { _, _ -> startActivity(intent) }
+            .show()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

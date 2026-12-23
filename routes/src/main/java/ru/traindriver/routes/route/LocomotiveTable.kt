@@ -4,6 +4,11 @@ package ru.traindriver.routes.route
  *  строка 2, заголовки таблицы плотности поезда) — это РЕАЛЬНЫЕ серии, которыми он пользуется
  *  в этом приложении, не список из "Ведение поезда" (там другая задача — вес/длина состава). */
 object LocomotiveTable {
+    /** Первая строка выбора серии: пока машинист не выбрал сам, серия остаётся пустой. */
+    const val NOT_SELECTED = "—"
+
+    fun selectedSeries(item: Any?): String = (item as? String)?.takeIf { it != NOT_SELECTED } ?: ""
+
     val SERIES: List<String> = listOf(
         "ЭП1",
         "ЭП1М",

@@ -81,7 +81,7 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_route_spravka)
 
-        val draft = RouteDraftStore.draft ?: run { finish(); return }
+        val draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
 
         handBrakeAxlesInput = findViewById<EditText>(R.id.rsHandBrakeAxlesInput).apply { setText(draft.requiredHandBrakeAxles) }
         densityFact2Input = findViewById<EditText>(R.id.rsDensityFact2Input).apply { setText(draft.densityFact2) }
@@ -132,8 +132,9 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
 
         rebindKeypad()
 
-        findViewById<Button>(R.id.rsDoneButton).setOnClickListener {
-            val updated = draft.copy(
+        findViewById<Button>(R.id.rsDoneButton).setOnClickListener { finish() }
+        autosave { current ->
+            current.copy(
                 tractionLegs = tractionRows.map { row ->
                     TractionLeg(
                         kind = (row.kindSpinner.selectedItem as? String) ?: TractionLeg.KIND_SPLOTKA,
@@ -141,7 +142,7 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
                         to = row.to.text.toString(),
                         locomotives = row.locomotives.map { loco ->
                             TractionLocomotive(
-                                series = (loco.seriesSpinner.selectedItem as? String) ?: "",
+                                series = LocomotiveTable.selectedSeries(loco.seriesSpinner.selectedItem),
                                 number = loco.number.text.toString()
                             )
                         }
@@ -168,8 +169,6 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
                 autopilotPercent = autopilotInput.text.toString(),
                 dokDecoding = dokInput.text.toString()
             )
-            RouteDraftStore.draft = updated
-            finish()
         }
     }
 
@@ -203,8 +202,8 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         val root = LayoutInflater.from(this).inflate(R.layout.row_traction_locomotive, leg.locomotivesContainer, false)
         leg.locomotivesContainer.addView(root)
         val seriesSpinner = root.findViewById<Spinner>(R.id.tlocSeriesSpinner)
-        seriesSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, LocomotiveTable.SERIES)
-        seriesSpinner.setSelection(LocomotiveTable.SERIES.indexOf(saved.series).coerceAtLeast(0))
+        seriesSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listOf(LocomotiveTable.NOT_SELECTED) + LocomotiveTable.SERIES)
+        seriesSpinner.setSelection(LocomotiveTable.SERIES.indexOf(saved.series) + 1)
         val number = root.findViewById<EditText>(R.id.tlocNumber).apply { setText(saved.number) }
         val locoRow = LocomotiveRow(root, seriesSpinner, number)
         root.findViewById<Button>(R.id.tlocRemoveButton).setOnClickListener {

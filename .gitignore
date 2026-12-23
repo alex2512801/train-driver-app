@@ -9,5 +9,6 @@
 .cxx
 *.apk
 app/build/
+routes/build/
 __pycache__/
 *.pyc

@@ -9,7 +9,9 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import java.text.SimpleDateFormat
 import java.util.Locale
+import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.RoutesStore
+import ru.traindriver.routes.route.WorkTime
 
 /**
  * "Маршруты" — один из двух экранов стартового меню приложения (RoutesLauncherActivity, рядом
@@ -21,6 +23,7 @@ import ru.traindriver.routes.route.RoutesStore
 class RoutesActivity : AppCompatActivity() {
 
     private val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale("ru"))
+    private val monthFormat = SimpleDateFormat("LLLL yyyy", Locale("ru"))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,9 +45,16 @@ class RoutesActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.routesEmptyText).visibility =
             if (routes.isEmpty()) View.VISIBLE else View.GONE
 
+        var month = ""
         for (route in routes) {
+            val routeMonth = monthFormat.format(route.dateMillis)
+            if (routeMonth != month) {
+                month = routeMonth
+                container.addView(monthHeader(month, routes.filter { monthFormat.format(it.dateMillis) == month }))
+            }
             val row = TextView(this).apply {
-                text = "${dateFormat.format(route.dateMillis)} — ${route.summary()}"
+                text = "${dateFormat.format(route.dateMillis)} — ${route.summary()}" +
+                    (route.workMinutes()?.let { "\nРабочее время: ${WorkTime.format(it)}" } ?: "")
                 setTextColor(0xFFFFFFFF.toInt())
                 typeface = android.graphics.Typeface.MONOSPACE
                 textSize = 15f
@@ -62,6 +72,27 @@ class RoutesActivity : AppCompatActivity() {
             )
             params.bottomMargin = 10
             container.addView(row, params)
+        }
+    }
+
+    /** Итог за месяц. Поездки без явки или сдачи в сумму не попадают — их число показано
+     *  отдельно, чтобы неполный итог не выглядел полным. */
+    private fun monthHeader(month: String, routes: List<RouteEntry>): TextView {
+        val work = routes.mapNotNull { it.workMinutes() }
+        val passenger = routes.mapNotNull { it.passengerMinutes() }
+        val lines = mutableListOf(
+            month.replaceFirstChar { it.uppercase() },
+            "Поездок: ${routes.size}, рабочее время: ${WorkTime.format(work.sum())}"
+        )
+        if (passenger.isNotEmpty()) lines.add("Пассажиром: ${WorkTime.format(passenger.sum())}")
+        val incomplete = routes.size - work.size
+        if (incomplete > 0) lines.add("Без явки или сдачи: $incomplete (не посчитаны)")
+        return TextView(this).apply {
+            text = lines.joinToString("\n")
+            setTextColor(0xFF5AAADC.toInt())
+            typeface = android.graphics.Typeface.MONOSPACE
+            textSize = 14f
+            setPadding(12, 24, 12, 14)
         }
     }
 
