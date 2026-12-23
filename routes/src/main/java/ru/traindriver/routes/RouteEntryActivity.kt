@@ -9,9 +9,7 @@ import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
+import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.RoutesStore
@@ -34,7 +32,7 @@ class RouteEntryActivity : AppCompatActivity() {
         const val EXTRA_RESUME_DRAFT = "resume_draft"
     }
 
-    private val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale("ru"))
+    private val dateFormat = MoscowTime.format("dd.MM.yyyy")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -131,10 +129,7 @@ class RouteEntryActivity : AppCompatActivity() {
 
     private fun shiftDate(days: Int) {
         val draft = RouteDraftStore.draft ?: return
-        val cal = Calendar.getInstance()
-        cal.timeInMillis = draft.dateMillis
-        cal.add(Calendar.DAY_OF_MONTH, days)
-        RouteDraftStore.update(this, draft.copy(dateMillis = cal.timeInMillis))
+        RouteDraftStore.update(this, draft.copy(dateMillis = MoscowTime.shiftDays(draft.dateMillis, days)))
         refreshDateText()
     }
 

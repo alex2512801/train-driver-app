@@ -7,8 +7,6 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 /** Один счётчик электроэнергии (тяга или рекуперация) — показания "принято"/"сдано" (ТЗ —
  *  образец из маршрутного листа, строки '"тяга" 1-4 сек'/'"рекуп" 1-4 сек'). */
@@ -290,7 +288,7 @@ data class RouteEntry(
      *  (см. DriverSettings), а не вводятся здесь каждый раз. */
     fun printoutHeader(driverName: String, driverBadge: String, driverColumn: String): String {
         val lines = mutableListOf<String>()
-        lines.add("Дата ${SimpleDateFormat("dd.MM.yyyy", Locale("ru")).format(dateMillis)}" +
+        lines.add("Дата ${MoscowTime.format("dd.MM.yyyy").format(dateMillis)}" +
             (routeNumber.takeIf { it.isNotBlank() }?.let { "  № маршрута $it" } ?: "") +
             "  Участок: ${routeLabel()}" +
             (temperatureC.takeIf { it.isNotBlank() }?.let { "; t=$it°C" } ?: ""))

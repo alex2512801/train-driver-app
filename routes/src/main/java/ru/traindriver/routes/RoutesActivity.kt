@@ -7,8 +7,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import java.text.SimpleDateFormat
-import java.util.Locale
+import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.RoutesStore
 import ru.traindriver.routes.route.WorkTime
@@ -22,8 +21,8 @@ import ru.traindriver.routes.route.WorkTime
  */
 class RoutesActivity : AppCompatActivity() {
 
-    private val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale("ru"))
-    private val monthFormat = SimpleDateFormat("LLLL yyyy", Locale("ru"))
+    private val dateFormat = MoscowTime.format("dd.MM.yyyy")
+    private val monthFormat = MoscowTime.format("LLLL yyyy")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
