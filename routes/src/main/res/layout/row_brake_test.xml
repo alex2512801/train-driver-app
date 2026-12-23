@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Одна проба тормозов, вкладка "Справка" (RouteSpravkaActivity) — машинист: "можно сначала
+    одну делаем пробу тормозов, потом плюсиком, вторую, третью, и с какой скорости" — список,
+    количество меняется, поэтому не <include>, см. doc-комментарий в activity_route_entry.xml.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/bg_header_toggle"
+    android:padding="6dp"
+    android:layout_marginBottom="6dp">
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Время" android:textColor="#CCCCCC" android:textSize="12sp" android:layout_marginEnd="4dp" />
+    <EditText android:id="@+id/btHour" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
+    <EditText android:id="@+id/btMinute" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="V," android:textColor="#CCCCCC" android:textSize="12sp" android:layout_marginStart="12dp" android:layout_marginEnd="4dp" />
+    <EditText android:id="@+id/btSpeed" style="@style/RestrictionDigitBox" android:layout_width="50dp" android:textSize="14sp" android:inputType="number" android:maxLength="3" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="км/ч" android:textColor="#CCCCCC" android:textSize="12sp" android:layout_marginStart="2dp" />
+
+    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+    <Button
+        android:id="@+id/btRemoveButton"
+        style="@style/HeaderToggleButton"
+        android:minHeight="0dp"
+        android:text="✕" />
+</LinearLayout>

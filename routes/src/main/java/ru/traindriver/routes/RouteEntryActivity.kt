@@ -67,6 +67,7 @@ class RouteEntryActivity : AppCompatActivity() {
         findViewById<Button>(R.id.reTabEnergyButton).setOnClickListener { startActivity(Intent(this, RouteEnergyActivity::class.java)) }
         findViewById<Button>(R.id.reTabJourneyButton).setOnClickListener { startActivity(Intent(this, RouteJourneyActivity::class.java)) }
         findViewById<Button>(R.id.reTabPassengerButton).setOnClickListener { startActivity(Intent(this, RoutePassengerActivity::class.java)) }
+        findViewById<Button>(R.id.reTabSpravkaButton).setOnClickListener { startActivity(Intent(this, RouteSpravkaActivity::class.java)) }
 
         findViewById<Button>(R.id.reSaveButton).setOnClickListener {
             RouteDraftStore.draft?.let { RoutesStore.save(this, it) }

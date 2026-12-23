@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Вкладка "Справка" (RouteSpravkaActivity) — пятая вкладка "Нового маршрута" (см.
+    doc-комментарий в activity_route_entry.xml). Машинист попросил одним блоком: следование
+    сплоткой/толкачом/двойной тягой, приказы и примечания, требуемые ручные оси, горный/
+    равнинный расчёт ТБ, плотность поезда, проба тормозов, % автоведения, ДОК/расшифровка —
+    всё из настоящей "справки ВУ-45" в его маршрутном листе.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#000000">
+
+    <TextView
+        android:id="@+id/rsHeaderText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#333333"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:text="Справка"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView style="@style/RouteSectionLabel" android:text="СПЛОТКА / ТОЛКАЧ / ДВОЙНАЯ ТЯГА" />
+            <LinearLayout android:id="@+id/rsTractionContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <Button android:id="@+id/rsAddTractionButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:text="+ локомотив" android:layout_marginBottom="14dp" />
+
+            <TextView style="@style/RouteSectionLabel" android:text="ПРИКАЗЫ И ПРИМЕЧАНИЯ" />
+            <LinearLayout android:id="@+id/rsOrdersContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <Button android:id="@+id/rsAddOrderButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:text="+ приказ" android:layout_marginBottom="14dp" />
+
+            <TextView style="@style/RouteSectionLabel" android:text="СПРАВКА ВУ-45" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Требуемые ручные оси" android:textColor="#CCCCCC" android:textSize="13sp" />
+                <EditText android:id="@+id/rsHandBrakeAxlesInput" style="@style/RestrictionDigitBox" android:layout_width="70dp" android:textSize="16sp" android:inputType="number" android:maxLength="3" />
+            </LinearLayout>
+            <Button android:id="@+id/rsTerrainToggle" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="Равнинный" android:layout_marginBottom="4dp" />
+            <TextView android:id="@+id/rsBrakeCalcText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:fontFamily="monospace" android:textSize="14sp" android:layout_marginBottom="14dp" android:text="Расчёт ТБ: —" />
+
+            <TextView style="@style/RouteSectionLabel" android:text="ПЛОТНОСТЬ ПОЕЗДА" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Во II табл. (по серии/осям)" android:textColor="#CCCCCC" android:textSize="13sp" />
+                <TextView android:id="@+id/rsDensityTableText" android:layout_width="70dp" android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF" android:fontFamily="monospace" android:textSize="16sp" android:text="—" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Во II факт." android:textColor="#CCCCCC" android:textSize="13sp" />
+                <EditText android:id="@+id/rsDensityFact2Input" style="@style/RestrictionDigitBox" android:layout_width="70dp" android:textSize="16sp" android:inputType="number" android:maxLength="4" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="В IV расч. (не менее)" android:textColor="#CCCCCC" android:textSize="13sp" />
+                <TextView android:id="@+id/rsDensityCalc4Text" android:layout_width="70dp" android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF" android:fontFamily="monospace" android:textSize="16sp" android:text="—" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="4dp">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="В IV факт." android:textColor="#CCCCCC" android:textSize="13sp" />
+                <EditText android:id="@+id/rsDensityFact4Input" style="@style/RestrictionDigitBox" android:layout_width="70dp" android:textSize="16sp" android:inputType="number" android:maxLength="4" />
+            </LinearLayout>
+            <TextView android:id="@+id/rsDensityWarningText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#E05A5A" android:textSize="12sp" android:visibility="gone" android:layout_marginBottom="14dp" android:text="Ниже допустимого (-10%)!" />
+
+            <TextView style="@style/RouteSectionLabel" android:text="ПРОБА ТОРМОЗОВ" />
+            <LinearLayout android:id="@+id/rsBrakeTestsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <Button android:id="@+id/rsAddBrakeTestButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:text="+ проба" android:layout_marginBottom="14dp" />
+
+            <TextView style="@style/RouteSectionLabel" android:text="АВТОВЕДЕНИЕ / ДОК" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="% автоведения" android:textColor="#CCCCCC" android:textSize="13sp" />
+                <EditText android:id="@+id/rsAutopilotInput" style="@style/RestrictionDigitBox" android:layout_width="70dp" android:textSize="16sp" android:inputType="number" android:maxLength="3" />
+            </LinearLayout>
+            <EditText
+                android:id="@+id/rsDokInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minLines="2"
+                android:gravity="top"
+                android:background="@drawable/bg_header_toggle"
+                android:padding="8dp"
+                android:hint="ДОК / расшифровка"
+                android:textColorHint="#555555"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:fontFamily="monospace"
+                android:inputType="textMultiLine" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/keypad_panel" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:padding="8dp">
+        <Button android:id="@+id/rsDoneButton" style="@style/HeaderToggleButton" android:layout_margin="6dp" android:text="ГОТОВО" />
+    </LinearLayout>
+
+</LinearLayout>

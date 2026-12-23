@@ -107,6 +107,14 @@
         </LinearLayout>
 
         <Button
+            android:id="@+id/reTabSpravkaButton"
+            style="@style/MenuButtonSmall"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginBottom="20dp"
+            android:text="Справка" />
+
+        <Button
             android:id="@+id/reSaveButton"
             style="@style/MenuButtonSmall"
             android:layout_width="match_parent"

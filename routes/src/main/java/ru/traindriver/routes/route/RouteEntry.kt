@@ -10,8 +10,42 @@ import java.io.File
 data class EnergyMeter(val prinyato: String = "", val sdano: String = "")
 
 /** Одна остановка в пути следования — станция/км + время прибытия/отправления (ТЗ — образец
- *  из маршрутного листа, строки "станция или км"/приб/отпр/простой). */
-data class Stop(val place: String = "", val arrival: String = "", val departure: String = "")
+ *  из маршрутного листа, строки "станция или км"/приб/отпр/простой; простой считается сам —
+ *  отправление минус прибытие, см. RouteJourneyActivity.idleMinutes). [warning] и
+ *  [maneuverStart]/[maneuverEnd] — машинист: "предупреждение, маневровая работа — это все
+ *  должно быть" (и то, и другое относится именно к конкретной остановке, не к поездке в
+ *  целом). */
+data class Stop(
+    val place: String = "",
+    val arrival: String = "",
+    val departure: String = "",
+    val warning: String = "",
+    val maneuverStart: String = "",
+    val maneuverEnd: String = ""
+)
+
+/** Один локомотив в связке (сплотка/толкач/двойная тяга) на одном участке маршрута. Машинист:
+ *  "следование с плоткой, с толкачом, двойной тягой... от одной станции ехали одним видом до
+ *  другой, потом другим видом" — поэтому это список (как остановки), а не фиксированные поля:
+ *  добавляется кнопкой "+", участков/локомотивов может быть сколько угодно. */
+data class TractionLeg(
+    val kind: String = KIND_SPLOTKA,
+    val from: String = "",
+    val to: String = "",
+    val series: String = "",
+    val number: String = ""
+) {
+    companion object {
+        const val KIND_SPLOTKA = "Сплотка"
+        const val KIND_TOLKACH = "Толкач"
+        const val KIND_DOUBLE = "Двойная тяга"
+    }
+}
+
+/** Одна проба тормозов — машинист: "можно сначала одну делаем пробу тормозов, потом плюсиком,
+ *  если еще надо сделать одну, вторую, третью, и с какой скорости" — список, не фиксированное
+ *  число полей. */
+data class BrakeTest(val time: String = "", val speed: String = "")
 
 /**
  * Одна запись маршрутного листа. Набор полей и их названия — по образцу настоящего
@@ -33,6 +67,9 @@ data class Stop(val place: String = "", val arrival: String = "", val departure:
  *    поездки (заход КП, сдача электровоза, сдача окончательная).
  *  - Следование пассажиром: когда бригада едет не за управлением, а как пассажир — своё
  *    время (явка/сдача/отправление/прибытие) + способ (поезд № или УАЗ).
+ *  - Справка: следование сплоткой/толкачом/двойной тягой (список), приказы и примечания
+ *    (список), требуемые ручные оси, горный/равнинный (+ расчёт ТБ), плотность поезда,
+ *    проба тормозов (список), % автоведения, ДОК/расшифровка.
  *
  * [direction] — НЕ ручной выбор (машинист: "чётно это уже само определяется") — вычисляется
  * автоматически из "откуда"/"куда" (растут км от "откуда" к "куда" — чётное, убывают —
@@ -76,11 +113,40 @@ data class RouteEntry(
     val passOtpravlenie: String = "",
     val passPribytie: String = "",
     val passVehicle: String = VEHICLE_TRAIN,
-    val passTrainNumber: String = ""
+    val passTrainNumber: String = "",
+    // Справка
+    val tractionLegs: List<TractionLeg> = emptyList(),
+    val orders: List<String> = emptyList(),
+    val requiredHandBrakeAxles: String = "",
+    val terrainProfile: String = TERRAIN_PLAIN,
+    val densityTableValue: String = "",
+    val densityFact2: String = "",
+    val densityFact4: String = "",
+    val brakeTests: List<BrakeTest> = emptyList(),
+    val autopilotPercent: String = "",
+    val dokDecoding: String = ""
 ) {
     companion object {
         const val VEHICLE_TRAIN = "Поезд"
         const val VEHICLE_CAR = "Авто (УАЗ)"
+        const val TERRAIN_PLAIN = "Равнинный"
+        const val TERRAIN_MOUNTAIN = "Горный"
+    }
+
+    /** Расчёт ТБ (справка ВУ-45) — машинист подтвердил: "0,8 равнины, 1,6 горный, 0,3
+     *  равнинный, 0,6 горный" по нагрузке на ось (вес/оси): меньше 10 т/ось — 0,8%/1,6%,
+     *  иначе — 0,3%/0,6%; результат = вес Х процент ÷ 100. null, если веса или осей ещё нет. */
+    fun brakeCalc(): Triple<Double, Double, Double>? {
+        val weight = bruttoT.toDoubleOrNull() ?: return null
+        val axlesCount = axles.toDoubleOrNull() ?: return null
+        if (axlesCount == 0.0) return null
+        val loadPerAxle = weight / axlesCount
+        val percent = if (terrainProfile == TERRAIN_MOUNTAIN) {
+            if (loadPerAxle < 10.0) 1.6 else 0.6
+        } else {
+            if (loadPerAxle < 10.0) 0.8 else 0.3
+        }
+        return Triple(weight, percent, weight * percent / 100.0)
     }
 
     /** Короткая строка для строки списка в RoutesActivity. */
@@ -153,10 +219,42 @@ object RoutesStore {
         put("place", s.place)
         put("arrival", s.arrival)
         put("departure", s.departure)
+        put("warning", s.warning)
+        put("maneuverStart", s.maneuverStart)
+        put("maneuverEnd", s.maneuverEnd)
     }
 
-    private fun stopFromJson(o: JSONObject): Stop =
-        Stop(o.optString("place"), o.optString("arrival"), o.optString("departure"))
+    private fun stopFromJson(o: JSONObject): Stop = Stop(
+        place = o.optString("place"),
+        arrival = o.optString("arrival"),
+        departure = o.optString("departure"),
+        warning = o.optString("warning"),
+        maneuverStart = o.optString("maneuverStart"),
+        maneuverEnd = o.optString("maneuverEnd")
+    )
+
+    private fun legToJson(l: TractionLeg): JSONObject = JSONObject().apply {
+        put("kind", l.kind)
+        put("from", l.from)
+        put("to", l.to)
+        put("series", l.series)
+        put("number", l.number)
+    }
+
+    private fun legFromJson(o: JSONObject): TractionLeg = TractionLeg(
+        kind = o.optString("kind", TractionLeg.KIND_SPLOTKA),
+        from = o.optString("from"),
+        to = o.optString("to"),
+        series = o.optString("series"),
+        number = o.optString("number")
+    )
+
+    private fun brakeTestToJson(b: BrakeTest): JSONObject = JSONObject().apply {
+        put("time", b.time)
+        put("speed", b.speed)
+    }
+
+    private fun brakeTestFromJson(o: JSONObject): BrakeTest = BrakeTest(o.optString("time"), o.optString("speed"))
 
     private fun toJson(e: RouteEntry): JSONObject = JSONObject().apply {
         put("id", e.id)
@@ -193,6 +291,22 @@ object RoutesStore {
         put("passPribytie", e.passPribytie)
         put("passVehicle", e.passVehicle)
         put("passTrainNumber", e.passTrainNumber)
+        val legsArray = JSONArray()
+        for (l in e.tractionLegs) legsArray.put(legToJson(l))
+        put("tractionLegs", legsArray)
+        val ordersArray = JSONArray()
+        for (order in e.orders) ordersArray.put(order)
+        put("orders", ordersArray)
+        put("requiredHandBrakeAxles", e.requiredHandBrakeAxles)
+        put("terrainProfile", e.terrainProfile)
+        put("densityTableValue", e.densityTableValue)
+        put("densityFact2", e.densityFact2)
+        put("densityFact4", e.densityFact4)
+        val brakeTestsArray = JSONArray()
+        for (b in e.brakeTests) brakeTestsArray.put(brakeTestToJson(b))
+        put("brakeTests", brakeTestsArray)
+        put("autopilotPercent", e.autopilotPercent)
+        put("dokDecoding", e.dokDecoding)
     }
 
     private fun fromJson(o: JSONObject): RouteEntry {
@@ -232,7 +346,26 @@ object RoutesStore {
             passOtpravlenie = o.optString("passOtpravlenie"),
             passPribytie = o.optString("passPribytie"),
             passVehicle = o.optString("passVehicle", RouteEntry.VEHICLE_TRAIN),
-            passTrainNumber = o.optString("passTrainNumber")
+            passTrainNumber = o.optString("passTrainNumber"),
+            tractionLegs = run {
+                val array = o.optJSONArray("tractionLegs") ?: JSONArray()
+                buildList(array.length()) { for (i in 0 until array.length()) add(legFromJson(array.getJSONObject(i))) }
+            },
+            orders = run {
+                val array = o.optJSONArray("orders") ?: JSONArray()
+                buildList(array.length()) { for (i in 0 until array.length()) add(array.getString(i)) }
+            },
+            requiredHandBrakeAxles = o.optString("requiredHandBrakeAxles"),
+            terrainProfile = o.optString("terrainProfile", RouteEntry.TERRAIN_PLAIN),
+            densityTableValue = o.optString("densityTableValue"),
+            densityFact2 = o.optString("densityFact2"),
+            densityFact4 = o.optString("densityFact4"),
+            brakeTests = run {
+                val array = o.optJSONArray("brakeTests") ?: JSONArray()
+                buildList(array.length()) { for (i in 0 until array.length()) add(brakeTestFromJson(array.getJSONObject(i))) }
+            },
+            autopilotPercent = o.optString("autopilotPercent"),
+            dokDecoding = o.optString("dokDecoding")
         )
     }
 }
