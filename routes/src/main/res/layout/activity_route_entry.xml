@@ -106,13 +106,26 @@
                 android:text="Следование пассажиром" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/reTabSpravkaButton"
-            style="@style/MenuButtonSmall"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:layout_marginBottom="20dp"
-            android:text="Справка" />
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="20dp">
+            <Button
+                android:id="@+id/reTabSpravkaButton"
+                style="@style/MenuButtonHalf"
+                android:layout_weight="1"
+                android:layout_height="60dp"
+                android:layout_marginEnd="5dp"
+                android:text="Справка" />
+            <Button
+                android:id="@+id/reTabPrintButton"
+                style="@style/MenuButtonHalf"
+                android:layout_weight="1"
+                android:layout_height="60dp"
+                android:layout_marginStart="5dp"
+                android:text="Распечатка" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/reSaveButton"

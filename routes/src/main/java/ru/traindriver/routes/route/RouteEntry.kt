@@ -4,6 +4,8 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 /** Один счётчик электроэнергии (тяга или рекуперация) — показания "принято"/"сдано" (ТЗ —
  *  образец из маршрутного листа, строки '"тяга" 1-4 сек'/'"рекуп" 1-4 сек'). */
@@ -226,6 +228,80 @@ data class RouteEntry(
         }
         val trainAxles = axles.toDoubleOrNull()
         return BrakeShoeTotals(totalAxles, totalForce, totalAxles / 4.0, trainAxles?.let { it - totalAxles })
+    }
+
+    private fun routeLabel(): String =
+        if (byStations) "${fromStation.ifBlank { "?" }} - ${toStation.ifBlank { "?" }}"
+        else "${fromKm.ifBlank { "?" }} км - ${toKm.ifBlank { "?" }} км"
+
+    /** "Распечатка" — машинист: "я не вижу, где вкладка, чтобы можно было распечатывать" —
+     *  сводный текст поездки (как AG1 в настоящем файле: дата/участок/электровоз/вес/времена/
+     *  передача справки ВУ-45/расчёт ТБ/нажатие колодок/приказы), плюс [stopsLog] для журнала
+     *  остановок (как AG13). [driverName]/[driverBadge]/[driverColumn] — данные машиниста,
+     *  они не меняются от поездки к поездке, поэтому хранятся отдельно от RouteEntry
+     *  (см. DriverSettings), а не вводятся здесь каждый раз. */
+    fun printoutHeader(driverName: String, driverBadge: String, driverColumn: String): String {
+        val lines = mutableListOf<String>()
+        lines.add("Дата ${SimpleDateFormat("dd.MM.yyyy", Locale("ru")).format(dateMillis)}" +
+            (routeNumber.takeIf { it.isNotBlank() }?.let { "  № маршрута $it" } ?: "") +
+            "  Участок: ${routeLabel()}")
+        lines.add("Локомотив: ${locoSeries.ifBlank { "?" }} №${locoNumber.ifBlank { "?" }}" +
+            (depotAssignment.takeIf { it.isNotBlank() }?.let { "; Депо приписки: $it" } ?: ""))
+        val devicePart = buildString {
+            if (safetyDeviceType.isNotBlank() || safetyDeviceNumber.isNotBlank()) {
+                append(safetyDeviceType)
+                if (safetyDeviceNumber.isNotBlank()) append(" №$safetyDeviceNumber")
+            }
+            if (cassetteNumber.isNotBlank()) append(if (isEmpty()) "Кассета №$cassetteNumber" else "; КР/МП №$cassetteNumber")
+            if (usavpNumber.isNotBlank()) append(if (isEmpty()) "УСАВП №$usavpNumber" else "; УСАВП №$usavpNumber")
+            if (cardNumber.isNotBlank()) append(if (isEmpty()) "ЭК К:$cardNumber" else "; ЭК К:$cardNumber")
+        }
+        if (devicePart.isNotBlank()) lines.add(devicePart)
+        lines.add("Поезд №${trainNumber.ifBlank { "?" }}; вес нт/бр: ${nettoT.ifBlank { "?" }}/${bruttoT.ifBlank { "?" }}; осей ${axles.ifBlank { "?" }}; усл. дл. ${condLength.ifBlank { "?" }}" +
+            (lengthMeters()?.let { " (${trimPrintNum(it)} м)" } ?: ""))
+        if (handoverRole.isNotBlank() || handoverName.isNotBlank()) {
+            lines.add("Сдал: ${handoverRole} ${handoverName}".trim())
+        }
+        val shoeTotals = brakeShoeTotals()
+        if (shoeTotals.totalAxles > 0.0) {
+            lines.add("Справку об обеспечении поезда №${trainNumber.ifBlank { "?" }} тормозами с фактическим" +
+                " нажатием ${trimPrintNum(shoeTotals.totalForce)} передал ${handoverRole} ${handoverName}".trim())
+        }
+        brakeCalc()?.let { (weight, percent, result) ->
+            lines.add("Расчёт ТБ: ${trimPrintNum(weight)} Х ${trimPrintNum(percent)} ÷ 100 = ${trimPrintNum(result)}")
+        }
+        if (brakeTests.isNotEmpty()) {
+            lines.add("Проба тормозов: " + brakeTests.joinToString("; ") { "км ${it.km} пк ${it.pk}, ${it.speed} км/ч" })
+        }
+        if (assistantDriver.isNotBlank()) lines.add("ТЧПМ $assistantDriver")
+        if (orders.isNotEmpty()) {
+            lines.add("Приказы:")
+            for (order in orders) {
+                val confirmersPart = order.confirmers.filter { it.isNotBlank() }.joinToString(", ")
+                lines.add("  №${order.number} — ${order.subject}" + (confirmersPart.takeIf { it.isNotBlank() }?.let { " (дал: $it)" } ?: ""))
+            }
+        }
+        lines.add("ТЧМ $driverName; таб. №$driverBadge; колонна №$driverColumn; подпись _______")
+        return lines.joinToString("\n")
+    }
+
+    /** Журнал остановок (как AG13 — TEXTJOIN по станциям в пути). */
+    fun stopsLog(): String {
+        if (stops.isEmpty()) return "(остановок нет)"
+        return stops.joinToString("\n") { stop ->
+            val maneuver = stop.maneuverStart.isNotBlank() || stop.maneuverEnd.isNotBlank()
+            val prefix = if (maneuver) "ман. " else ""
+            val place = stop.place.ifBlank { "?" }
+            val times = "приб. ${stop.arrival.ifBlank { "—" }}  отпр. ${stop.departure.ifBlank { "—" }}"
+            val maneuverPart = if (maneuver) "  манёвры ${stop.maneuverStart.ifBlank { "—" }}-${stop.maneuverEnd.ifBlank { "—" }}" else ""
+            val warningPart = stop.warning.takeIf { it.isNotBlank() }?.let { "  предупр.: $it" } ?: ""
+            "$prefix$place  $times$maneuverPart$warningPart"
+        }
+    }
+
+    private fun trimPrintNum(value: Double): String {
+        val rounded = Math.round(value * 100) / 100.0
+        return if (rounded == Math.floor(rounded)) rounded.toInt().toString() else rounded.toString()
     }
 
     /** Короткая строка для строки списка в RoutesActivity. */
