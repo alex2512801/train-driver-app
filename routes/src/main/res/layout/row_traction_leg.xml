@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Один участок следования сплоткой/толкачом/двойной тягой, вкладка "Справка"
-    (RouteSpravkaActivity) — вид + от/до + список локомотивов на этом участке (свой "+"
+    Один участок следования сплоткой/толкачом/двойной тягой, раздел 6
+    (RouteTractionActivity) — вид + от/до + список локомотивов на этом участке (свой "+"
     внутри карточки — машинист: "добавляем локомотивы, и плюс можно ещё добавить вид
     следования", то есть это ДВА независимых списка). Список участков — количество меняется,
     поэтому не <include>, см. doc-комментарий в activity_route_entry.xml.
@@ -19,13 +19,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical">
-        <Spinner
-            android:id="@+id/tlKindSpinner"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@drawable/bg_header_toggle"
-            android:popupBackground="#222222" />
+        <Button android:id="@+id/tlKindButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="6dp" />
         <Button
             android:id="@+id/tlRemoveButton"
             style="@style/HeaderToggleButton"
@@ -39,33 +33,9 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:layout_marginTop="4dp">
-        <EditText
-            android:id="@+id/tlFrom"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@null"
-            android:hint="от"
-            android:textColorHint="#555555"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:fontFamily="monospace"
-            android:inputType="text"
-            android:maxLines="1" />
+        <Button android:id="@+id/tlFromButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="→" android:textColor="#CCCCCC" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" />
-        <EditText
-            android:id="@+id/tlTo"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@null"
-            android:hint="до"
-            android:textColorHint="#555555"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:fontFamily="monospace"
-            android:inputType="text"
-            android:maxLines="1" />
+        <Button android:id="@+id/tlToButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
     </LinearLayout>
 
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Локомотивы" android:textColor="#5AAADC" android:textSize="10sp" android:layout_marginTop="6dp" />

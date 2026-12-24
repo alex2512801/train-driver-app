@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Одно имя "кто дал / подтвердил" внутри приказа (row_order.xml, RouteSpravkaActivity) —
+    Одно имя подписавшего приказ (row_order.xml, RouteOrdersActivity) —
     свободный текст, список, количество меняется, поэтому не <include>, см. doc-комментарий в
     activity_route_entry.xml.
 -->
@@ -15,17 +15,17 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:background="@null"
-        android:hint="диспетчер / ДСП / ДНЦ..."
+        android:background="@drawable/bg_header_toggle"
+        android:padding="8dp"
+        android:hint="ДНЦ Иванов"
         android:textColorHint="#555555"
         android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:fontFamily="monospace"
-        android:inputType="text"
+        android:textSize="15sp"
+        android:inputType="textCapWords"
         android:maxLines="1" />
     <Button
         android:id="@+id/ocRemoveButton"
         style="@style/HeaderToggleButton"
-        android:minHeight="0dp"
+        android:layout_marginStart="6dp"
         android:text="✕" />
 </LinearLayout>

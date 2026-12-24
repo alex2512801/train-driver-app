@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Вкладка "Следование пассажиром" (RoutePassengerActivity) — когда бригада едет не за
-    управлением, а пассажиром. Машинист: "транспорт — это идёт следование пассажирам...
-    указываем явку, сдачу, отправление, прибытие... и там же либо поезд, какой номер поезда,
-    либо машину УАЗ" — поэтому поезд/УАЗ и № поезда тут, а не отдельным разделом.
--->
+<!-- Раздел 3 "Следование пассажиром" (RoutePassengerActivity): следований за поездку бывает несколько. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -20,7 +15,7 @@
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        android:text="Следование пассажиром"
+        android:text="3. Следование пассажиром"
         android:textColor="#FFFFFF"
         android:textSize="16sp"
         android:textStyle="bold" />
@@ -35,22 +30,8 @@
             android:orientation="vertical"
             android:padding="12dp">
 
-            <Button android:id="@+id/rpaEnabledToggle" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="Выкл" android:layout_marginBottom="10dp" />
-
-            <LinearLayout android:id="@+id/rpaFieldsBlock" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-                <TextView style="@style/RouteSectionLabel" android:text="ВРЕМЯ" />
-                <LinearLayout android:id="@+id/rpaYavkaRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
-                <LinearLayout android:id="@+id/rpaSdachaRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
-                <LinearLayout android:id="@+id/rpaOtprRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
-                <LinearLayout android:id="@+id/rpaPribRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
-
-                <TextView style="@style/RouteSectionLabel" android:text="СПОСОБ" android:layout_marginTop="10dp" />
-                <Button android:id="@+id/rpaVehicleToggle" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="Поезд" android:layout_marginBottom="6dp" />
-                <LinearLayout android:id="@+id/rpaTrainNumberBlock" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                    <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="№ поезда" android:textColor="#CCCCCC" android:textSize="13sp" />
-                    <EditText android:id="@+id/rpaTrainNumberInput" style="@style/RestrictionDigitBox" android:layout_width="90dp" android:textSize="16sp" android:inputType="number" android:maxLength="5" />
-                </LinearLayout>
-            </LinearLayout>
+            <LinearLayout android:id="@+id/rpaTripsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <Button android:id="@+id/rpaAddButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="+ Добавить следование" />
 
         </LinearLayout>
     </ScrollView>

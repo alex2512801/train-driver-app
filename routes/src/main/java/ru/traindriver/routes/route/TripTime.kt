@@ -37,7 +37,7 @@ object TripTime {
 
     /** Ночные: 16:00-24:00 по Москве (22:00-6:00 в Чите), вместе со следованием пассажиром. */
     fun nightMinutes(entry: RouteEntry): Int =
-        night(entry.yavka, entry.sdachaFinal) + if (entry.passengerLeg) night(entry.passYavka, entry.passSdacha) else 0
+        night(entry.yavka, entry.sdachaFinal) + entry.passengerTrips.sumOf { night(it.yavka, it.sdacha) }
 
     private fun night(start: String, end: String): Int {
         val from = WorkTime.toMinutes(start) ?: return 0

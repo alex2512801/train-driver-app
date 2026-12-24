@@ -17,7 +17,7 @@ import ru.traindriver.routes.route.RoutesStore
 /**
  * "Новый маршрут" / редактирование записи — ХАБ приложения "Маршруты" (не одна длинная форма,
  * машинист явно попросил "чтобы это все было вот по этим, как по кнопкам отдельно было").
- * Дата + 4 кнопки-вкладки (Приёмка/Электроэнергия/В пути следования/Следование пассажиром),
+ * Дата + разделы (Общие данные/Энергия/Следование пассажиром/Информация о следовании и др.),
  * каждая — свой Activity; все вместе редактируют один черновик в RouteDraftStore (см.
  * doc-комментарий там же в RouteEntry.kt), "Сохранить" записывает его в RoutesStore.
  *
@@ -61,6 +61,10 @@ class RouteEntryActivity : AppCompatActivity() {
         findViewById<Button>(R.id.reTabEnergyButton).setOnClickListener { startActivity(Intent(this, RouteEnergyActivity::class.java)) }
         findViewById<Button>(R.id.reTabJourneyButton).setOnClickListener { startActivity(Intent(this, RouteJourneyActivity::class.java)) }
         findViewById<Button>(R.id.reTabPassengerButton).setOnClickListener { startActivity(Intent(this, RoutePassengerActivity::class.java)) }
+        findViewById<Button>(R.id.reTabOrdersButton).setOnClickListener { startActivity(Intent(this, RouteOrdersActivity::class.java)) }
+        findViewById<Button>(R.id.reTabTractionButton).setOnClickListener { startActivity(Intent(this, RouteTractionActivity::class.java)) }
+        findViewById<Button>(R.id.reTabManeuversButton).setOnClickListener { startActivity(Intent(this, RouteManeuversActivity::class.java)) }
+        findViewById<Button>(R.id.reTabBrakesButton).setOnClickListener { startActivity(Intent(this, RouteBrakesActivity::class.java)) }
         findViewById<Button>(R.id.reTabSpravkaButton).setOnClickListener { startActivity(Intent(this, RouteSpravkaActivity::class.java)) }
         findViewById<Button>(R.id.reTabRestrictionsButton).setOnClickListener { startActivity(Intent(this, RouteRestrictionsActivity::class.java)) }
         findViewById<Button>(R.id.reTabCalcButton).setOnClickListener { startActivity(Intent(this, RouteCalcActivity::class.java)) }
@@ -87,6 +91,12 @@ class RouteEntryActivity : AppCompatActivity() {
         RouteDraftStore.close(this)
         val now = System.currentTimeMillis()
         RouteDraftStore.open(routeId?.let { RoutesStore.find(this, it) } ?: RouteEntry(id = now, dateMillis = now))
+    }
+
+    /** Дату можно поменять и в разделе "Общие данные". */
+    override fun onResume() {
+        super.onResume()
+        refreshDateText()
     }
 
     private fun saveAndClose() {

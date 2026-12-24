@@ -1,8 +1,6 @@
 package ru.traindriver.routes
 
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
@@ -11,45 +9,50 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.widget.doAfterTextChanged
 import ru.traindriver.routes.route.KeypadEntryActivity
+import ru.traindriver.routes.route.LineStations
 import ru.traindriver.routes.route.RouteDraftStore
+import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.Stop
-import ru.traindriver.routes.route.StationAssetLoader
+import ru.traindriver.routes.route.WorkTime
 
 /**
- * Вкладка "В пути следования" — см. doc-комментарий в activity_route_journey.xml и в
+ * Раздел 4 "Информация о следовании" — см. doc-комментарий в activity_route_journey.xml и в
  * RouteEntry.kt. Только список остановок (их число меняется, поэтому клавиатура
  * переподключается заново через [rebindKeypad] при каждом добавлении/удалении строки) — сам
  * маршрут и завершение поездки машинист попросил перенести на вкладку "Приёмка".
  */
 class RouteJourneyActivity : KeypadEntryActivity() {
 
-    private data class TimeField(val hour: EditText, val minute: EditText)
     private data class StopRow(
         val root: View,
         val place: AutoCompleteTextView,
         val arrival: TimeField,
         val departure: TimeField,
         val idleText: TextView,
+        val stationText: TextView,
         val warning: EditText,
-        val maneuverStart: TimeField,
-        val maneuverEnd: TimeField,
         var sideTrack: Boolean
-    )
+    ) {
+        fun stop() = Stop(
+            place = place.text.toString().trim(), arrival = arrival.value, departure = departure.value,
+            warning = warning.text.toString(),
+            sideTrack = sideTrack
+        )
+    }
 
     private val stopRows = mutableListOf<StopRow>()
     private lateinit var stationAdapter: ArrayAdapter<String>
+    private lateinit var draft: RouteEntry
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_route_journey)
 
-        val draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
+        draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
 
-        val allStations = StationAssetLoader.loadStations(this) +
-            StationAssetLoader.loadStations(this, "track_stations_borzya.json")
-        val stationNames = allStations.map { it.name }.distinct().sorted()
-        stationAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, stationNames)
+        stationAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, LineStations.NAMES)
 
         for (stop in draft.stops) addStopRow(stop)
 
@@ -61,21 +64,8 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         rebindKeypad()
 
         findViewById<Button>(R.id.rjDoneButton).setOnClickListener { finish() }
-        autosave { current ->
-            current.copy(
-                stops = stopRows.map { row ->
-                    Stop(
-                        place = row.place.text.toString(),
-                        arrival = timeString(row.arrival),
-                        departure = timeString(row.departure),
-                        warning = row.warning.text.toString(),
-                        maneuverStart = timeString(row.maneuverStart),
-                        maneuverEnd = timeString(row.maneuverEnd),
-                        sideTrack = row.sideTrack
-                    )
-                }
-            )
-        }
+        refreshStations()
+        autosave { current -> current.copy(stops = stopRows.map { it.stop() }) }
     }
 
     private fun addStopRow(saved: Stop) {
@@ -86,17 +76,19 @@ class RouteJourneyActivity : KeypadEntryActivity() {
             setAdapter(stationAdapter)
             setText(saved.place)
         }
-        val arrival = TimeField(root.findViewById(R.id.stopArrivalHour), root.findViewById(R.id.stopArrivalMinute))
-        val departure = TimeField(root.findViewById(R.id.stopDepartureHour), root.findViewById(R.id.stopDepartureMinute))
+        val arrival = TimeField(root, R.id.stopArrivalHour, R.id.stopArrivalMinute).apply { value = saved.arrival }
+        val departure = TimeField(root, R.id.stopDepartureHour, R.id.stopDepartureMinute).apply { value = saved.departure }
         val idleText = root.findViewById<TextView>(R.id.stopIdleText)
         val warning = root.findViewById<EditText>(R.id.stopWarning).apply { setText(saved.warning) }
-        val maneuverStart = TimeField(root.findViewById(R.id.stopManeuverStartHour), root.findViewById(R.id.stopManeuverStartMinute))
-        val maneuverEnd = TimeField(root.findViewById(R.id.stopManeuverEndHour), root.findViewById(R.id.stopManeuverEndMinute))
-        setTime(arrival, saved.arrival)
-        setTime(departure, saved.departure)
-        setTime(maneuverStart, saved.maneuverStart)
-        setTime(maneuverEnd, saved.maneuverEnd)
-        val row = StopRow(root, place, arrival, departure, idleText, warning, maneuverStart, maneuverEnd, saved.sideTrack)
+        val row = StopRow(root, place, arrival, departure, idleText, root.findViewById(R.id.stopStationText), warning, saved.sideTrack)
+        place.doAfterTextChanged { refreshStations() }
+        root.findViewById<Button>(R.id.stopStationButton).setOnClickListener {
+            root.rootView.findFocus()?.clearFocus()
+            StationPicker.show(this, "Станция", allowEntrySignal = true) { name ->
+                place.setText(name)
+                place.dismissDropDown()
+            }
+        }
         val sideButton = root.findViewById<Button>(R.id.stopSideTrackButton)
         fun refreshSide() {
             sideButton.text = if (row.sideTrack) "Боковой: да" else "Боковой: нет"
@@ -106,71 +98,49 @@ class RouteJourneyActivity : KeypadEntryActivity() {
             refreshSide()
         }
         refreshSide()
-        val idleWatcher = object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) = updateIdleText(row)
+        for (field in listOf(arrival.hour, arrival.minute, departure.hour, departure.minute)) {
+            field.doAfterTextChanged { updateIdleText(row) }
         }
-        arrival.hour.addTextChangedListener(idleWatcher)
-        arrival.minute.addTextChangedListener(idleWatcher)
-        departure.hour.addTextChangedListener(idleWatcher)
-        departure.minute.addTextChangedListener(idleWatcher)
         updateIdleText(row)
         root.findViewById<Button>(R.id.stopRemoveButton).setOnClickListener {
             container.removeView(root)
             stopRows.remove(row)
             rebindKeypad()
+            refreshStations()
         }
         stopRows.add(row)
     }
 
     /** Простой считается сам — отправление минус прибытие. */
     private fun updateIdleText(row: StopRow) {
-        val arrivalMin = timeString(row.arrival).toMinutesOrNull()
-        val departureMin = timeString(row.departure).toMinutesOrNull()
-        row.idleText.text = if (arrivalMin != null && departureMin != null) {
-            val diff = ((departureMin - arrivalMin) + 24 * 60) % (24 * 60)
-            "Простой: %d:%02d".format(diff / 60, diff % 60)
-        } else {
-            "Простой: —"
+        row.idleText.text = "Простой: ${row.stop().idleMinutes()?.let { WorkTime.formatIdle(it) } ?: "—"}"
+    }
+
+    /** Километр и стоянка у входного относятся к станции, которую проехали перед ними. */
+    private fun refreshStations() {
+        val trip = draft.copy(stops = stopRows.map { it.stop() })
+        for (row in stopRows) {
+            val text = stationNote(row.stop().place, trip)
+            row.stationText.text = text
+            row.stationText.visibility = if (text == null) View.GONE else View.VISIBLE
         }
     }
 
-    private fun String.toMinutesOrNull(): Int? {
-        if (isBlank()) return null
-        val parts = split(":")
-        val h = parts.getOrNull(0)?.toIntOrNull() ?: return null
-        val m = parts.getOrNull(1)?.toIntOrNull() ?: return null
-        return h * 60 + m
+    private fun stationNote(place: String, trip: RouteEntry): String? {
+        val km = place.toIntOrNull()
+        val finished = km != null && place.length == KM_DIGITS
+        if (!finished && !LineStations.isEntrySignal(place)) return null
+        val even = trip.isEven() ?: return "К станции: укажите откуда и куда в разделе 1"
+        LineStations.previousStation(place, even, trip.lineBranch())?.let { return "К станции: $it" }
+        return if (km != null && km > LineStations.KM_KARYMSKAYA && trip.lineBranch() == null) "К станции: выберите восток или юг в разделе 1" else null
     }
 
     private fun rebindKeypad() {
-        val specs = mutableListOf<InputSpec>()
-        for (row in stopRows) {
-            specs.add(InputSpec(row.arrival.hour, 2, 23))
-            specs.add(InputSpec(row.arrival.minute, 2, 59))
-            specs.add(InputSpec(row.departure.hour, 2, 23))
-            specs.add(InputSpec(row.departure.minute, 2, 59))
-            specs.add(InputSpec(row.maneuverStart.hour, 2, 23))
-            specs.add(InputSpec(row.maneuverStart.minute, 2, 59))
-            specs.add(InputSpec(row.maneuverEnd.hour, 2, 23))
-            specs.add(InputSpec(row.maneuverEnd.minute, 2, 59))
-        }
+        val specs = stopRows.flatMap { row -> row.arrival.specs() + row.departure.specs() }
         bindKeypad(specs)
     }
 
-    private fun setTime(field: TimeField, saved: String) {
-        val parts = saved.split(":")
-        field.hour.setText(parts.getOrNull(0)?.takeIf { it.isNotBlank() } ?: "")
-        field.minute.setText(parts.getOrNull(1)?.takeIf { it.isNotBlank() } ?: "")
-    }
-
-    private fun timeString(field: TimeField): String {
-        val h = field.hour.text.toString()
-        val m = field.minute.text.toString()
-        if (h.isBlank() && m.isBlank()) return ""
-        val hh = (h.toIntOrNull() ?: 0).coerceIn(0, 23)
-        val mm = (m.toIntOrNull() ?: 0).coerceIn(0, 59)
-        return "%02d:%02d".format(hh, mm)
+    private companion object {
+        const val KM_DIGITS = 4
     }
 }

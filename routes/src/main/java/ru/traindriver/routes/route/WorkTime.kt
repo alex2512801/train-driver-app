@@ -18,5 +18,8 @@ object WorkTime {
         return (to - from + 24 * 60) % (24 * 60)
     }
 
+    /** Простой, как в маршрутном листе, но сначала минуты: "42 мин / 0:42". */
+    fun formatIdle(minutes: Int): String = "$minutes мин / ${format(minutes)}"
+
     fun format(minutes: Int): String = "${minutes / 60}:${(minutes % 60).toString().padStart(2, '0')}"
 }

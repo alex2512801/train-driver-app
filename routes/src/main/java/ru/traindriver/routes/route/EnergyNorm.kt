@@ -73,6 +73,7 @@ object EnergySection {
         val east = max(fromKm, toKm)
         fun pick(odd: Int, evenNumber: Int) = if (even) evenNumber else odd
 
+        if (branch == LineStations.BRANCH_EAST && east > LineStations.KM_CHERNYSHEVSK) return null
         if (east > LineStations.KM_KARYMSKAYA) {
             val fromKarymskaya = west >= LineStations.KM_KARYMSKAYA
             return when (branch) {

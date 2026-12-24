@@ -15,7 +15,6 @@ import ru.traindriver.routes.route.LineStations
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.SpeedRestriction
-import ru.traindriver.routes.route.StationAssetLoader
 
 /** Вкладка "Ограничения скорости". Каждое ограничение прибавляет к норме электроэнергии. */
 class RouteRestrictionsActivity : KeypadEntryActivity() {
@@ -31,8 +30,7 @@ class RouteRestrictionsActivity : KeypadEntryActivity() {
         setContentView(R.layout.activity_route_restrictions)
         draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
 
-        val stations = StationAssetLoader.loadStations(this) + StationAssetLoader.loadStations(this, "track_stations_borzya.json")
-        stationAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, stations.map { it.name }.distinct().sorted())
+        stationAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, LineStations.NAMES)
         draft.speedRestrictions.forEach { addRow(it) }
         bindKeypad(emptyList())
 

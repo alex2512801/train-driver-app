@@ -74,6 +74,26 @@
             android:screenOrientation="sensorPortrait"
             android:configChanges="orientation|screenSize|screenLayout" />
         <activity
+            android:name=".RouteOrdersActivity"
+            android:exported="false"
+            android:screenOrientation="sensorPortrait"
+            android:configChanges="orientation|screenSize|screenLayout" />
+        <activity
+            android:name=".RouteTractionActivity"
+            android:exported="false"
+            android:screenOrientation="sensorPortrait"
+            android:configChanges="orientation|screenSize|screenLayout" />
+        <activity
+            android:name=".RouteManeuversActivity"
+            android:exported="false"
+            android:screenOrientation="sensorPortrait"
+            android:configChanges="orientation|screenSize|screenLayout" />
+        <activity
+            android:name=".RouteBrakesActivity"
+            android:exported="false"
+            android:screenOrientation="sensorPortrait"
+            android:configChanges="orientation|screenSize|screenLayout" />
+        <activity
             android:name=".RoutePrintActivity"
             android:exported="false"
             android:screenOrientation="sensorPortrait"

@@ -10,6 +10,7 @@ object LineStations {
     const val KM_KHILOK = 5933
     const val KM_CHITA_1 = 6195
     const val KM_KARYMSKAYA = 6295
+    const val KM_CHERNYSHEVSK = 6587
 
     private val MAIN = listOf(
         "П-Завод" to 5783, "Декабристы" to 5789, "Баляга" to 5803, "Тарбагатай" to 5817, "Новопавловка" to 5827,
@@ -31,15 +32,28 @@ object LineStations {
     private val EAST = listOf(
         "Тарская" to 6306, "Урульга" to 6337, "Зубарево" to 6375, "Размахнино" to 6394, "Солнцевая" to 6407,
         "Казаново" to 6428, "Шилка" to 6445, "Холбон" to 6458, "Приисковая" to 6489, "Куэнга" to 6526,
-        "Укурей" to 6564, "Чернышевск" to 6587
+        "Укурей" to 6564, "Чернышевск" to KM_CHERNYSHEVSK, "Алеур" to 6595
     )
+    /** Для выбора: от Читы на восток, от Читы на запад, затем южная ветка — как в маршрутном листе. */
+    val NAMES: List<String> = run {
+        val fromChita = MAIN.indexOfFirst { it.second == KM_CHITA_1 }
+        (MAIN.drop(fromChita) + EAST + MAIN.take(fromChita).reversed() + SOUTH).map { it.first }
+    }
+
+    /** Сначала станции, которые начинаются с набранного, потом те, где оно в середине. */
+    fun search(query: String): List<String> {
+        val wanted = normalize(query)
+        val (starts, others) = NAMES.partition { normalize(it).startsWith(wanted) }
+        return starts + others.filter { normalize(it).contains(wanted) }
+    }
+
     private val KM_BY_NAME = (MAIN + SOUTH + EAST).associate { (name, km) -> normalize(name) to km }
     private val SOUTH_NAMES = SOUTH.map { normalize(it.first) }.toSet()
     private val EAST_NAMES = EAST.map { normalize(it.first) }.toSet()
 
     /** В списках станций приложения те же станции записаны немного иначе. */
     private fun normalize(name: String): String {
-        val plain = name.trim().lowercase().removePrefix("вх.").trim().replace('ё', 'е')
+        val plain = name.trim().lowercase().removePrefix(ENTRY_SIGNAL).trim().replace('ё', 'е')
             .replace("разъезд №", "раз-д ").replace(Regex("^чита-"), "чита ")
         return when (plain) {
             "петровский завод" -> "п-завод"
@@ -55,6 +69,19 @@ object LineStations {
         in SOUTH_NAMES -> BRANCH_SOUTH
         in EAST_NAMES -> BRANCH_EAST
         else -> null
+    }
+
+    private const val ENTRY_SIGNAL = "вх."
+
+    fun isEntrySignal(place: String): Boolean = place.trim().startsWith(ENTRY_SIGNAL, ignoreCase = true)
+
+    /** К какой станции относится стоянка — предыдущая по ходу: для километра и для стоянки у
+     *  входного светофора. Для стоянки на самой станции null. */
+    fun previousStation(place: String, even: Boolean, branch: String?): String? {
+        place.trim().toIntOrNull()?.let { return stationBehind(it, even, branch) }
+        if (!isEntrySignal(place)) return null
+        val km = kmOf(place) ?: return null
+        return stationBehind(if (even) km - 1 else km, even, branchOf(place) ?: branch)
     }
 
     /** За какой станцией по ходу движения находится километр — столбец "отношение к станции". */

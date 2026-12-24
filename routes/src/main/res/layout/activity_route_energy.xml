@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Вкладка "Электроэнергия" (RouteEnergyActivity) — 4 счётчика тяги + 4 счётчика
-    рекуперации, "принято"/"сдано" у каждого (машинист: "счётчики... нужно сделать по 4
-    счётчика, так же, как и там [в файле]" — там же в файле ровно такая структура: "тяга" 1-4
-    и "рекуп" 1-4, каждый со своим принято/сдано).
--->
+<!-- Вкладка "Электроэнергия" (RouteEnergyActivity): по 3 счётчика тяги и рекуперации,
+     остальные добавляются; у каждого "принято" и "сдано". -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -20,7 +16,7 @@
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        android:text="Электроэнергия"
+        android:text="2. Электроэнергия"
         android:textColor="#FFFFFF"
         android:textSize="16sp"
         android:textStyle="bold" />
@@ -50,10 +46,12 @@
             <TextView style="@style/RouteSectionLabel" android:text="ТЯГА" />
             <Button android:id="@+id/reeTractionOkButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="6dp" android:text="Счётчики исправны" />
             <LinearLayout android:id="@+id/reeTractionContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <Button android:id="@+id/reeAddTractionButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="6dp" android:text="+ Добавить счётчик" />
 
             <TextView style="@style/RouteSectionLabel" android:text="РЕКУПЕРАЦИЯ" android:layout_marginTop="10dp" />
             <Button android:id="@+id/reeRegenOkButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="6dp" android:text="Счётчики исправны" />
             <LinearLayout android:id="@+id/reeRegenContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <Button android:id="@+id/reeAddRegenButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="6dp" android:text="+ Добавить счётчик" />
 
             <Button android:id="@+id/reeDecimalsButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="6dp" android:text="Последние две цифры — сотые" />
             <TextView android:id="@+id/reeTotalText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:layout_marginTop="6dp" />

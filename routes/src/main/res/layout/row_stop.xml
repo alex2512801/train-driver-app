@@ -2,7 +2,7 @@
 <!--
     Одна остановка в пути следования (RouteJourneyActivity) — станция/км + время прибытия и
     отправления (простой считается сам, см. RouteJourneyActivity.idleMinutes) +
-    предупреждение + манёвровая работа (начало/окончание) + кнопка удаления; надувается в коде
+    предупреждение + кнопка удаления; надувается в коде
     по числу остановок (их количество меняется, поэтому не <include>, см. doc-комментарий в
     activity_route_entry.xml).
 -->
@@ -24,21 +24,33 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="@null"
-            android:hint="станция / км"
+            android:background="@drawable/bg_header_toggle"
+            android:padding="8dp"
+            android:hint="километр или станция"
             android:textColorHint="#555555"
             android:textColor="#FFFFFF"
-            android:textSize="13sp"
+            android:textSize="16sp"
             android:fontFamily="monospace"
-            android:inputType="text"
+            android:inputType="textCapWords"
             android:maxLines="1"
             android:completionThreshold="1" />
+        <Button android:id="@+id/stopStationButton" style="@style/HeaderToggleButton" android:layout_marginStart="6dp" android:text="Станция ▾" />
         <Button
             android:id="@+id/stopRemoveButton"
             style="@style/HeaderToggleButton"
+            android:layout_marginStart="6dp"
             android:minHeight="0dp"
             android:text="✕" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/stopStationText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#CCCCCC"
+        android:textSize="14sp"
+        android:layout_marginTop="4dp"
+        android:visibility="gone" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -68,8 +80,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#888888"
-            android:textSize="13sp"
+            android:textColor="#CCCCCC"
+            android:textSize="14sp"
             android:text="Простой: —" />
         <Button android:id="@+id/stopSideTrackButton" style="@style/HeaderToggleButton" android:text="Боковой: нет" />
     </LinearLayout>
@@ -87,22 +99,5 @@
         android:inputType="text"
         android:maxLines="1"
         android:layout_marginTop="4dp" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginTop="4dp">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Манёвры" android:textColor="#CCCCCC" android:textSize="12sp" android:layout_marginEnd="4dp" />
-        <EditText android:id="@+id/stopManeuverStartHour" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
-        <EditText android:id="@+id/stopManeuverStartMinute" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textColor="#CCCCCC" android:textSize="12sp" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" />
-        <EditText android:id="@+id/stopManeuverEndHour" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
-        <EditText android:id="@+id/stopManeuverEndMinute" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
-    </LinearLayout>
 
 </LinearLayout>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Раздел 8 "Справка ВУ-45" (RouteBrakesActivity) — таблицы, как в маршрутном листе. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#000000">
+
+    <TextView
+        android:id="@+id/rbHeaderText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#333333"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:text="8. Справка ВУ-45"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView style="@style/RouteSectionLabel" android:text="НАЖАТИЕ КОЛОДОК" android:layout_marginTop="0dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="34dp" android:orientation="horizontal">
+                <TextView style="@style/BrakeTableCell" android:layout_width="60dp" android:text="Нажатие на ось" android:textSize="11sp" />
+                <TextView style="@style/BrakeTableCell" android:layout_width="56dp" android:text="Кол-во осей" android:textSize="11sp" />
+                <TextView style="@style/BrakeTableCell" android:layout_width="66dp" android:text="Нажатие колодок" android:textSize="11sp" />
+                <TextView style="@style/BrakeTableCell" android:layout_width="60dp" android:text="Кол-во вагонов" android:textSize="11sp" />
+                <TextView style="@style/BrakeTableCell" android:layout_width="0dp" android:text="Вагоны" android:layout_weight="1" android:textSize="11sp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/rbShoeContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="34dp" android:orientation="horizontal">
+                <TextView style="@style/BrakeTableCell" android:layout_width="60dp" android:text="всего" android:textSize="12sp" />
+                <TextView android:id="@+id/rbTotalAxles" style="@style/BrakeTableCell" android:layout_width="56dp" android:text="" />
+                <TextView android:id="@+id/rbTotalForce" style="@style/BrakeTableCell" android:layout_width="66dp" android:text="" />
+                <TextView android:id="@+id/rbTotalWagons" style="@style/BrakeTableCell" android:layout_width="60dp" android:text="" />
+                <TextView android:id="@+id/rbCheck" style="@style/BrakeTableCell" android:layout_width="0dp" android:text="" android:layout_weight="1" android:textStyle="bold" />
+            </LinearLayout>
+            <TextView android:id="@+id/rbNoteText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="13sp" android:layout_marginTop="4dp" />
+            <TextView style="@style/RouteSectionLabel" android:text="ТРЕБУЕМОЕ НАЖАТИЕ" android:layout_marginTop="14dp" />
+            <LinearLayout android:id="@+id/rbRequiredContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <TextView style="@style/RouteSectionLabel" android:text="ПЛОТНОСТЬ ПОЕЗДА, СЕК." android:layout_marginTop="14dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="34dp" android:orientation="horizontal">
+                <TextView style="@style/BrakeTableCell" android:layout_width="0dp" android:text="во II табл." android:layout_weight="1" android:gravity="start|center_vertical" />
+                <TextView android:id="@+id/rbDensityTable" style="@style/BrakeTableCell" android:layout_width="110dp" android:text="" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="34dp" android:orientation="horizontal">
+                <TextView style="@style/BrakeTableCell" android:layout_width="0dp" android:text="во II факт." android:layout_weight="1" android:gravity="start|center_vertical" />
+                <EditText android:id="@+id/rbDensityFact2" style="@style/BrakeTableCell" android:layout_width="110dp" android:textColor="#FFFFFF" android:textStyle="bold" android:inputType="number" android:maxLength="4" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="34dp" android:orientation="horizontal">
+                <TextView style="@style/BrakeTableCell" android:layout_width="0dp" android:text="в IV факт." android:layout_weight="1" android:gravity="start|center_vertical" />
+                <EditText android:id="@+id/rbDensityFact4" style="@style/BrakeTableCell" android:layout_width="110dp" android:textColor="#FFFFFF" android:textStyle="bold" android:inputType="number" android:maxLength="4" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="34dp" android:orientation="horizontal">
+                <TextView style="@style/BrakeTableCell" android:layout_width="0dp" android:text="в IV расч. (не менее)" android:layout_weight="1" android:gravity="start|center_vertical" />
+                <TextView android:id="@+id/rbDensityCalc4" style="@style/BrakeTableCell" android:layout_width="110dp" android:text="" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="34dp" android:orientation="horizontal">
+                <TextView style="@style/BrakeTableCell" android:layout_width="0dp" android:text="Объём ГР" android:layout_weight="1" android:gravity="start|center_vertical" />
+                <TextView android:id="@+id/rbReservoir" style="@style/BrakeTableCell" android:layout_width="110dp" android:text="" />
+            </LinearLayout>
+            <TextView android:id="@+id/rbDensityWarning" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FF6B6B" android:textSize="14sp" android:layout_marginTop="4dp" android:visibility="gone" android:text="В IV факт. ниже допустимого" />
+            <TextView style="@style/RouteSectionLabel" android:text="ТРЕБУЕТСЯ РУЧНЫХ ОСЕЙ" android:layout_marginTop="14dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="34dp" android:orientation="horizontal">
+                <TextView style="@style/BrakeTableCell" android:layout_width="0dp" android:text="Равнина" android:layout_weight="1" android:gravity="start|center_vertical" />
+                <TextView android:id="@+id/rbHandPlain" style="@style/BrakeTableCell" android:layout_width="110dp" android:text="" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="34dp" android:orientation="horizontal">
+                <TextView style="@style/BrakeTableCell" android:layout_width="0dp" android:text="Перевал" android:layout_weight="1" android:gravity="start|center_vertical" />
+                <TextView android:id="@+id/rbHandMountain" style="@style/BrakeTableCell" android:layout_width="110dp" android:text="" />
+            </LinearLayout>
+            <TextView style="@style/RouteSectionLabel" android:text="РАСЧЁТ ТБ ДЛЯ ЗАКРЕПЛЕНИЯ" android:layout_marginTop="14dp" />
+            <TextView android:id="@+id/rbBrakeCalcText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="15sp" android:lineSpacingExtra="4dp" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/keypad_panel" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:padding="8dp">
+        <Button android:id="@+id/rbDoneButton" style="@style/HeaderToggleButton" android:layout_margin="6dp" android:text="ГОТОВО" />
+    </LinearLayout>
+
+</LinearLayout>

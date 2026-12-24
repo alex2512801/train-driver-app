@@ -1,14 +1,23 @@
 package ru.traindriver.routes.route
 
 import android.content.Context
+import android.text.InputType
 import org.json.JSONArray
 
 /** Список готовых значений для поля, которое в таблице машиниста выбирается, а не вписывается
  *  (лист "Данные"). Чего в списке нет, машинист добавляет сам ("Другой…"); если задан [key],
  *  добавленное остаётся в списке и на следующие поездки. */
-class ChoiceList(private val key: String?, val title: String, private val builtIn: List<String>) {
+class ChoiceList(
+    private val key: String?,
+    val title: String,
+    private val builtIn: List<String>,
+    /** Какими буквами телефон предлагает писать своё значение. */
+    val capitalization: Int = InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS,
+    /** Как привести вписанное к обычному виду. */
+    val format: (String) -> String = { it.trim() }
+) {
 
-    fun options(context: Context, current: String): List<String> = merge(builtIn, loadOwn(context), current)
+    fun options(context: Context, current: String): List<String> = merge(builtIn, loadOwn(context).map(format), format(current))
 
     fun remember(context: Context, value: String) {
         val own = loadOwn(context)
@@ -44,7 +53,11 @@ class ChoiceList(private val key: String?, val title: String, private val builtI
         private val CREW_ROLES = listOf("ТЧЭ-3", "ТЧЭ-1", "ТЧЭ-14", "ТЧЭ-13", "ТЧП-78", "ТЧЭ-5", "ТЧЭ-6", RouteEntry.ROLE_WARMER)
         val HANDOVER_ROLES = ChoiceList("handover_role", "Кто сдал", CREW_ROLES)
         val RECEIVER_ROLES = ChoiceList("handover_role", "Кто принял", CREW_ROLES)
-        val ASSISTANTS = ChoiceList("assistant", "Помощник машиниста", emptyList())
+        val ASSISTANTS = ChoiceList(
+            "assistant", "Помощник машиниста", emptyList(), InputType.TYPE_TEXT_FLAG_CAP_WORDS, PersonName::format
+        )
+        val SERIES = ChoiceList("series", "Серия электровоза", LocomotiveTable.SERIES)
+        val TRACTION_KINDS = ChoiceList(null, "Вид следования", TractionLeg.KINDS)
         val SPEEDS = ChoiceList(null, "Скорость, км/ч", SpeedRestriction.SPEEDS)
         val ORDER_SUBJECTS = ChoiceList(
             "order_subject", "На что приказ",
@@ -53,7 +66,7 @@ class ChoiceList(private val key: String?, val title: String, private val builtI
                 "св. 12-ти часов", "на след. пассажиром", "на ВСЦ ведущим", "на ВСЦ ведомым",
                 "отдых св. 100%", "на след. без кассеты рег-ии", "на объединение", "на разъединение",
                 "на посадку л/б", "на высадку л/б", "отмена л/б", "отправл. при запр. сигн."
-            )
+            ), capitalization = 0
         )
 
         /** Карты меняются каждый месяц, поэтому вписанная вручную на другие поездки не переносится. */

@@ -16,10 +16,11 @@ import ru.traindriver.routes.route.EnergyNormTable
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
+import ru.traindriver.routes.route.RoutesStore
 
 /**
  * Вкладка "Электроэнергия" — см. doc-комментарий в activity_route_energy.xml и в
- * RouteEntry.kt. По 4 счётчика тяги и 4 счётчика рекуперации, "принято"/"сдано" у каждого.
+ * RouteEntry.kt. По 3 счётчика тяги и рекуперации, остальные добавляются.
  */
 class RouteEnergyActivity : KeypadEntryActivity() {
 
@@ -27,7 +28,7 @@ class RouteEnergyActivity : KeypadEntryActivity() {
         fun meter() = EnergyMeter(prinyato.text.toString(), sdano.text.toString())
     }
 
-    private lateinit var rows: List<MeterRow>
+    private val rows = mutableListOf<MeterRow>()
     private lateinit var draft: RouteEntry
     private var tractionOk = true
     private var regenOk = true
@@ -42,20 +43,34 @@ class RouteEnergyActivity : KeypadEntryActivity() {
         regenOk = draft.regenMetersOk
         hundredths = draft.metersInHundredths
 
-        rows = (1..4).map { addRow(R.id.reeTractionContainer, "\"Тяга\" $it", true, draft.tractionMeters.getOrNull(it - 1)) } +
-            (1..4).map { addRow(R.id.reeRegenContainer, "\"Рекуп\" $it", false, draft.regenMeters.getOrNull(it - 1)) }
+        draft.tractionMeters.forEach { addRow(traction = true, saved = it) }
+        draft.regenMeters.forEach { addRow(traction = false, saved = it) }
+        findViewById<Button>(R.id.reeAddTractionButton).setOnClickListener { addMeter(traction = true) }
+        findViewById<Button>(R.id.reeAddRegenButton).setOnClickListener { addMeter(traction = false) }
         findViewById<Button>(R.id.reeTractionOkButton).setOnClickListener { tractionOk = !tractionOk; refreshAll() }
         findViewById<Button>(R.id.reeRegenOkButton).setOnClickListener { regenOk = !regenOk; refreshAll() }
         findViewById<Button>(R.id.reeDecimalsButton).setOnClickListener { hundredths = !hundredths; refreshAll() }
         refreshAll()
-        bindKeypad(rows.flatMap { listOf(InputSpec(it.prinyato, MAX_DIGITS), InputSpec(it.sdano, MAX_DIGITS)) })
+        bindMeters()
 
         findViewById<Button>(R.id.reeDoneButton).setOnClickListener { finishWithCheck() }
         autosave { withMeters(it) }
     }
 
+    private fun addMeter(traction: Boolean) {
+        val row = addRow(traction, EnergyMeter())
+        bindMeters()
+        row.prinyato.requestFocus()
+    }
+
+    /** Порядок стрелок: при приёмке списывают все "принято" (тяга, рекуперация), при сдаче — все "сдано". */
+    private fun bindMeters() {
+        val ordered = rows.sortedBy { !it.traction }
+        bindKeypad((ordered.map { it.prinyato } + ordered.map { it.sdano }).map { InputSpec(it, MAX_DIGITS) })
+    }
+
     private fun withMeters(entry: RouteEntry) = entry.copy(
-        tractionMeters = meters(traction = true), regenMeters = meters(traction = false),
+        tractionMeters = RoutesStore.trimMeters(meters(traction = true)), regenMeters = RoutesStore.trimMeters(meters(traction = false)),
         tractionMetersOk = tractionOk, regenMetersOk = regenOk, metersInHundredths = hundredths
     )
 
@@ -70,20 +85,22 @@ class RouteEnergyActivity : KeypadEntryActivity() {
 
     private fun meters(traction: Boolean) = rows.filter { it.traction == traction }.map { it.meter() }
 
-    private fun addRow(containerId: Int, name: String, traction: Boolean, saved: EnergyMeter?): MeterRow {
-        val container = findViewById<LinearLayout>(containerId)
+    private fun addRow(traction: Boolean, saved: EnergyMeter): MeterRow {
+        val container = findViewById<LinearLayout>(if (traction) R.id.reeTractionContainer else R.id.reeRegenContainer)
+        val name = (if (traction) "Тяга " else "Рекуп. ") + (container.childCount + 1)
         val root = LayoutInflater.from(this).inflate(R.layout.row_energy_meter, container, false)
         container.addView(root)
         root.findViewById<TextView>(R.id.meterLabel).text = name
         val row = MeterRow(name, traction, root.findViewById(R.id.meterPrinyato), root.findViewById(R.id.meterSdano), root.findViewById(R.id.meterNote))
-        for ((field, value) in listOf(row.prinyato to saved?.prinyato, row.sdano to saved?.sdano)) {
-            field.setText(value ?: "")
+        for ((field, value) in listOf(row.prinyato to saved.prinyato, row.sdano to saved.sdano)) {
+            field.setText(value)
             field.doAfterTextChanged {
                 refreshNote(row)
                 refreshTotal()
             }
             field.setOnFocusChangeListener { _, _ -> refreshNote(row) }
         }
+        rows.add(row)
         return row
     }
 
