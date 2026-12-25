@@ -43,6 +43,12 @@ class EmmReportTest {
     }
 
     @Test
+    fun trainToCheck() {
+        val e = trip.copy(trainNumber = "9622", nettoT = "4989", bruttoT = "7065", axles = "324", condLength = "77")
+        assertEquals(listOf("9622", "4989", "7065", "324", "77"), section(e, "ПОЕЗД (ДЛЯ ПРОВЕРКИ)").cards.single().lines.map { it.value })
+    }
+
+    @Test
     fun wayBackEastBranchAndUnknownBranch() {
         val back = trip.copy(fromStation = "Шилка", toStation = "Карымская", maneuvers = emptyList(),
             stops = listOf(Stop("Шилка", "", "10:00"), Stop("Карымская", "14:00")), speedRestrictions = listOf(SpeedRestriction("6353", "60"), SpeedRestriction("Урульга", "50"), SpeedRestriction("6320", "60")))

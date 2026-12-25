@@ -21,6 +21,11 @@ object EmmReport {
             sections.add(Section("ЭЛЕКТРОВОЗ", listOf(Card("", listOf(
                 Line("Серия", e.locoSeries), Line("Номер", e.locoNumber), Line("Депо приписки", e.depotAssignment)
             )))))
+            // В ЭММ это обычно подставляется само, здесь — чтобы сверить.
+            sections.add(Section("ПОЕЗД (ДЛЯ ПРОВЕРКИ)", listOf(Card("", listOf(
+                Line("Номер поезда", e.trainNumber), Line("Вес нетто", e.nettoT), Line("Вес брутто", e.bruttoT),
+                Line("Оси", e.axles), Line("Условная длина", e.condLength)
+            )))))
             sections.add(Section("ЭЛЕКТРОЭНЕРГИЯ", meters(e)))
         }
         if (e.passengerTrips.isNotEmpty()) sections.add(Section("ЕЗДА ПАССАЖИРОМ", passenger(e)))
