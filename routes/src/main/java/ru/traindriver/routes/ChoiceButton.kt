@@ -3,6 +3,7 @@ package ru.traindriver.routes
 import android.text.InputType
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
 import ru.traindriver.routes.route.ChoiceList
 
@@ -60,17 +61,27 @@ class ChoiceButton(
             inputType = InputType.TYPE_CLASS_TEXT or list.capitalization
             maxLines = 1
         }
-        AlertDialog.Builder(button.context)
-            .setTitle("${list.title}: вписать")
-            .setView(input)
-            .setPositiveButton("Добавить") { _, _ ->
-                val own = list.format(input.text.toString())
-                if (own.isNotEmpty()) {
-                    list.remember(button.context, own)
-                    set(own)
-                }
+        val margin = (16 * button.resources.displayMetrics.density).toInt()
+        val content = LinearLayout(button.context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(margin, 0, margin, margin / 2) })
+        }
+        fun add() {
+            val own = list.format(input.text.toString())
+            if (own.isNotEmpty()) {
+                list.remember(button.context, own)
+                set(own)
             }
+        }
+        val dialog = AlertDialog.Builder(button.context)
+            .setTitle("${list.title}: вписать")
+            .setView(content)
+            .setPositiveButton("Добавить") { _, _ -> add() }
             .setNegativeButton("Отмена", null)
-            .show()
+            .create()
+        dialog.showWithLetters(content, input) {
+            dialog.dismiss()
+            add()
+        }
     }
 }

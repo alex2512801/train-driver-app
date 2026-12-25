@@ -53,7 +53,7 @@ class RouteBrakesActivity : KeypadEntryActivity() {
         refreshDensity()
         refreshFromTrain()
 
-        bindKeypad(rows.map { InputSpec(it.axles, 3) } + InputSpec(fact2, 4) + InputSpec(fact4, 4))
+        bindKeypad(rows.flatMap { listOf(InputSpec(it.coefficient, 4, decimal = true) { it.coefficient.isEnabled }, InputSpec(it.axles, 3)) } + InputSpec(fact2, 4) + InputSpec(fact4, 4))
         findViewById<Button>(R.id.rbDoneButton).setOnClickListener { finish() }
         autosave { current ->
             current.copy(brakeShoeRows = shoes(), densityFact2 = fact2.text.toString(), densityFact4 = fact4.text.toString())

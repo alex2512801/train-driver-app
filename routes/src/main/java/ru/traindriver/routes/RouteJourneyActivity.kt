@@ -3,8 +3,6 @@ package ru.traindriver.routes
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -27,7 +25,7 @@ class RouteJourneyActivity : KeypadEntryActivity() {
 
     private data class StopRow(
         val root: View,
-        val place: AutoCompleteTextView,
+        val place: EditText,
         val arrival: TimeField,
         val departure: TimeField,
         val idleText: TextView,
@@ -48,7 +46,6 @@ class RouteJourneyActivity : KeypadEntryActivity() {
     }
 
     private val stopRows = mutableListOf<StopRow>()
-    private lateinit var stationAdapter: ArrayAdapter<String>
     private lateinit var draft: RouteEntry
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,7 +54,6 @@ class RouteJourneyActivity : KeypadEntryActivity() {
 
         draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
 
-        stationAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, LineStations.NAMES)
 
         for (stop in draft.stops) addStopRow(stop)
 
@@ -77,15 +73,15 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         val container = findViewById<LinearLayout>(R.id.rjStopsContainer)
         val root = LayoutInflater.from(this).inflate(R.layout.row_stop, container, false)
         container.addView(root)
-        val place = root.findViewById<AutoCompleteTextView>(R.id.stopPlace).apply {
-            setAdapter(stationAdapter)
+        val place = root.findViewById<EditText>(R.id.stopPlace).apply {
             setText(saved.place)
+            useKeypadFor(this, stations = true)
         }
         val arrival = TimeField(root, R.id.stopArrivalHour, R.id.stopArrivalMinute).apply { value = saved.arrival }
         val departure = TimeField(root, R.id.stopDepartureHour, R.id.stopDepartureMinute).apply { value = saved.departure }
         val idleText = root.findViewById<TextView>(R.id.stopIdleText)
         val warning = root.findViewById<EditText>(R.id.stopWarning).apply { setText(saved.warning) }
-        val note = root.findViewById<EditText>(R.id.stopNote).apply { setText(saved.note) }
+        val note = root.findViewById<EditText>(R.id.stopNote).apply { setText(saved.note); useKeypadFor(this) }
         val row = StopRow(
             root, place, arrival, departure, idleText, root.findViewById(R.id.stopStationText), note, warning,
             root.findViewById(R.id.stopOffRouteRow),
@@ -108,13 +104,13 @@ class RouteJourneyActivity : KeypadEntryActivity() {
             root.rootView.findFocus()?.clearFocus()
             StationPicker.show(this, "Станция", allowEntrySignal = true) { name ->
                 place.setText(name)
-                place.dismissDropDown()
             }
         }
         for ((id, words) in listOf(R.id.stopTrackButton to "путь", R.id.stopWrongTrackButton to "непр. путь")) {
             root.findViewById<Button>(id).setOnClickListener {
                 note.setText("${note.text.trim()} $words ".trimStart())
                 note.requestFocus()
+                showDigits()
                 note.setSelection(note.text.length)
             }
         }

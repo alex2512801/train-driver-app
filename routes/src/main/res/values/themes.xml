@@ -114,4 +114,10 @@
         <item name="android:textColorHint">#555555</item>
         <item name="android:textSize">15sp</item>
     </style>
+
+    <!-- Окно приёма снимков: видны только вопросы, под ними — программа, из которой поделились. -->
+    <style name="Theme.RoutesApp.Share">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
 </resources>

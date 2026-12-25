@@ -1,11 +1,15 @@
 package ru.traindriver.routes
 
+import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
+import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RoutesStore
@@ -36,21 +40,43 @@ object DocumentFiles {
 
     fun type(name: String) = if (isPdf(name)) "application/pdf" else "image/jpeg"
 
-    fun uri(context: Context, name: String): Uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file(context, name))
+    /** [title] — под каким именем файл увидят в другой программе. */
+    fun uri(context: Context, name: String, title: String = name): Uri =
+        FileProvider.getUriForFile(context, "${context.packageName}.files", file(context, name), title)
+
+    fun extension(name: String) = if (isPdf(name)) PDF else ".jpg"
+
+    /** Копия в папку "Загрузки", чтобы файл можно было выбрать из любой программы. */
+    @RequiresApi(Build.VERSION_CODES.Q)
+    fun saveToDownloads(context: Context, name: String, title: String) {
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, title)
+            put(MediaStore.MediaColumns.MIME_TYPE, type(name))
+        }
+        val uri = requireNotNull(context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)) { "папка «Загрузки» недоступна" }
+        requireNotNull(context.contentResolver.openOutputStream(uri)).use { output -> file(context, name).inputStream().use { it.copyTo(output) } }
+    }
 
     /** Копирует выбранный файл к себе; ошибка с понятным текстом, если он не подходит. */
     fun add(context: Context, uri: Uri): String {
-        val name = newName(context, if (context.contentResolver.getType(uri) == "application/pdf") PDF else ".jpg")
-        val file = file(context, name)
+        val file = file(context, newName(context, ".jpg"))
         try {
             requireNotNull(context.contentResolver.openInputStream(uri)) { "файл не открылся" }.use { input -> file.outputStream().use { input.copyTo(it) } }
-            if (isPdf(name)) require(file.length() <= MAX_BYTES) { "файл PDF больше 3 МБ" } else shrink(file)
+            if (!hasPdfMark(file)) {
+                shrink(file)
+                return file.name
+            }
+            require(file.length() <= MAX_BYTES) { "файл PDF больше 3 МБ, передайте его снимком (JPG)" }
+            val pdf = File(file.path.removeSuffix(".jpg") + PDF)
+            check(file.renameTo(pdf)) { "файл не сохранился" }
+            return pdf.name
         } catch (e: Exception) {
             file.delete()
             throw e
         }
-        return name
     }
+
+    private fun hasPdfMark(file: File) = file.inputStream().use { input -> ByteArray(4).let { input.read(it) == 4 && String(it) == "%PDF" } }
 
     /** Снимок больше 3 МБ или не JPEG пережимается; поворот камеры сохраняется. */
     fun shrink(file: File) {

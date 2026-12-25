@@ -15,18 +15,16 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import ru.traindriver.routes.route.DriverSettings
+import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.RouteDraftStore
 
 /**
  * Вкладка "Распечатка" — см. doc-комментарий в activity_route_print.xml и
  * RouteEntry.printoutHeader()/stopsLog(). Только читает черновик (кроме трёх полей "данные
- * машиниста", которые хранятся отдельно, см. DriverSettings) — свободный текст, системная
- * клавиатура (как и все свободнотекстовые поля в приложении), клавиатуры-цифровой панели
- * здесь нет вообще.
+ * машиниста", которые хранятся отдельно, см. DriverSettings).
  */
-class RoutePrintActivity : AppCompatActivity() {
+class RoutePrintActivity : KeypadEntryActivity() {
 
     private var saveDriver: (() -> Unit)? = null
 
@@ -54,6 +52,8 @@ class RoutePrintActivity : AppCompatActivity() {
             findViewById<TextView>(R.id.printStopsText).text = draft.stopsLog()
         }
         refreshPrintout()
+        for (input in listOf(badgeInput, columnInput)) useKeypadFor(input)
+        bindKeypad(emptyList())
 
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}

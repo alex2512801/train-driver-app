@@ -105,7 +105,16 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
             addAutopilotRow(AutopilotTrip())
             rebindKeypad()
         }
-        val temperature = input(R.id.rpTemperatureInput, draft.temperatureC)
+        val temperature = input(R.id.rpTemperatureInput, draft.temperatureC.trimStart('-', '+'))
+        var belowZero = draft.temperatureC.isBlank() || draft.temperatureC.startsWith("-")
+        findViewById<Button>(R.id.rpTemperatureSign).apply {
+            fun refresh() { text = if (belowZero) "−" else "+" }
+            refresh()
+            setOnClickListener {
+                belowZero = !belowZero
+                refresh()
+            }
+        }
 
         findViewById<Button>(R.id.rpDatePrev).setOnClickListener { setDate(MoscowTime.shiftDays(dateMillis, -1)) }
         findViewById<Button>(R.id.rpDateNext).setOnClickListener { setDate(MoscowTime.shiftDays(dateMillis, 1)) }
@@ -138,6 +147,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                     InputSpec(locoNumber, 5), InputSpec(trainNumber, 5), InputSpec(netto, 5), InputSpec(brutto, 5),
                     InputSpec(axlesInput, 3), InputSpec(condLengthInput, 3)
                 )
+        temperatureSpec = InputSpec(temperature, 2)
         rebindKeypad()
 
         findViewById<Button>(R.id.rpDoneButton).setOnClickListener { finish() }
@@ -176,7 +186,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                 receiverName = PersonName.format(receiverName.text.toString()),
                 certificatePassed = certificatePassed,
                 autopilotTrips = autopilotTrips(),
-                temperatureC = temperature.text.toString()
+                temperatureC = temperature.text.toString().let { if (belowZero && it.any { digit -> digit != '0' }) "-$it" else it }
             )
         }
     }
@@ -196,7 +206,9 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         cardChoice.list = ChoiceList.cards(dateMillis)
     }
 
-    private fun rebindKeypad() = bindKeypad(fixedSpecs + autopilotRows.flatMap { listOf(InputSpec(it.total, 4), InputSpec(it.autopilot, 4)) })
+    private lateinit var temperatureSpec: InputSpec
+
+    private fun rebindKeypad() = bindKeypad(fixedSpecs + autopilotRows.flatMap { listOf(InputSpec(it.total, 4), InputSpec(it.autopilot, 4)) } + temperatureSpec)
 
     private fun autopilotTrips() = autopilotRows.map { it.trip() }.filter { it != AutopilotTrip() }
 

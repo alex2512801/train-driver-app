@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Полурейс (RouteManeuversActivity): откуда, "за/до/на", куда. Цифры набирают на общей панели,
-     слово "путь" и буквы сигналов — кнопками, остальное — через "АБВ" (обычная клавиатура). -->
+     слово "путь" и буквы сигналов — кнопками, остальное — через "АБВ" (своя буквенная клавиатура). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:layout_marginBottom="12dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <EditText android:id="@+id/mmFrom" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_header_toggle" android:padding="8dp" android:hint="откуда" android:textColorHint="#777777" android:textColor="#FFFFFF" android:textSize="16sp" android:inputType="textNoSuggestions" android:maxLines="1" />
+        <EditText android:id="@+id/mmFrom" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_header_toggle" android:padding="8dp" android:hint="откуда" android:textColorHint="#777777" android:textColor="#FFFFFF" android:textSize="16sp" android:inputType="textCapCharacters|textNoSuggestions" android:maxLines="1" />
         <Button android:id="@+id/mmKindButton" style="@style/HeaderToggleButton" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" />
-        <EditText android:id="@+id/mmTo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_header_toggle" android:padding="8dp" android:hint="куда" android:textColorHint="#777777" android:textColor="#FFFFFF" android:textSize="16sp" android:inputType="textNoSuggestions" android:maxLines="1" />
+        <EditText android:id="@+id/mmTo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_header_toggle" android:padding="8dp" android:hint="куда" android:textColorHint="#777777" android:textColor="#FFFFFF" android:textSize="16sp" android:inputType="textCapCharacters|textNoSuggestions" android:maxLines="1" />
         <Button android:id="@+id/mmRemoveButton" style="@style/HeaderToggleButton" android:layout_marginStart="4dp" android:text="✕" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">

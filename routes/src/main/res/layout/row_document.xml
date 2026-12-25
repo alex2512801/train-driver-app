@@ -12,6 +12,7 @@
         <Button android:id="@+id/docKindButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="4dp" android:textStyle="bold" android:text="" />
         <Button android:id="@+id/docRemoveButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:text="✕" />
     </LinearLayout>
+    <Button android:id="@+id/docDictateFieldsButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="" android:layout_marginBottom="6dp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
         <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="Дата" android:textColor="#CCCCCC" android:textSize="13sp" />
         <Button android:id="@+id/docDatePrev" style="@style/HeaderToggleButton" android:layout_width="44dp" android:text="◀" />
@@ -46,7 +47,8 @@
     <TextView android:id="@+id/docFilesText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="13sp" android:layout_marginBottom="6dp" />
     <LinearLayout android:id="@+id/docFiles" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="0dp">
-        <Button android:id="@+id/docPhotoButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="4dp" android:text="Снять" />
-        <Button android:id="@+id/docFileButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" android:text="Выбрать файл" />
+        <Button android:id="@+id/docScanButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1.4" android:text="CamScanner" />
+        <Button android:id="@+id/docPhotoButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:text="Снять" />
+        <Button android:id="@+id/docFileButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" android:text="Файл" />
     </LinearLayout>
 </LinearLayout>

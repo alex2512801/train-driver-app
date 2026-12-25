@@ -37,6 +37,8 @@ class RouteEntryActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_ROUTE_ID = "route_id"
         const val EXTRA_RESUME_DRAFT = "resume_draft"
+        /** Сразу открыть "Документы в расшифровку": туда передали снимки. */
+        const val EXTRA_OPEN_DOCUMENTS = "open_documents"
 
         /** Отступ экрана 16 и половина промежутка между кнопками 5, с запасом. */
         private const val SIDE_SPACE_DP = 22
@@ -94,6 +96,7 @@ class RouteEntryActivity : AppCompatActivity() {
         findViewById<Button>(R.id.reDeleteButton).setOnClickListener { confirmDelete() }
         findViewById<Button>(R.id.reCloseButton).setOnClickListener { closeWithCheck() }
         onBackPressedDispatcher.addCallback(this) { closeWithCheck() }
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_OPEN_DOCUMENTS, false)) startActivity(Intent(this, RouteDocumentsActivity::class.java))
     }
 
     /** "4. Информация о следовании": номер стоит отдельно, а перенесённые слова начинаются под

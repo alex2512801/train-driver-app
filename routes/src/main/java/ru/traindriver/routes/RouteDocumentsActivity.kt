@@ -1,11 +1,12 @@
 package ru.traindriver.routes
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Intent
 import android.graphics.Rect
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
-import android.speech.RecognizerIntent
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -14,6 +15,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -22,6 +24,7 @@ import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
+import ru.traindriver.routes.route.VoicePhrase
 import java.util.Calendar
 import kotlin.concurrent.thread
 
@@ -50,7 +53,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
 
         private fun numberField(id: Int, own: String, common: String) = root.findViewById<EditText>(id).apply { setText(own.ifBlank { common }) }
 
-        fun specs() = time.specs() + InputSpec(train, 4, isVisible = { kind.hasTrain }) +
+        fun specs() = time.specs() + InputSpec(train, 5, isVisible = { kind.hasTrain }) +
             InputSpec(weight, 5, isVisible = { kind.hasLoad }) + InputSpec(axles, 3, isVisible = { kind.hasLoad })
 
         fun document(): IssuedDocument {
@@ -66,6 +69,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
             fun show(id: Int, visible: Boolean) { root.findViewById<View>(id).visibility = if (visible) View.VISIBLE else View.GONE }
             root.findViewById<Button>(R.id.docKindButton).text = "${kind.title}  ▾"
             show(R.id.docStationRow, kind.hasStation || station.value.isNotBlank())
+            root.findViewById<Button>(R.id.docDictateFieldsButton).text = if (kind.hasStation) "Сказать дату, время, станцию" else "Сказать дату и время"
             show(R.id.docLocoText, kind.hasLoad)
             show(R.id.docTrainRow, kind.hasTrain)
             show(R.id.docLoadRow, kind.hasLoad)
@@ -86,16 +90,12 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
     private val picker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         takeTarget()?.let { if (uris.isNotEmpty()) addFiles(it, uris) }
     }
-    private val dictation = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val said = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
-        takeTarget()?.let { row ->
-            if (!said.isNullOrBlank()) row.text.setText(listOf(row.text.text.toString().trim(), said).filter { it.isNotEmpty() }.joinToString(" "))
-        }
-    }
+    private val voice = VoiceInput(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_route_documents)
+        isOpen = true
 
         draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
         container = findViewById(R.id.rdDocuments)
@@ -171,7 +171,9 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
             row.dateMillis = MoscowTime.withDate(draft.dateMillis, today[Calendar.YEAR], today[Calendar.MONTH], today[Calendar.DAY_OF_MONTH])
             row.time.value = MoscowTime.format("HH:mm").format(now)
         }
-        onClick(R.id.docDictateButton) { dictate(row) }
+        onClick(R.id.docDictateButton) { dictateComment(row) }
+        onClick(R.id.docDictateFieldsButton) { dictateFields(row) }
+        onClick(R.id.docScanButton) { openScanner(row) }
         onClick(R.id.docPhotoButton) { takePhoto(row) }
         onClick(R.id.docFileButton) {
             target = row
@@ -209,13 +211,100 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         }
     }
 
-    private fun dictate(row: Row) {
+    private fun dictateComment(row: Row) = voice.listen("Говорите комментарий", "Слушаю… Когда закончите, нажмите «Готово».") { said ->
+        val before = row.text.text.toString().trim()
+        row.text.setText(listOf(before, if (before.isEmpty()) said.replaceFirstChar { it.uppercase() } else said).filter { it.isNotEmpty() }.joinToString(" "))
+    }
+
+    private fun dictateFields(row: Row) {
+        fun parse(said: String) = VoicePhrase.parse(said, draft.dateMillis, System.currentTimeMillis())
+        voice.listen(
+            if (row.kind.hasStation) "Дата, время, станция" else "Дата и время",
+            if (row.kind.hasStation) "Например: восемнадцатое декабря, шестнадцать тридцать семь, Карымская" else "Например: восемнадцатое декабря, шестнадцать тридцать семь",
+            isComplete = { said -> parse(said).let { it.dateMillis != null && it.time != null && (it.station != null || !row.kind.hasStation) } }
+        ) { said ->
+            val phrase = parse(said)
+            phrase.dateMillis?.let { row.dateMillis = it }
+            phrase.time?.let { row.time.value = it }
+            val station = phrase.station?.takeIf { row.kind.hasStation }
+            when {
+                station == null -> if (phrase.dateMillis == null && phrase.time == null) message("Не понял: «$said». Скажите, например: «восемнадцатое декабря, шестнадцать тридцать семь, Карымская».")
+                station.sure -> row.station.set(station.nearest.first())
+                else -> askStation(row, station)
+            }
+        }
+    }
+
+    private fun askStation(row: Row, station: VoicePhrase.Station) {
+        val names = station.nearest + station.heard
+        AlertDialog.Builder(this).setTitle("Какая станция?")
+            .setItems((station.nearest + "Вписать: ${station.heard}" + "Другая…").toTypedArray()) { _, which ->
+                if (which < names.size) row.station.set(names[which]) else row.station.choose()
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
+    /** CamScanner открывается сам, а готовый скан возвращается через "Поделиться" → "Маршруты". */
+    private fun openScanner(row: Row) {
+        val scanner = packageManager.getLaunchIntentForPackage(SCANNER)
+        if (scanner == null) {
+            message("CamScanner на телефоне не найден. Скан из любой другой программы можно передать сюда через «Поделиться» → «Маршруты».")
+            return
+        }
         target = row
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
-            .putExtra(RecognizerIntent.EXTRA_PROMPT, "Говорите комментарий")
-        launch(dictation, intent, "На телефоне нет распознавания речи. Нажмите на поле комментария и диктуйте через микрофон на клавиатуре.")
+        startActivity(scanner)
+        Toast.makeText(this, "Готовый скан: «Поделиться» → «Маршруты»", Toast.LENGTH_LONG).show()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val names = SharedFiles.take()
+        // Без снимков из "Поделиться" строку не трогать: её ещё ждут камера или выбор файла.
+        if (names.isEmpty()) return
+        val row = takeTarget() ?: return askDocument(names)
+        attach(row, names)
+        Toast.makeText(this, "Приложено: ${title(row)}", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun askDocument(names: List<String>) {
+        val kinds = Kind.values()
+        val existing = rows.toList()
+        AlertDialog.Builder(this).setTitle("К какому документу приложить").setCancelable(false)
+            .setItems((existing.map { title(it) } + kinds.map { "Новый: ${it.title}" }).toTypedArray()) { _, which ->
+                val row = existing.getOrNull(which) ?: addRow(kinds[which - existing.size], blank()).also { rowsChanged() }
+                attach(row, names)
+                row.root.post { row.root.requestRectangleOnScreen(Rect(0, 0, row.root.width, row.root.height)) }
+            }
+            .setNegativeButton("Не прикладывать", null)
+            .show()
+    }
+
+    private fun attach(row: Row, names: List<String>) {
+        val free = DocumentFiles.MAX_COUNT - shownFiles(row).size
+        row.files.addAll(names.take(free))
+        showFiles(row)
+        if (names.size > free) message(TOO_MANY)
+    }
+
+    /** "ВУ-45 18.12.2026 16-37 Карымская" — так файлы называются при отправке. */
+    private fun title(row: Row): String =
+        listOf(row.kind.title, MoscowTime.format("dd.MM.yyyy").format(row.dateMillis), row.time.value.replace(':', '-'), row.station.value).filter { it.isNotBlank() }.joinToString(" ")
+
+    private fun title(row: Row, name: String): String {
+        val files = shownFiles(row)
+        return title(row) + (if (files.size > 1) " (${files.indexOf(name) + 1})" else "") + DocumentFiles.extension(name)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        voice.stop()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        isOpen = false
+        if (isFinishing) thread { VoiceModel.close() }
     }
 
     private fun takePhoto(row: Row) {
@@ -247,7 +336,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         val free = DocumentFiles.MAX_COUNT - shownFiles(row).size
         val added = mutableListOf<String>()
         val problems = mutableListOf<String>()
-        if (uris.size > free) problems.add("Лишние файлы не добавлены: в документ можно вложить не больше ${DocumentFiles.MAX_COUNT}.")
+        if (uris.size > free) problems.add(TOO_MANY)
         withProgress({
             for (uri in uris.take(free)) {
                 runCatching { DocumentFiles.add(this, uri) }.onSuccess { added.add(it) }.onFailure { problems.add("Файл не добавлен: ${it.message ?: it}.") }
@@ -277,7 +366,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         val files = shownFiles(row)
         val full = files.size >= DocumentFiles.MAX_COUNT
         row.root.findViewById<TextView>(R.id.docFilesText).text = "Вложения: ${files.size} из ${DocumentFiles.MAX_COUNT}"
-        for (id in listOf(R.id.docPhotoButton, R.id.docFileButton)) row.root.findViewById<Button>(id).apply {
+        for (id in listOf(R.id.docScanButton, R.id.docPhotoButton, R.id.docFileButton)) row.root.findViewById<Button>(id).apply {
             isEnabled = !full
             alpha = if (full) 0.4f else 1f
         }
@@ -309,18 +398,34 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
     }
 
     private fun fileMenu(row: Row, name: String) {
-        AlertDialog.Builder(this).setItems(arrayOf("Открыть", "Отправить", "Удалить")) { _, which ->
-            val uri = DocumentFiles.uri(this, name)
-            val type = DocumentFiles.type(name)
-            when (which) {
-                0 -> open(Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-                1 -> open(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Отправить"))
-                else -> confirm("Удалить вложение?") {
-                    row.files.remove(name)
-                    showFiles(row)
-                }
+        val files = shownFiles(row)
+        val actions = mutableListOf<Pair<String, () -> Unit>>()
+        actions.add("Открыть" to { open(Intent(Intent.ACTION_VIEW).setDataAndType(DocumentFiles.uri(this, name), DocumentFiles.type(name)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) })
+        actions.add("Отправить" to { send(row, listOf(name)) })
+        if (files.size > 1) actions.add("Отправить все (${files.size})" to { send(row, files) })
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) actions.add("Сохранить в «Загрузки»" to {
+            var saved = 0
+            withProgress({ files.forEach { DocumentFiles.saveToDownloads(this, it, title(row, it)); saved++ } }) { error ->
+                message(if (error == null) "Сохранено в папку «Загрузки», файлов: $saved. Название: «${title(row, files.first())}»." else "Не сохранилось: ${error.message ?: error}.")
             }
-        }.show()
+        })
+        actions.add("Удалить" to {
+            confirm("Удалить вложение?") {
+                row.files.remove(name)
+                showFiles(row)
+            }
+        })
+        AlertDialog.Builder(this).setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }.show()
+    }
+
+    private fun send(row: Row, names: List<String>) {
+        val uris = ArrayList(names.map { DocumentFiles.uri(this, it, title(row, it)) })
+        val type = names.map { DocumentFiles.type(it) }.distinct().singleOrNull() ?: "*/*"
+        val intent = Intent(if (uris.size == 1) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE).setType(type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        if (uris.size == 1) intent.putExtra(Intent.EXTRA_STREAM, uris[0]) else intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+        // Без ClipData право читать файлы не передаётся через окно выбора программы.
+        intent.clipData = ClipData.newRawUri("", uris[0]).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
+        open(Intent.createChooser(intent, "Отправить"))
     }
 
     private fun open(intent: Intent) {
@@ -339,9 +444,14 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         AlertDialog.Builder(this).setMessage(text).setPositiveButton("Понятно", null).show()
     }
 
-    private companion object {
-        const val KEY_PHOTO = "photo"
-        const val KEY_TARGET = "target"
-        const val THUMBNAIL_DP = 60
+    companion object {
+        /** Экран есть в памяти: снимки из "Поделиться" можно отдать прямо ему. */
+        var isOpen = false
+            private set
+        private const val SCANNER = "com.intsig.camscanner"
+        private const val TOO_MANY = "Лишние файлы не добавлены: в документ можно вложить не больше ${DocumentFiles.MAX_COUNT}."
+        private const val KEY_PHOTO = "photo"
+        private const val KEY_TARGET = "target"
+        private const val THUMBNAIL_DP = 60
     }
 }

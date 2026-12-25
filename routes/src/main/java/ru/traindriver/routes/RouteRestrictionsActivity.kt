@@ -3,8 +3,7 @@ package ru.traindriver.routes
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
+import android.widget.EditText
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -19,18 +18,16 @@ import ru.traindriver.routes.route.SpeedRestriction
 /** Вкладка "Ограничения скорости". Каждое ограничение прибавляет к норме электроэнергии. */
 class RouteRestrictionsActivity : KeypadEntryActivity() {
 
-    private class Row(val place: AutoCompleteTextView, val speed: ChoiceButton)
+    private class Row(val place: EditText, val speed: ChoiceButton)
 
     private val rows = mutableListOf<Row>()
     private lateinit var draft: RouteEntry
-    private lateinit var stationAdapter: ArrayAdapter<String>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_route_restrictions)
         draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
 
-        stationAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, LineStations.NAMES)
         draft.speedRestrictions.forEach { addRow(it) }
         bindKeypad(emptyList())
 
@@ -47,9 +44,9 @@ class RouteRestrictionsActivity : KeypadEntryActivity() {
         val root = LayoutInflater.from(this).inflate(R.layout.row_restriction, container, false)
         container.addView(root)
         val station = root.findViewById<TextView>(R.id.restrictionStation)
-        val place = root.findViewById<AutoCompleteTextView>(R.id.restrictionPlace).apply {
-            setAdapter(stationAdapter)
+        val place = root.findViewById<EditText>(R.id.restrictionPlace).apply {
             setText(saved.place)
+            useKeypadFor(this, stations = true)
             doAfterTextChanged { showStation(station, it.toString()) }
         }
         showStation(station, saved.place)

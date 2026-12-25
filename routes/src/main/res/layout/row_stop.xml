@@ -19,7 +19,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical">
-        <AutoCompleteTextView
+        <EditText
             android:id="@+id/stopPlace"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -32,8 +32,7 @@
             android:textSize="16sp"
             android:fontFamily="monospace"
             android:inputType="textCapWords"
-            android:maxLines="1"
-            android:completionThreshold="1" />
+            android:maxLines="1" />
         <Button android:id="@+id/stopStationButton" style="@style/HeaderToggleButton" android:layout_marginStart="6dp" android:text="Станция ▾" />
         <Button
             android:id="@+id/stopRemoveButton"

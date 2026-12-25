@@ -1,16 +1,22 @@
 package ru.traindriver.routes.route
 
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import ru.traindriver.routes.LetterKeyboard
 import ru.traindriver.routes.R
 
 /**
+ * Клавиатуры только свои: у числовых полей — цифровая панель, у текстовых — [LetterKeyboard], между
+ * ними "АБВ" и "123". Телефонная не появляется никогда. Панель видна, только пока заполняют поле.
+ *
  * Общая логика "общая цифровая клавиатура на все поля сразу" для экранов-вкладок "Нового
  * маршрута" (RoutePriemkaActivity/RouteEnergyActivity/RouteJourneyActivity/
  * RoutePassengerActivity).
@@ -24,11 +30,12 @@ import ru.traindriver.routes.R
  */
 abstract class KeypadEntryActivity : AppCompatActivity() {
 
-    /** [maxValue] — цифра, с которой число стало бы больше, не вводится (часы 23, минуты 59). */
+    /** [decimal] — в числе бывает запятая. [maxValue] — цифра, с которой число стало бы больше, не вводится (часы 23, минуты 59). */
     data class InputSpec(
         val view: EditText,
         val maxLength: Int,
         val maxValue: Int? = null,
+        val decimal: Boolean = false,
         val isVisible: () -> Boolean = { true }
     )
 
@@ -55,6 +62,14 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
     private var active: InputSpec? = null
     /** На поле только что перешли, и в нём уже что-то есть: первая цифра заменит это целиком. */
     private var startOver = false
+    private val digitsFirst = mutableSetOf<View>()
+    private val stationFields = mutableSetOf<View>()
+    private var lettersOn = false
+    private var panelClosed = false
+    private val letters by lazy { LetterKeyboard(this, onDigits = ::showDigits, onEnter = { closePanel() }) }
+    private val closeLetters = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = closePanel()
+    }
     private val ownBackgrounds = java.util.IdentityHashMap<EditText, Drawable?>()
 
     private fun currentInputs(): List<InputSpec> = allSpecs.filter { it.isVisible() }
@@ -62,23 +77,86 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
     /** Подключить поля экрана; вызывается и повторно, когда строк стало больше или меньше.
      *  Цифры всегда идут в то поле, на котором стоит фокус, — другого "текущего поля" нет. */
     protected fun bindKeypad(specs: List<InputSpec>) {
-        if (ownBackgrounds.isEmpty()) bindButtons()
+        if (letters.parent == null) bindButtons()
         val added = specs.filter { it.view !in ownBackgrounds }
         allSpecs = specs
         for (spec in added) {
             ownBackgrounds[spec.view] = spec.view.background
-            spec.view.setShowSoftInputOnFocus(false)
             spec.view.isCursorVisible = false
-            spec.view.setOnClickListener { activate(spec.view) }
+            spec.view.setOnClickListener {
+                activate(spec.view)
+                panelClosed = false
+                showPanel()
+            }
         }
         val firstAdded = added.firstOrNull { it.isVisible() }
         if (firstAdded != null) moveTo(firstAdded) else refreshKeypadTargets()
+        showPanel()
+    }
+
+    /** Поле, где чаще набирают цифры, но бывают и буквы (километр или станция, путь): открывается
+     *  цифровая панель, буквы — по "АБВ". Остальные текстовые поля сразу открывают буквы.
+     *  [stations] — предлагать над буквами подходящие станции. */
+    protected fun useKeypadFor(field: EditText, stations: Boolean = false) {
+        digitsFirst.add(field)
+        if (stations) stationFields.add(field)
+    }
+
+    /** Вернуть цифровую панель, если открыты буквы. */
+    protected fun showDigits() = showLetters(false)
+
+    protected fun showLettersFor(field: EditText) {
+        field.requestFocus()
+        showLetters(true)
+    }
+
+    private fun showLetters(show: Boolean) {
+        lettersOn = show
+        panelClosed = false
+        showPanel()
+    }
+
+    /** Какая из двух панелей видна: цифры, буквы или никакой. */
+    private fun showPanel() {
+        val textField = if (active == null) focusedTextField() else null
+        val field = if (panelClosed) null else active?.view ?: textField
+        val showLetters = field != null && textField != null && lettersOn
+        findViewById<View>(R.id.keypadComma).visibility = if (active?.decimal == true) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.keypadLetters).visibility = if (textField != null) View.VISIBLE else View.GONE
+        val digits = findViewById<View>(R.id.keypadPanel)
+        val wasShown = digits.visibility == View.VISIBLE || letters.visibility == View.VISIBLE
+        digits.visibility = if (field == null || showLetters) View.GONE else View.VISIBLE
+        letters.visibility = if (showLetters) View.VISIBLE else View.GONE
+        closeLetters.isEnabled = showLetters
+        if (textField != null) {
+            letters.suggest = if (textField in stationFields) LineStations::search else null
+            letters.target = textField
+            letters.refresh()
+            // Повторное нажатие на поле снова открывает закрытую клавиатуру.
+            textField.setOnClickListener {
+                panelClosed = false
+                showPanel()
+            }
+        }
+        // Панель появилась и могла закрыть само поле.
+        if (field != null && (!wasShown || showLetters)) digits.post { field.requestRectangleOnScreen(Rect(0, 0, field.width, field.height)) }
+    }
+
+    private fun closePanel() {
+        panelClosed = true
+        showPanel()
     }
 
     private fun bindButtons() {
-        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+        window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
+        val digits = findViewById<View>(R.id.keypadPanel)
+        (digits.parent as ViewGroup).let { it.addView(letters, it.indexOfChild(digits) + 1, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
+        onBackPressedDispatcher.addCallback(this, closeLetters)
         window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, focused ->
-            if (currentInputs().any { it.view === focused }) activate(focused as EditText) else deactivate()
+            if (focused != null && currentInputs().any { it.view === focused }) activate(focused as EditText) else deactivate()
+            panelClosed = false
+            lettersOn = focused !in digitsFirst
+            showPanel()
         }
         val digitButtonIds = listOf(
             R.id.keypadKey0, R.id.keypadKey1, R.id.keypadKey2, R.id.keypadKey3, R.id.keypadKey4,
@@ -87,6 +165,8 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
         digitButtonIds.forEachIndexed { digit, id ->
             findViewById<Button>(id).setOnClickListener { appendDigit(digit.toString()) }
         }
+        findViewById<Button>(R.id.keypadComma).setOnClickListener { appendComma() }
+        findViewById<Button>(R.id.keypadLetters).setOnClickListener { showLetters(true) }
         findViewById<Button>(R.id.keypadUp).setOnClickListener { moveBy(-1) }
         findViewById<Button>(R.id.keypadDown).setOnClickListener { moveBy(1) }
         findViewById<Button>(R.id.keypadBackspace).setOnClickListener { backspace() }
@@ -96,6 +176,7 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
     /** Вызвать после того, как видимость/состав полей поменялись (переключатель и т.п.). */
     protected fun refreshKeypadTargets() {
         if (currentInputs().none { it.view === active?.view }) deactivate()
+        showPanel()
     }
 
     private fun moveTo(spec: InputSpec) {
@@ -116,7 +197,7 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
         active = spec
         startOver = view.text.isNotEmpty()
         view.setBackgroundColor(ACTIVE_COLOR)
-        getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(view.windowToken, 0)
+        showPanel()
     }
 
     private fun deactivate() {
@@ -142,6 +223,13 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
         val next = inputs.getOrNull(inputs.indexOfFirst { it.view === spec.view } + 1) ?: return
         // В уже заполненную соседнюю строку сами не переходим, чтобы лишняя цифра её не затёрла.
         if (next.view === minuteOf(spec)?.view || next.view.text.isEmpty()) moveTo(next)
+    }
+
+    private fun appendComma() {
+        val field = active?.view ?: return
+        val text = if (startOver) "" else field.text.toString()
+        startOver = false
+        if (',' !in text) field.setText(text.ifEmpty { "0" } + ",")
     }
 
     private fun backspace() {

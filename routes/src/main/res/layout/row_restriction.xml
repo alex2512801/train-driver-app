@@ -10,7 +10,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical">
-        <AutoCompleteTextView
+        <EditText
             android:id="@+id/restrictionPlace"
             style="@style/RestrictionDigitBox"
             android:layout_width="0dp"
@@ -19,9 +19,8 @@
             android:textColorHint="#555555"
             android:textSize="16sp"
             android:hint="км или станция"
-            android:inputType="text"
-            android:maxLines="1"
-            android:completionThreshold="1" />
+            android:inputType="textCapWords"
+            android:maxLines="1" />
         <Button android:id="@+id/restrictionSpeedButton" style="@style/HeaderToggleButton" android:layout_width="110dp" android:layout_marginStart="6dp" />
         <Button android:id="@+id/restrictionRemoveButton" style="@style/HeaderToggleButton" android:layout_marginStart="6dp" android:text="✕" />
     </LinearLayout>

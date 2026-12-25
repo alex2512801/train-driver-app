@@ -169,7 +169,8 @@
             <TextView style="@style/RouteSectionLabel" android:text="ПРОЧЕЕ" android:layout_marginTop="10dp" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="0dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Температура, °C" android:textColor="#CCCCCC" android:textSize="13sp" />
-                <EditText android:id="@+id/rpTemperatureInput" style="@style/RestrictionDigitBox" android:layout_width="70dp" android:textSize="16sp" android:hint="-30" android:inputType="numberSigned" android:maxLength="3" />
+                <Button android:id="@+id/rpTemperatureSign" style="@style/HeaderToggleButton" android:layout_width="52dp" android:layout_marginEnd="6dp" android:text="−" />
+                <EditText android:id="@+id/rpTemperatureInput" style="@style/RestrictionDigitBox" android:layout_width="70dp" android:textSize="16sp" android:inputType="number" android:maxLength="2" />
             </LinearLayout>
 
         </LinearLayout>

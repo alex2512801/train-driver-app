@@ -8,6 +8,8 @@
     коллизии id нет.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/keypadPanel"
+    android:visibility="gone"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -36,6 +38,8 @@
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
         <Button android:id="@+id/keypadBackspace" style="@style/RestrictionKeypadButton" android:text="Стереть" android:textSize="13sp" />
+        <Button android:id="@+id/keypadComma" style="@style/RestrictionKeypadButton" android:text="," android:visibility="gone" />
+        <Button android:id="@+id/keypadLetters" style="@style/RestrictionKeypadButton" android:text="АБВ" android:textSize="13sp" android:visibility="gone" />
         <Button android:id="@+id/keypadClear" style="@style/RestrictionKeypadButton" android:text="Очистить" android:textSize="13sp" />
     </LinearLayout>
 

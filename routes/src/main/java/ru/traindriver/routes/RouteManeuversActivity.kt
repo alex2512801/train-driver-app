@@ -3,7 +3,6 @@ package ru.traindriver.routes
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -89,7 +88,7 @@ class RouteManeuversActivity : KeypadEntryActivity() {
         move.from.setText(saved.from)
         move.to.setText(saved.to)
         for (field in listOf(move.from, move.to)) {
-            field.showSoftInputOnFocus = false
+            useKeypadFor(field)
             field.doAfterTextChanged { refreshRoute(row) }
         }
         move.kindButton.setOnClickListener {
@@ -122,9 +121,7 @@ class RouteManeuversActivity : KeypadEntryActivity() {
             root.findViewById<Button>(id).setOnClickListener { current().let { type(it, "${it.text}$letter") } }
         }
         root.findViewById<Button>(R.id.mmLetters).setOnClickListener {
-            val field = current()
-            field.requestFocus()
-            getSystemService(InputMethodManager::class.java)?.showSoftInput(field, 0)
+            showLettersFor(current())
         }
         root.findViewById<Button>(R.id.mmRemoveButton).setOnClickListener {
             row.movesContainer.removeView(root)

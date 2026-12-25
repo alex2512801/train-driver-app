@@ -2,6 +2,7 @@ package ru.traindriver.routes
 
 import android.content.Context
 import android.text.InputType
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
@@ -29,10 +30,12 @@ object StationPicker {
         val padding = (16 * context.resources.displayMetrics.density).toInt()
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(padding, padding / 2, padding, 0)
-            addView(filter)
-            if (allowEntrySignal) addView(entrySignal)
-            addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            setPadding(0, padding / 2, 0, 0)
+            fun add(view: View, height: Int = ViewGroup.LayoutParams.WRAP_CONTENT, weight: Float = 0f) =
+                addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height, weight).apply { setMargins(padding, 0, padding, 0) })
+            add(filter)
+            if (allowEntrySignal) add(entrySignal)
+            add(list, 0, 1f)
         }
         val dialog = AlertDialog.Builder(context).setTitle(title).setView(content)
             .setNeutralButton("Очистить") { _, _ -> onPicked("") }
@@ -42,12 +45,14 @@ object StationPicker {
             adapter.clear()
             adapter.addAll(options(typed.toString()))
         }
-        list.setOnItemClickListener { _, _, position, _ ->
-            val name = adapter.getItem(position)?.removePrefix(OWN_PREFIX)?.removeSuffix(KM_SUFFIX) ?: return@setOnItemClickListener
+        fun pick(position: Int) {
+            if (position >= adapter.count) return
+            val name = adapter.getItem(position)?.removePrefix(OWN_PREFIX)?.removeSuffix(KM_SUFFIX) ?: return
             dialog.dismiss()
             onPicked(if (allowEntrySignal && entrySignal.isChecked && name.toIntOrNull() == null) "вх. $name" else name)
         }
-        dialog.show()
+        list.setOnItemClickListener { _, _, position, _ -> pick(position) }
+        dialog.showWithLetters(content, filter) { if (filter.text.isNotBlank()) pick(0) }
     }
 
     private const val OWN_PREFIX = "Вписать: "
@@ -69,14 +74,18 @@ class StationButton(private val button: Button, private val title: String, initi
 
     init {
         refresh()
-        button.setOnClickListener {
-            button.rootView.findFocus()?.clearFocus()
-            StationPicker.show(button.context, title) { picked ->
-                value = picked
-                refresh()
-                onChange()
-            }
-        }
+        button.setOnClickListener { choose() }
+    }
+
+    fun choose() {
+        button.rootView.findFocus()?.clearFocus()
+        StationPicker.show(button.context, title) { set(it) }
+    }
+
+    fun set(station: String) {
+        value = station
+        refresh()
+        onChange()
     }
 
     private fun refresh() {
