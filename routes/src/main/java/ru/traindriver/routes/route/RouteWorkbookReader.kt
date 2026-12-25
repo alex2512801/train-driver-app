@@ -7,8 +7,8 @@ object RouteWorkbookReader {
 
     /** [skipped] — листы, где что-то вписано, но нет даты: такую поездку некуда положить.
      *  [otherLayout] — ячейки, где стоят не те подписи: таблица другого образца, поездки из неё
-     *  не читаются, иначе данные попали бы не в свои поля. */
-    class Result(val routes: List<RouteEntry>, val skipped: List<String>, val otherLayout: List<String> = emptyList())
+     *  не читаются, иначе данные попали бы не в свои поля. [unread] — отдельные такие листы. */
+    class Result(val routes: List<RouteEntry>, val skipped: List<String>, val otherLayout: List<String> = emptyList(), val unread: List<String> = emptyList())
 
     /** По каким подписям узнаётся расположение ячеек. */
     internal val LABELS = mapOf(
@@ -28,7 +28,7 @@ object RouteWorkbookReader {
     /** null — это не маршрутный лист. [firstId] — номер первой поездки, у остальных следующие. */
     fun read(file: File, firstId: Long): Result? {
         val template = XlsxTemplate(file)
-        if (RouteWorkbook.tripSheets(template) == 0) return null
+        if (RouteWorkbook.tripSheets(template) == 0) return readOld(template, firstId)
         val names = template.sheets.keys.filter { it.toIntOrNull() != null }.sortedBy { it.toInt() }
         val inputs = RouteWorkbook.blankCells().keys
         val labels = template.read(names.take(1), LABELS.keys).values.first()
@@ -44,7 +44,23 @@ object RouteWorkbookReader {
         return Result(routes, skipped)
     }
 
-    private fun letters(text: String) = text.lowercase().filter { it.isLetterOrDigit() }
+    /** Таблицы прежних лет, см. [OldWorkbook]. */
+    private fun readOld(template: XlsxTemplate, firstId: Long): Result? {
+        val names = template.sheets.keys.filter { it.toIntOrNull() != null }.sortedBy { it.toInt() }
+        val sheets = template.read(names).mapValues { OldWorkbook(it.value) }.filterValues { !it.isOther }
+        if (sheets.isEmpty()) return null
+        val broken = sheets.filterValues { it.missing.isNotEmpty() }
+        if (broken.size == sheets.size) return Result(emptyList(), emptyList(), broken.values.first().missing.map { "«$it»" })
+        val routes = mutableListOf<RouteEntry>()
+        val skipped = mutableListOf<String>()
+        for ((name, sheet) in sheets - broken.keys) {
+            val date = date(sheet.date)
+            if (date != null) routes.add(sheet.entry(firstId + routes.size, date)) else if (!sheet.isEmpty) skipped.add(name)
+        }
+        return Result(routes, skipped, unread = broken.map { (name, sheet) -> "$name (нет ${sheet.missing.joinToString(", ") { "«$it»" }})" })
+    }
+
+    internal fun letters(text: String) = text.lowercase().filter { it.isLetterOrDigit() }
 
     /** По чему узнаётся одна и та же поездка: дата и явка. Одинаковые внутри одного списка
      *  (две поездки за день без явки) различаются порядковым номером. */
@@ -170,7 +186,7 @@ object RouteWorkbookReader {
         }
     }
 
-    private fun plain(value: Double): String =
+    internal fun plain(value: Double): String =
         if (value == Math.rint(value)) value.toLong().toString() else (Math.round(value * 10_000) / 10_000.0).toString()
 
     private fun time(value: CellValue?): String {

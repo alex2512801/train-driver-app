@@ -55,8 +55,9 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
                 val name = "«${nameOf(uri)}»"
                 when {
                     result == null -> problems.add("$name: это не маршрутный лист.")
-                    result.otherLayout.isNotEmpty() -> problems.add("$name: таблица другого образца, не совпали ячейки ${result.otherLayout.joinToString(", ")}.")
+                    result.otherLayout.isNotEmpty() -> problems.add("$name: таблица другого образца, не совпали или не нашлись подписи: ${result.otherLayout.joinToString(", ")}.")
                     result.skipped.isNotEmpty() -> problems.add("$name: нет даты на листах ${result.skipped.joinToString(", ")}.")
+                    result.unread.isNotEmpty() -> problems.add("$name: листы другого образца: ${result.unread.joinToString("; ")}.")
                     result.routes.isEmpty() -> problems.add("$name: нет заполненных поездок.")
                 }
                 nextId += result?.routes?.size ?: 0

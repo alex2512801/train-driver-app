@@ -59,9 +59,9 @@ class XlsxTemplate(private val file: File) {
         }
     }
 
-    /** Значения ячеек [wanted] на листах [names]; пустых ячеек в ответе нет. У формул берётся
+    /** Значения ячеек [wanted] (null — всех) на листах [names]; пустых ячеек в ответе нет. У формул берётся
      *  сохранённый результат. */
-    fun read(names: List<String>, wanted: Set<String>): Map<String, Map<String, CellValue>> = ZipFile(file).use { zip ->
+    fun read(names: List<String>, wanted: Set<String>? = null): Map<String, Map<String, CellValue>> = ZipFile(file).use { zip ->
         fun text(path: String) = zip.getEntry(path)?.let { zip.getInputStream(it).readBytes().toString(Charsets.UTF_8) }
         val shared = SHARED_ITEM.findAll(text(SHARED_STRINGS) ?: "").map { plainText(it.groupValues[1]) }.toList()
         names.associateWith { name ->
@@ -69,7 +69,7 @@ class XlsxTemplate(private val file: File) {
             for (match in CELL.findAll(text(sheets.getValue(name)) ?: "")) {
                 val tag = "<c ${match.groupValues[1]}>"
                 val cell = attribute(tag, "r")
-                if (cell in wanted) value(attribute(tag, "t"), match.groupValues[2], shared)?.let { cells[cell] = it }
+                if (wanted == null || cell in wanted) value(attribute(tag, "t"), match.groupValues[2], shared)?.let { cells[cell] = it }
             }
             cells
         }
