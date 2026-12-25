@@ -16,8 +16,11 @@ object MonthSplit {
         val total: Int? get() = if (work == null && passenger == null) null else (work ?: 0) + (passenger ?: 0)
     }
 
-    /** Отрезок рабочего времени в минутах московского времени от начала отсчёта. */
-    class Interval(val start: Long, val end: Long, val isPassenger: Boolean)
+    /** Отрезок рабочего времени в минутах московского времени от начала отсчёта; [ride] — номер
+     *  следования пассажиром, null — с поездом. */
+    class Interval(val start: Long, val end: Long, val ride: Int?) {
+        val isPassenger get() = ride != null
+    }
 
     /** Доли по порядку месяцев; у обычной поездки она одна. */
     fun parts(e: RouteEntry): List<Part> {
@@ -30,6 +33,59 @@ object MonthSplit {
     }
 
     fun part(e: RouteEntry, month: String): Part? = parts(e).find { it.month == month }
+
+    /** Поездка закончилась в этом месяце. */
+    fun endsIn(e: RouteEntry, month: String): Boolean = parts(e).last().month == month
+
+    /** Поездка, какой она записывается в месяц: в старом сдача в 18:00, в новом явка в 18:00,
+     *  остальное то же самое. Счётчики — только в [mainMonth], чтобы расход не посчитать дважды. */
+    fun piece(e: RouteEntry, month: String): RouteEntry {
+        if (!isSplit(e)) return e
+        val here = intervals(e).flatMap { cut(it) }.filter { monthOf(it.start) == month }.sortedBy { it.start }
+        val full = intervals(e)
+        fun times(piece: Interval, yavka: String, sdacha: String): Pair<String, String> {
+            val whole = full.first { it.ride == piece.ride }
+            return (if (piece.start == whole.start) yavka else BORDER) to (if (piece.end == whole.end) sdacha else BORDER)
+        }
+        val train = here.find { !it.isPassenger }
+        val (yavka, sdacha) = train?.let { times(it, e.yavka, e.sdachaFinal) } ?: ("" to "")
+        val rides = here.filter { it.isPassenger }.map { piece ->
+            val ride = e.passengerTrips[piece.ride!!]
+            times(piece, ride.yavka, ride.sdacha).let { ride.copy(yavka = it.first, sdacha = it.second) }
+        }
+        val dayShift = Math.floorDiv((train ?: here.first()).start, DAY) - dayOf(e) / DAY
+        val main = mainMonth(e)
+        val result = e.copy(
+            dateMillis = MoscowTime.shiftDays(e.dateMillis, dayShift.toInt()), yavka = yavka, sdachaFinal = sdacha, passengerTrips = rides,
+            notes = listOf("$MARK${label(e)} (электроэнергия — ${title(main).lowercase()})", e.notes).filter { it.isNotBlank() }.joinToString("\n")
+        )
+        return if (month == main) result else result.copy(tractionMeters = emptyList(), regenMeters = emptyList(), tractionMetersOk = false)
+    }
+
+    /** Из Excel пришла уже имеющаяся половина этой поездки. */
+    fun isPieceOf(piece: RouteEntry, whole: RouteEntry): Boolean = isSplit(whole) && parts(whole).any { times(piece(whole, it.month)) == times(piece) }
+
+    private fun times(e: RouteEntry) = listOf(MoscowTime.format("yyyyMMdd").format(e.dateMillis), e.yavka, e.sdachaFinal) + e.passengerTrips.flatMap { listOf(it.yavka, it.sdacha) }
+
+    /** Собирает половины поездки, выгруженные в таблицы двух месяцев, обратно в одну; null — это
+     *  не половины одной поездки. */
+    fun join(one: RouteEntry, other: RouteEntry): RouteEntry? {
+        val mark = MARK_LINE.find(one.notes) ?: return null
+        if (mark.value != MARK_LINE.find(other.notes)?.value || one.trainNumber != other.trainNumber || one.locoNumber != other.locoNumber) return null
+        val (first, second) = listOf(one, other).sortedBy { parts(it).first().month }
+        if (parts(first).first().month == parts(second).first().month) return null
+        val base = if (title(parts(first).first().month).lowercase() == mark.groupValues[1]) first else second
+        val last = first.passengerTrips.lastOrNull()
+        val next = second.passengerTrips.firstOrNull()
+        val rides = if (last != null && next != null && last.sdacha == BORDER && next.yavka == BORDER && last.from == next.from && last.to == next.to)
+            first.passengerTrips.dropLast(1) + last.copy(sdacha = next.sdacha) + second.passengerTrips.drop(1)
+        else first.passengerTrips + second.passengerTrips
+        return base.copy(
+            dateMillis = (if (first.yavka.isBlank() && second.yavka.isNotBlank()) second else first).dateMillis,
+            yavka = first.yavka.ifBlank { second.yavka }, sdachaFinal = second.sdachaFinal.ifBlank { first.sdachaFinal }, passengerTrips = rides,
+            notes = base.notes.replace(mark.value, "").trim('\n', ' ', ';')
+        )
+    }
 
     fun isSplit(e: RouteEntry): Boolean = parts(e).size > 1
 
@@ -54,12 +110,12 @@ object MonthSplit {
         val result = mutableListOf<Interval>()
         val start = WorkTime.toMinutes(e.yavka)
         val work = e.workMinutes()
-        if (start != null && work != null) result.add(Interval(day + start, day + start + work, false))
-        for (ride in e.passengerTrips) {
+        if (start != null && work != null) result.add(Interval(day + start, day + start + work, null))
+        for ((i, ride) in e.passengerTrips.withIndex()) {
             val rideStart = WorkTime.toMinutes(ride.yavka)?.toLong() ?: continue
             val length = ride.minutes() ?: continue
             if (result.isEmpty()) {
-                result.add(Interval(day + rideStart, day + rideStart + length, true))
+                result.add(Interval(day + rideStart, day + rideStart + length, i))
                 continue
             }
             val from = result.minOf { it.start }
@@ -67,7 +123,7 @@ object MonthSplit {
             val before = (from - rideStart - length).mod(DAY)
             val after = (rideStart - to).mod(DAY)
             val at = if (before < after) from - before - length else to + after
-            result.add(Interval(at, at + length, true))
+            result.add(Interval(at, at + length, i))
         }
         return result
     }
@@ -80,7 +136,7 @@ object MonthSplit {
     private fun cut(whole: Interval): List<Interval> {
         val border = nextMonth(whole.start)
         return if (whole.end <= border) listOf(whole)
-        else listOf(Interval(whole.start, border, whole.isPassenger), Interval(border, whole.end, whole.isPassenger))
+        else listOf(Interval(whole.start, border, whole.ride), Interval(border, whole.end, whole.ride))
     }
 
     private fun night(piece: Interval): Int {
@@ -101,6 +157,9 @@ object MonthSplit {
         timeInMillis / 60_000 - CHITA_AHEAD
     }
 
+    private const val BORDER = "18:00"
+    private const val MARK = "переходная: "
+    private val MARK_LINE = Regex("$MARK[а-я]+ \\d+:\\d\\d, [а-я]+ \\d+:\\d\\d \\(электроэнергия — ([а-я]+)\\)")
     private const val DAY = 24 * 60L
     private const val NIGHT_START = 16 * 60L
     private const val CHITA_AHEAD = 6 * 60L

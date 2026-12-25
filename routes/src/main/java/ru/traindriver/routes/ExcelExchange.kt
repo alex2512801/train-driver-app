@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
+import ru.traindriver.routes.route.MonthSplit
 import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.RouteWorkbook
@@ -61,8 +62,14 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
                 nextId += result?.routes?.size ?: 0
                 routes += RouteWorkbookReader.byKey(result?.routes ?: emptyList())
             }
-            Found(routes, problems)
+            Found(RouteWorkbookReader.byKey(joined(routes.values.toList())), problems)
         }, finished = { progress.dismiss() }) { confirm(it) }
+    }
+
+    /** Половины переходных поездок, если загружают таблицы обоих месяцев сразу. */
+    private fun joined(routes: List<RouteEntry>): List<RouteEntry> = routes.fold(emptyList()) { done, route ->
+        val i = done.indexOfFirst { MonthSplit.join(it, route) != null }
+        if (i < 0) done + route else done.toMutableList().also { it[i] = MonthSplit.join(done[i], route)!! }
     }
 
     private fun read(uri: Uri, firstId: Long): RouteWorkbookReader.Result? {
@@ -80,14 +87,24 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
             message(problems)
             return
         }
-        val existing = RouteWorkbookReader.byKey(RoutesStore.loadAll(activity))
-        val added = found.routes.filterKeys { it !in existing }.values.toList()
-        val replaced = found.routes.mapNotNull { (key, route) -> existing[key]?.let { route.copy(id = it.id).keepingFilesOf(it) } }
+        val stored = RoutesStore.loadAll(activity)
+        val existing = RouteWorkbookReader.byKey(stored)
+        // Половина переходной поездки: целая уже есть — пропустить, есть вторая половина — соединить.
+        val halves = found.routes.filterValues { route -> stored.any { MonthSplit.isPieceOf(route, it) } }.keys
+        val completed = (found.routes - halves).mapNotNull { (key, route) -> stored.firstNotNullOfOrNull { old -> MonthSplit.join(old, route)?.copy(id = old.id)?.keepingFilesOf(old) }?.let { key to it } }.toMap()
+        val rest = found.routes - halves - completed.keys
+        val added = rest.filterKeys { it !in existing }.values + completed.values
+        val replaced = rest.mapNotNull { (key, route) -> existing[key]?.let { route.copy(id = it.id).keepingFilesOf(it) } }
         val days = found.routes.values.map { it.dateMillis }
         val format = MoscowTime.format("dd.MM.yyyy")
         val text = mutableListOf("Найдено поездок: ${found.routes.size}, с ${format.format(days.min())} по ${format.format(days.max())}.")
         if (replaced.isNotEmpty()) text.add("Уже есть в программе (те же дата и явка): ${replaced.size}. Если заменить, в них останется только то, что записано в таблице, и документы со снимками.")
+        if (halves.isNotEmpty()) text.add("Переходные, которые в программе уже есть целиком: ${halves.size}. Они не изменятся.")
         if (problems.isNotEmpty()) text.add(problems)
+        if (added.isEmpty() && replaced.isEmpty()) {
+            message(text.joinToString("\n\n"))
+            return
+        }
         val dialog = AlertDialog.Builder(activity).setTitle("Загрузить из Excel").setMessage(text.joinToString("\n\n")).setNegativeButton("Отмена", null)
         if (replaced.isEmpty()) dialog.setPositiveButton("Загрузить") { _, _ -> save(added) } else {
             dialog.setPositiveButton("Заменить") { _, _ -> save(added + replaced) }
@@ -111,7 +128,7 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
         return copy
     }
 
-    /** [month] — как назвать файл, например "2026-09". */
+    /** [month] — месяц таблицы, например "2026-09"; от переходных поездок в неё идёт их часть. */
     fun start(month: String, routes: List<RouteEntry>) {
         if (!template.exists()) {
             askForTemplate { start(month, routes) }
@@ -155,7 +172,9 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
         inBackground({
             folder.deleteRecursively()
             folder.mkdirs()
-            File(folder, "Маршруты $month.xlsx").also { file -> file.outputStream().use { RouteWorkbook.write(template, routes, it) } }
+            File(folder, "Маршруты $month.xlsx").also { file -> file.outputStream().use { 
+                RouteWorkbook.write(template, routes.map { route -> MonthSplit.piece(route, month) }, it, unfinished = routes.filterNot { route -> MonthSplit.endsIn(route, month) }.map { route -> route.id }.toSet())
+            } }
         }, done = then)
     }
 

@@ -19,6 +19,10 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
         /** Начало и конец в минутах московского времени; null — времени не хватает. */
         val span: Pair<Long, Long>? = spanOf(route)
         val endsAtHome: Boolean = RouteWorkbook.endsAtHome(route)
+        /** Поездка с временем этого месяца: у переходной сдача или явка в 18:00. */
+        val shown: RouteEntry = if (part == null) route else MonthSplit.piece(route, month)
+        val startsHere: Boolean = MonthSplit.parts(route).first().month == month
+        val endsHere: Boolean = MonthSplit.endsIn(route, month)
         /** Отдых в пункте оборота перед этим плечом. */
         var restBefore: Int? = null
         /** Дальше — только у плеча, которым поездка закончилась. */
@@ -73,7 +77,7 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
 
     fun columns(): List<Column> {
         fun column(group: String, title: String, total: String = "", cell: (Leg) -> String) = Column(group, title, legs.map(cell), total)
-        fun route(group: String, title: String, cell: (RouteEntry) -> String) = column(group, title) { cell(it.route) }
+        fun route(group: String, title: String, cell: (RouteEntry) -> String) = column(group, title) { cell(it.shown) }
         fun minutes(group: String, title: String, sum: Boolean = false, cell: (Leg) -> Int?) =
             column(group, title, if (sum) WorkTime.format(legs.sumOf { cell(it) ?: 0 }) else "") { leg -> cell(leg)?.let { WorkTime.format(it) } ?: "" }
         fun energy(title: String, cell: (EnergyResult) -> Double?) =
@@ -90,7 +94,7 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
             route("", "Тех. скорость") { e -> TripTime.technicalSpeed(e)?.let { EnergyNorm.number(it, 1) } ?: "" },
             minutes("", "На работе", sum = true) { it.part?.work }
         )
-        val rides = legs.maxOfOrNull { it.route.passengerTrips.size } ?: 0
+        val rides = legs.maxOfOrNull { it.shown.passengerTrips.size } ?: 0
         for (i in 0 until rides) {
             val group = if (rides == 1) "Следование пассажиром" else "Следование пассажиром ${i + 1}"
             fun ride(title: String, cell: (PassengerTrip) -> String) = route(group, title) { e -> e.passengerTrips.getOrNull(i)?.let(cell) ?: "" }
@@ -103,15 +107,15 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
         columns += listOf(
             minutes("", "Ночные", sum = true) { it.part?.night },
             energy("тяга") { it.traction }, energy("рекуперация") { result -> result.regen.takeIf { result.traction != null } }, energy("факт") { it.fact }, energy("норма") { it.norm }, energy(SAVING) { it.saving },
-            route("Электроэнергия", "испр. эл. сч.") { if (hasTrain(it)) yesNo(it.tractionMetersOk) else "" },
+            column("Электроэнергия", "испр. эл. сч.") { if (it.isMain && hasTrain(it.route)) yesNo(it.route.tractionMetersOk) else "" },
             route("", "Длин. / тяж.") { if (hasTrain(it)) yesNo(TripTime.isHeavyOrLong(it)) else "" },
-            column("", "Окончание поездки") { yesNo(it.endsAtHome) },
+            column("", "Окончание поездки") { yesNo(it.endsHere && it.endsAtHome) },
             route("", "Помощник") { RouteWorkbook.assistant(it) },
-            minutes("Расчёт отдыха", "в обороте") { it.restBefore }, minutes("Расчёт отдыха", "в обороте за поездку") { it.turnaroundRest },
-            minutes("Рабочее время", "за плечо", sum = true) { it.part?.total }, minutes("Рабочее время", "за поездку") { it.tripMinutes },
-            minutes("Домашний отдых 2,61", "без вых.") { it.homeRest }, minutes("Домашний отдых 2,61", "с вых.") { it.homeRestWithDayOff },
-            column("Домашний отдых 2,61", "ночей") { it.nights?.toString() ?: "" },
-            column("Домашний отдых 2,61", "отдыхать не меньше чем до") { leg -> leg.restUntil?.let { dayAndTime(it) } ?: "" }
+            minutes("Расчёт отдыха", "в обороте") { leg -> leg.restBefore.takeIf { leg.startsHere } }, minutes("Расчёт отдыха", "в обороте за поездку") { leg -> leg.turnaroundRest.takeIf { leg.endsHere } },
+            minutes("Рабочее время", "за плечо", sum = true) { it.part?.total }, minutes("Рабочее время", "за поездку") { leg -> leg.tripMinutes.takeIf { leg.endsHere } },
+            minutes("Домашний отдых 2,61", "без вых.") { leg -> leg.homeRest.takeIf { leg.endsHere } }, minutes("Домашний отдых 2,61", "с вых.") { leg -> leg.homeRestWithDayOff.takeIf { leg.endsHere } },
+            column("Домашний отдых 2,61", "ночей") { leg -> leg.nights?.takeIf { leg.endsHere }?.toString() ?: "" },
+            column("Домашний отдых 2,61", "отдыхать не меньше чем до") { leg -> leg.restUntil?.takeIf { leg.endsHere }?.let { dayAndTime(it) } ?: "" }
         )
         return columns
     }

@@ -65,7 +65,7 @@ class RouteSummaryActivity : AppCompatActivity() {
 
     private fun show(summary: MonthSummary) {
         val day = MoscowTime.format("dd.MM")
-        val names = summary.legs.mapIndexed { i, leg -> "${i + 1}.  ${day.format(leg.route.dateMillis)}" }
+        val names = summary.legs.mapIndexed { i, leg -> "${i + 1}.  ${day.format(leg.shown.dateMillis)}" }
         val nameWidth = width(names + "Всего")
         val left = findViewById<LinearLayout>(R.id.rsNames)
         findViewById<LinearLayout>(R.id.rsCorner).addView(cell("Число", nameWidth, lineHeight + padding + titleHeight, HEADER_BACK))

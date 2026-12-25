@@ -109,9 +109,7 @@ class RoutesActivity : AppCompatActivity() {
         container.addView(monthButton("Сводная таблица «Итог»", "summary $month") {
             startActivity(Intent(this, RouteSummaryActivity::class.java).putExtra(RouteSummaryActivity.EXTRA_MONTH, month))
         })
-        // Лист поездки в таблице один, поэтому переходная — в файле того месяца, где принят поезд.
-        val forExcel = routes.filter { MonthSplit.mainMonth(it) == month }
-        if (forExcel.isNotEmpty()) container.addView(monthButton("Выгрузить месяц в Excel", "excel $month") { excel.start(month, forExcel) })
+        container.addView(monthButton("Выгрузить месяц в Excel", "excel $month") { excel.start(month, routes) })
         for (route in routes.sortedWith(compareByDescending<RouteEntry> { day(it) }.thenByDescending { it.yavka })) {
             val row = listRow(
                 "${dateFormat.format(route.dateMillis)} — ${route.summary()}" + (route.workMinutes()?.let { "\nРабочее время: ${WorkTime.format(it)}" } ?: "") +

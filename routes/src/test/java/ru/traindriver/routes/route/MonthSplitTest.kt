@@ -57,4 +57,32 @@ class MonthSplitTest {
         assertEquals("Поездок: 1, с поездом: 8:30", report[0])
         assertEquals("Из них переходных: 1 (время поделено в 18:00)", report[1])
     }
+
+    @Test
+    fun piecesEndAndStartAtSixPm() {
+        val e = leg(12, 31, "14:00", "02:30").copy(tractionMeters = listOf(EnergyMeter("100", "200")), notes = "своё")
+        val old = MonthSplit.piece(e, "2026-12")
+        val new = MonthSplit.piece(e, "2027-01")
+        assertEquals(listOf("14:00", "18:00", "18:00", "02:30"), listOf(old.yavka, old.sdachaFinal, new.yavka, new.sdachaFinal))
+        assertEquals(listOf(e.tractionMeters, emptyList<EnergyMeter>()), listOf(old.tractionMeters, new.tractionMeters))
+        assertEquals("переходная: декабрь 4:00, январь 8:30 (электроэнергия — декабрь)\nсвоё", new.notes)
+        assertEquals(e, MonthSplit.join(new, old))
+        assertEquals(listOf(true, true, false), listOf(MonthSplit.isPieceOf(old, e), MonthSplit.isPieceOf(new, e), MonthSplit.isPieceOf(e, e)))
+        assertNull(MonthSplit.join(old, old))
+        assertNull(MonthSplit.join(old, e))
+        val whole = leg(9, 29, "14:00", "02:00")
+        assertEquals(whole, MonthSplit.piece(whole, "2026-09"))
+    }
+
+    @Test
+    fun rideCutInTwoIsJoinedBack() {
+        val after = leg(9, 30, "08:00", "17:00", PassengerTrip(yavka = "17:00", sdacha = "23:00", from = "Хилок", to = "Чита 1"))
+        val new = MonthSplit.piece(after, "2026-10")
+        assertEquals(listOf("", "", "18:00", "23:00"), listOf(new.yavka, new.sdachaFinal, new.passengerTrips[0].yavka, new.passengerTrips[0].sdacha))
+        assertEquals(after, MonthSplit.join(MonthSplit.piece(after, "2026-09"), new))
+        val before = leg(10, 1, "01:00", "09:00", PassengerTrip(yavka = "16:00", sdacha = "23:30", from = "Хилок", to = "Чита 1"))
+        val pieces = listOf("2026-09", "2026-10").map { MonthSplit.piece(before, it) }
+        assertEquals(listOf("30.09", "01.10"), pieces.map { MoscowTime.format("dd.MM").format(it.dateMillis) })
+        assertEquals(before, MonthSplit.join(pieces[0], pieces[1]))
+    }
 }

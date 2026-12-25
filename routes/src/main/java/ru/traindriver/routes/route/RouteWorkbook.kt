@@ -28,13 +28,14 @@ object RouteWorkbook {
     fun tripSheets(template: XlsxTemplate): Int =
         if (listOf("Итог", "Данные").all { it in template.sheets }) generateSequence(1) { it + 1 }.takeWhile { "$it" in template.sheets }.count() else 0
 
-    fun write(templateFile: File, routes: List<RouteEntry>, out: OutputStream) {
+    /** [unfinished] — id переходных поездок, которые закончатся уже в следующем месяце. */
+    fun write(templateFile: File, routes: List<RouteEntry>, out: OutputStream, unfinished: Set<Long> = emptySet()) {
         val template = XlsxTemplate(templateFile)
         val count = tripSheets(template)
         require(routes.size <= count) { "В таблице $count листов, а поездок ${routes.size}" }
         val sorted = routes.sortedWith(compareBy({ MoscowTime.format("yyyyMMdd").format(it.dateMillis) }, { it.yavka.ifBlank { "99" } }, { it.id }))
         val used = sorted.size.coerceAtLeast(1)
-        val changes = (1..used).associate { "$it" to cells(sorted.getOrNull(it - 1)) }
+        val changes = (1..used).associate { "$it" to sorted.getOrNull(it - 1).let { e -> cells(e, finished = e?.id !in unfinished) } }
         template.write(out, changes, recalculated = setOf("Итог"), removed = (used + 1..count).map { "$it" }.toSet())
     }
 
@@ -49,7 +50,7 @@ object RouteWorkbook {
     private fun String.ifNotBlank(label: (String) -> String) = if (isBlank()) "" else label(this)
 
     /** Все ячейки для ввода на листе; у пустого листа ([e] == null) они очищаются. */
-    fun cells(e: RouteEntry?): Map<String, CellValue> {
+    fun cells(e: RouteEntry?, finished: Boolean = true): Map<String, CellValue> {
         val cells = blankCells()
         fun put(cell: String, value: CellValue) { cells[cell] = value }
         fun text(cell: String, value: String) = put(cell, textOrNumber(value))
@@ -99,7 +100,7 @@ object RouteWorkbook {
         for (row in (16..19) + (21..24)) put("E$row", decimal)
         put("H25", CellValue.Text(yesNo(e.tractionMetersOk)))
         put("H27", CellValue.Text(yesNo(e.regenMetersOk)))
-        put("P8", CellValue.Text(yesNo(endsAtHome(e))))
+        put("P8", CellValue.Text(yesNo(finished && endsAtHome(e))))
 
         fill(e.passengerTrips, 2, { "пассажиром ${it.from} - ${it.to}, явка ${it.yavka}, сдача ${it.sdacha}" }) { i, trip ->
             val column = if (i == 0) "H" else "J"
