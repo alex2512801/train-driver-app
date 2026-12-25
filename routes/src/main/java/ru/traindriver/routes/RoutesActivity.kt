@@ -107,7 +107,11 @@ class RoutesActivity : AppCompatActivity() {
 
     private fun showMonth(container: LinearLayout, routes: List<RouteEntry>) {
         container.addView(monthHeader(routes))
-        container.addView(excelButton(folder, routes))
+        val month = folder
+        container.addView(monthButton("Сводная таблица «Итог»", "summary $month") {
+            startActivity(Intent(this, RouteSummaryActivity::class.java).putExtra(RouteSummaryActivity.EXTRA_MONTH, month))
+        })
+        container.addView(monthButton("Выгрузить месяц в Excel", "excel $month") { excel.start(month, routes) })
         for (route in routes.sortedWith(compareByDescending<RouteEntry> { yearDay(it) }.thenByDescending { it.yavka })) {
             val row = listRow(
                 "${dateFormat.format(route.dateMillis)} — ${route.summary()}" + (route.workMinutes()?.let { "\nРабочее время: ${WorkTime.format(it)}" } ?: "")
@@ -131,12 +135,12 @@ class RoutesActivity : AppCompatActivity() {
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 10 }
     }
 
-    private fun excelButton(month: String, routes: List<RouteEntry>): Button =
+    private fun monthButton(title: String, key: String, action: () -> Unit): Button =
         Button(android.view.ContextThemeWrapper(this, R.style.HeaderToggleButton), null, 0, R.style.HeaderToggleButton).apply {
-            text = "Выгрузить месяц в Excel"
-            tag = "excel $month"
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 16 }
-            setOnClickListener { excel.start(month, routes) }
+            text = title
+            tag = key
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 10 }
+            setOnClickListener { action() }
         }
 
     /** Итог за месяц. Поездки без явки или сдачи в сумму не попадают — их число показано

@@ -48,7 +48,8 @@ object TripReport {
         val lines = mutableListOf("Поездок: ${routes.size}, с поездом: ${WorkTime.format(work.sum())}")
         val passenger = routes.mapNotNull { it.passengerMinutes() }
         if (passenger.isNotEmpty()) lines.add("Пассажиром: ${WorkTime.format(passenger.sum())}, всего: ${WorkTime.format(total)}")
-        val incomplete = routes.size - work.size
+        // Маршрут, где только следование пассажиром, посчитан в строке "Пассажиром".
+        val incomplete = routes.count { TripTime.totalMinutes(it) == null || (it.workMinutes() == null && (it.yavka + it.sdachaFinal).isNotBlank()) }
         if (incomplete > 0) lines.add("Без явки или сдачи: $incomplete (не посчитаны)")
         MonthNorm.minutes(routes.first().dateMillis)?.let { norm ->
             val left = norm - total

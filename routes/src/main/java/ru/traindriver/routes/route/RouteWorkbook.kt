@@ -16,7 +16,13 @@ object RouteWorkbook {
     internal const val SECOND_TRACTION = "2-я тяга"
     internal const val CAR = "УАЗ"
     internal const val WARNING_MARK = "предупр.:"
-    private const val HOME = "Чита 1"
+    const val HOME = "Чита 1"
+
+    fun assistant(e: RouteEntry): String =
+        e.assistantDriver + if (e.assistantDriver.isBlank() || e.assistantBadge.isBlank()) "" else "  таб. №${e.assistantBadge}"
+
+    /** "Окончание поездки": этим маршрутом машинист вернулся домой. */
+    fun endsAtHome(e: RouteEntry): Boolean = e.toStation == HOME || e.passengerTrips.any { it.to == HOME }
 
     /** Сколько листов для поездок в таблице; 0 — это не маршрутный лист. */
     fun tripSheets(template: XlsxTemplate): Int =
@@ -56,7 +62,7 @@ object RouteWorkbook {
         text("B11", e.safetyDeviceType); text("C11", e.safetyDeviceNumber)
         text("B12", e.cassetteNumber); text("C12", e.usavpNumber)
         text("C13", e.cardNumber)
-        text("B14", e.assistantDriver + if (e.assistantDriver.isBlank() || e.assistantBadge.isBlank()) "" else "  таб. №${e.assistantBadge}")
+        text("B14", assistant(e))
         text("E1", e.locoSeries); text("E2", e.locoNumber); text("E3", e.depotAssignment)
         text("E4", e.trainNumber); text("E5", e.nettoT); text("F5", e.bruttoT)
         text("E6", e.axles); text("E7", e.condLength)
@@ -86,7 +92,7 @@ object RouteWorkbook {
         for (row in (16..19) + (21..24)) put("E$row", decimal)
         put("H25", CellValue.Text(yesNo(e.tractionMetersOk)))
         put("H27", CellValue.Text(yesNo(e.regenMetersOk)))
-        put("P8", CellValue.Text(yesNo(e.toStation == HOME || e.passengerTrips.any { it.to == HOME })))
+        put("P8", CellValue.Text(yesNo(endsAtHome(e))))
 
         fill(e.passengerTrips, 2, { "пассажиром ${it.from} - ${it.to}, явка ${it.yavka}, сдача ${it.sdacha}" }) { i, trip ->
             val column = if (i == 0) "H" else "J"
