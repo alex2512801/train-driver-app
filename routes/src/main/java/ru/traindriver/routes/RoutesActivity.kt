@@ -5,7 +5,9 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import ru.traindriver.routes.route.EnergyNormTable
 import ru.traindriver.routes.route.MoscowTime
@@ -17,22 +19,35 @@ import ru.traindriver.routes.route.WorkTime
 /**
  * "Маршруты" — один из двух экранов стартового меню приложения (RoutesLauncherActivity, рядом
  * с "Новый маршрут" — машинист: "новый маршрут — кнопка, рядом кнопка «Маршруты», уже которые
- * есть"). Тут только список уже заполненных записей, нажатие на запись открывает её же на
+ * есть"). Поездки разложены по папкам: год, в нём месяцы. Нажатие на запись открывает её же на
  * редактирование (RouteEntryActivity). См. doc-комментарий в RouteEntry.kt про сами поля
  * записи.
  */
 class RoutesActivity : AppCompatActivity() {
 
     private val dateFormat = MoscowTime.format("dd.MM.yyyy")
-    private val monthFormat = MoscowTime.format("LLLL yyyy")
-    private val excel = ExcelExport(this)
+    private val yearFormat = MoscowTime.format("yyyy")
+    private val monthFormat = MoscowTime.format("yyyy-MM")
+    private val monthName = MoscowTime.format("LLLL")
+    private val excel = ExcelExchange(this) { openFolderOf(it) }
+
+    /** Открытая папка: "" — список лет, "2026" — месяцы года, "2026-09" — поездки месяца. */
+    private var folder = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_routes)
         hideSystemUi()
 
-        findViewById<Button>(R.id.routesCloseButton).setOnClickListener { finish() }
+        folder = savedInstanceState?.getString(KEY_FOLDER) ?: ""
+        findViewById<Button>(R.id.routesLoadButton).setOnClickListener { excel.startLoading() }
+        findViewById<Button>(R.id.routesCloseButton).setOnClickListener { goUp() }
+        onBackPressedDispatcher.addCallback(this) { goUp() }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_FOLDER, folder)
     }
 
     override fun onResume() {
@@ -40,48 +55,85 @@ class RoutesActivity : AppCompatActivity() {
         refreshList()
     }
 
+    private fun open(folder: String) {
+        this.folder = folder
+        refreshList()
+        findViewById<ScrollView>(R.id.routesScroll).scrollTo(0, 0)
+    }
+
+    /** Из месяца — в год, из года — к списку лет, оттуда — выход. */
+    private fun goUp() = if (folder.isEmpty()) finish() else open(folder.substringBeforeLast('-', ""))
+
+    /** После загрузки открывается самая узкая папка, в которой лежит всё загруженное. */
+    private fun openFolderOf(routes: List<RouteEntry>) =
+        open(listOf(monthFormat, yearFormat).firstNotNullOfOrNull { format -> routes.map { format.format(it.dateMillis) }.distinct().singleOrNull() } ?: "")
+
     private fun refreshList() {
+        val all = RoutesStore.loadAll(this)
+        fun inFolder() = all.filter { monthFormat.format(it.dateMillis).startsWith(folder) }
+        // Последнюю поездку в папке могли удалить.
+        while (folder.isNotEmpty() && inFolder().isEmpty()) folder = folder.substringBeforeLast('-', "")
+        val routes = inFolder()
+
         val container = findViewById<LinearLayout>(R.id.routesListContainer)
         container.removeAllViews()
-        val routes = RoutesStore.loadAll(this)
-        findViewById<TextView>(R.id.routesEmptyText).visibility =
-            if (routes.isEmpty()) View.VISIBLE else View.GONE
-
-        var month = ""
-        for (route in routes) {
-            val routeMonth = monthFormat.format(route.dateMillis)
-            if (routeMonth != month) {
-                month = routeMonth
-                val monthRoutes = routes.filter { monthFormat.format(it.dateMillis) == routeMonth }
-                container.addView(monthHeader(month, monthRoutes))
-                container.addView(excelButton(MoscowTime.format("yyyy-MM").format(route.dateMillis), monthRoutes))
-            }
-            val row = TextView(this).apply {
-                text = "${dateFormat.format(route.dateMillis)} — ${route.summary()}" +
-                    (route.workMinutes()?.let { "\nРабочее время: ${WorkTime.format(it)}" } ?: "")
-                setTextColor(0xFFFFFFFF.toInt())
-                typeface = android.graphics.Typeface.MONOSPACE
-                textSize = 15f
-                setPadding(12, 14, 12, 14)
-                setBackgroundResource(R.drawable.bg_header_toggle)
-                setOnClickListener {
-                    val intent = Intent(this@RoutesActivity, RouteEntryActivity::class.java)
-                    intent.putExtra(RouteEntryActivity.EXTRA_ROUTE_ID, route.id)
-                    startActivity(intent)
-                }
-            }
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            params.bottomMargin = 10
-            container.addView(row, params)
+        findViewById<TextView>(R.id.routesEmptyText).visibility = if (all.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.routesCloseButton).text = if (folder.isEmpty()) "ЗАКРЫТЬ" else "НАЗАД"
+        findViewById<TextView>(R.id.routesTitle).text = when (folder.length) {
+            0 -> "Маршруты"
+            YEAR_LENGTH -> "$folder год"
+            else -> "${monthTitle(routes.first())} ${folder.take(YEAR_LENGTH)}"
         }
+        when (folder.length) {
+            0 -> routes.groupBy { yearFormat.format(it.dateMillis) }.toSortedMap(reverseOrder())
+                .forEach { (year, list) -> addFolder(container, year, "$year год", list) }
+            YEAR_LENGTH -> routes.groupBy { monthFormat.format(it.dateMillis) }.toSortedMap()
+                .forEach { (month, list) -> addFolder(container, month, monthTitle(list.first()), list) }
+            else -> showMonth(container, routes)
+        }
+    }
+
+    private fun monthTitle(route: RouteEntry) = monthName.format(route.dateMillis).replaceFirstChar { it.uppercase() }
+
+    private fun addFolder(container: LinearLayout, key: String, title: String, routes: List<RouteEntry>) {
+        val row = listRow("$title\nПоездок: ${routes.size}").apply {
+            tag = "folder $key"
+            textSize = 17f
+            setPadding(20, 24, 20, 24)
+            setOnClickListener { open(key) }
+        }
+        container.addView(row)
+    }
+
+    private fun showMonth(container: LinearLayout, routes: List<RouteEntry>) {
+        container.addView(monthHeader(routes))
+        container.addView(excelButton(folder, routes))
+        for (route in routes.sortedWith(compareByDescending<RouteEntry> { yearDay(it) }.thenByDescending { it.yavka })) {
+            val row = listRow(
+                "${dateFormat.format(route.dateMillis)} — ${route.summary()}" + (route.workMinutes()?.let { "\nРабочее время: ${WorkTime.format(it)}" } ?: "")
+            )
+            row.setOnClickListener {
+                startActivity(Intent(this, RouteEntryActivity::class.java).putExtra(RouteEntryActivity.EXTRA_ROUTE_ID, route.id))
+            }
+            container.addView(row)
+        }
+    }
+
+    private fun yearDay(route: RouteEntry) = MoscowTime.calendar(route.dateMillis).get(java.util.Calendar.DAY_OF_YEAR)
+
+    private fun listRow(content: String) = TextView(this).apply {
+        text = content
+        setTextColor(0xFFFFFFFF.toInt())
+        typeface = android.graphics.Typeface.MONOSPACE
+        textSize = 15f
+        setPadding(12, 14, 12, 14)
+        setBackgroundResource(R.drawable.bg_header_toggle)
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 10 }
     }
 
     private fun excelButton(month: String, routes: List<RouteEntry>): Button =
         Button(android.view.ContextThemeWrapper(this, R.style.HeaderToggleButton), null, 0, R.style.HeaderToggleButton).apply {
-            text = "Excel за месяц"
+            text = "Выгрузить месяц в Excel"
             tag = "excel $month"
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 16 }
             setOnClickListener { excel.start(month, routes) }
@@ -89,8 +141,8 @@ class RoutesActivity : AppCompatActivity() {
 
     /** Итог за месяц. Поездки без явки или сдачи в сумму не попадают — их число показано
      *  отдельно, чтобы неполный итог не выглядел полным. */
-    private fun monthHeader(month: String, routes: List<RouteEntry>): TextView {
-        val lines = listOf(month.replaceFirstChar { it.uppercase() }) + TripReport.month(routes, EnergyNormTable.load(this))
+    private fun monthHeader(routes: List<RouteEntry>): TextView {
+        val lines = TripReport.month(routes, EnergyNormTable.load(this))
         return TextView(this).apply {
             text = lines.joinToString("\n")
             setTextColor(0xFF5AAADC.toInt())
@@ -98,6 +150,11 @@ class RoutesActivity : AppCompatActivity() {
             textSize = 14f
             setPadding(12, 24, 12, 14)
         }
+    }
+
+    private companion object {
+        const val KEY_FOLDER = "folder"
+        const val YEAR_LENGTH = 4
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

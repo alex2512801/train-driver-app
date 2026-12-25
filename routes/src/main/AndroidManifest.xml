@@ -69,6 +69,11 @@
             android:screenOrientation="sensorPortrait"
             android:configChanges="orientation|screenSize|screenLayout" />
         <activity
+            android:name=".RouteEmmActivity"
+            android:exported="false"
+            android:screenOrientation="sensorPortrait"
+            android:configChanges="orientation|screenSize|screenLayout" />
+        <activity
             android:name=".RouteCalcActivity"
             android:exported="false"
             android:screenOrientation="sensorPortrait"

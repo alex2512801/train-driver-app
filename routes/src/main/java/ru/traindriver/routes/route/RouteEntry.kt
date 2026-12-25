@@ -213,7 +213,8 @@ object BrakeShoeCategories {
  * по разделам, у каждого свой экран (кнопки на RouteEntryActivity), а черновик на всех один —
  * RouteDraftStore: 1 общие данные, 2 электроэнергия, 3 следование пассажиром, 4 информация о
  * следовании, 5 приказы, 6 двойная тяга и толкач, 7 маневровая работа, 8 справка ВУ-45,
- * 9 документы в расшифровку; ещё ограничения скорости и пробы тормозов.
+ * 9 документы в расшифровку, 10 ограничения скорости, 11 пробы тормозов, 12 расчёт,
+ * 13 распечатка, 14 данные для ЭММ.
  *
  * Время хранится строкой "ЧЧ:ММ" (или "", если машинист это поле ещё не заполнил).
  */
@@ -544,13 +545,19 @@ data class RouteEntry(
 
     /** Короткая строка для строки списка в RoutesActivity. */
     fun summary(): String {
+        val ride = passengerTrips.firstOrNull()
+        if (ride != null && listOf(fromStation, toStation, fromKm, toKm).all { it.isBlank() })
+            return "пассажиром ${ride.from.ifBlank { "?" }} → ${passengerTrips.last().to.ifBlank { "?" }}"
         val route = if (byStations) {
             "${LineStations.label(fromStation).ifBlank { "?" }} → ${LineStations.label(toStation).ifBlank { "?" }}"
         } else {
             "${fromKm.ifBlank { "?" }} км → ${toKm.ifBlank { "?" }} км"
         }
-        val dirLabel = if (direction == Direction.EVEN) "чёт" else "нечёт"
-        return "$route ($dirLabel)"
+        return route + when (isEven()) {
+            true -> " (чёт)"
+            false -> " (нечёт)"
+            null -> ""
+        }
     }
 }
 
@@ -563,11 +570,18 @@ object RoutesStore {
     fun loadAll(context: Context): List<RouteEntry> {
         val f = file(context)
         if (!f.baseFile.exists()) return emptyList()
+        loaded?.let { (stamp, list) -> if (stamp == stampOf(f)) return list }
         val array = JSONArray(f.readFully().toString(Charsets.UTF_8))
         return buildList(array.length()) {
             for (i in 0 until array.length()) add(fromJson(array.getJSONObject(i)))
-        }.sortedByDescending { it.dateMillis }
+        }.sortedByDescending { it.dateMillis }.also { loaded = stampOf(f) to it }
     }
+
+    /** Прочитанный список: поездок бывает на несколько лет, и разбирать файл каждый раз долго.
+     *  Годится, пока файл на диске тот же. */
+    private var loaded: Pair<List<Any>, List<RouteEntry>>? = null
+
+    private fun stampOf(f: AtomicFile): List<Any> = f.baseFile.let { listOf(it.path, it.lastModified(), it.length()) }
 
     fun find(context: Context, id: Long): RouteEntry? = loadAll(context).find { it.id == id }
 
@@ -578,6 +592,12 @@ object RoutesStore {
         writeAll(context, all)
     }
 
+    /** Несколько поездок сразу, одной записью на диск. */
+    fun saveAll(context: Context, entries: List<RouteEntry>) {
+        val ids = entries.map { it.id }.toSet()
+        writeAll(context, loadAll(context).filterNot { it.id in ids } + entries)
+    }
+
     fun delete(context: Context, id: Long) {
         writeAll(context, loadAll(context).filterNot { it.id == id })
     }
@@ -585,7 +605,10 @@ object RoutesStore {
     private fun writeAll(context: Context, list: List<RouteEntry>) {
         val array = JSONArray()
         for (e in list) array.put(toJson(e))
-        file(context).writeText(array.toString())
+        loaded = null
+        val f = file(context)
+        f.writeText(array.toString())
+        loaded = stampOf(f) to list.sortedByDescending { it.dateMillis }
     }
 
     private fun meterToJson(m: EnergyMeter): JSONObject = JSONObject().apply {

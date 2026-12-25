@@ -7,16 +7,15 @@ import java.io.OutputStream
  *  заполняет только те ячейки, которые машинист заполнял руками, остальное считает таблица.
  *  Лишние пустые листы убираются: машинист и сам удаляет их в конце месяца. */
 object RouteWorkbook {
-    private const val STOPS_FROM = 30
-    private const val STOPS_TO = 67
-    private const val ORDERS_FROM = 16
-    private const val ORDERS_TO = 22
-    private const val RESTRICTIONS_FROM = 34
-    private const val RESTRICTIONS_TO = 113
-    private const val BRAKES_FROM = 18
-    private const val BRAKES_TO = 30
+    internal val STOPS = 30..67
+    internal val ORDERS = 16..22
+    internal val RESTRICTIONS = 34..113
+    internal val BRAKES = 18..30
     /** Коэффициенты 3,5…14 уже стоят в таблице, ниже — пустые строки. */
-    private const val OWN_BRAKES_FROM = 25
+    internal const val OWN_BRAKES_FROM = 25
+    internal const val SECOND_TRACTION = "2-я тяга"
+    internal const val CAR = "УАЗ"
+    internal const val WARNING_MARK = "предупр.:"
     private const val HOME = "Чита 1"
 
     /** Сколько листов для поездок в таблице; 0 — это не маршрутный лист. */
@@ -93,13 +92,13 @@ object RouteWorkbook {
             val column = if (i == 0) "H" else "J"
             text("${column}2", trip.routeNumber)
             time("${column}3", trip.yavka); time("${column}4", trip.sdacha)
-            text("${column}5", if (trip.vehicle == RouteEntry.VEHICLE_TRAIN) trip.trainNumber else "УАЗ")
+            text("${column}5", if (trip.vehicle == RouteEntry.VEHICLE_TRAIN) trip.trainNumber else CAR)
             time("${column}6", trip.departure); time("${column}7", trip.arrival)
             text("${column}8", trip.from); text(if (i == 0) "I8" else "L8", trip.to)
         }
         fill(e.tractionLegs, 3, { "${it.kind} ${it.from} - ${it.to}" }) { i, leg ->
             val row = 12 + i
-            text("G$row", leg.from); text("H$row", leg.to); text("I$row", if (leg.kind == TractionLeg.KIND_DOUBLE) "2-я тяга" else leg.kind)
+            text("G$row", leg.from); text("H$row", leg.to); text("I$row", if (leg.kind == TractionLeg.KIND_DOUBLE) SECOND_TRACTION else leg.kind)
             fill(leg.locomotives, 4, { "${leg.kind}: ${it.series} №${it.number}" }) { j, loco ->
                 text("${listOf("J", "M", "O", "Q")[j]}$row", loco.series)
                 text("${listOf("L", "N", "P", "R")[j]}$row", loco.number)
@@ -112,8 +111,8 @@ object RouteWorkbook {
         if (e.autopilotTrips.isEmpty() && e.autopilotPercent.isNotBlank()) notes.add("автоведение ${e.autopilotPercent} %")
 
         text("P17", e.densityFact2); text("P18", e.densityFact4)
-        fill(e.brakeShoeRows, BRAKES_TO - BRAKES_FROM + 1, { "ось ${it.coefficient}: ${it.axles}" }) { i, brake ->
-            val row = BRAKES_FROM + i
+        fill(e.brakeShoeRows, BRAKES.last - BRAKES.first + 1, { "ось ${it.coefficient}: ${it.axles}" }) { i, brake ->
+            val row = BRAKES.first + i
             if (row >= OWN_BRAKES_FROM) text("S$row", if (brake.axles.isBlank()) "" else brake.coefficient)
             text("T$row", brake.axles)
         }
@@ -132,32 +131,32 @@ object RouteWorkbook {
         documents(e.reports, emptyList(), "рапорт")
         documents(e.otherDocuments, emptyList(), "документ")
 
-        fill(e.speedRestrictions, RESTRICTIONS_TO - RESTRICTIONS_FROM + 1, { "ограничение ${it.place} ${it.speed}" }) { i, r ->
-            text("S${RESTRICTIONS_FROM + i}", r.place); text("U${RESTRICTIONS_FROM + i}", r.speed)
+        fill(e.speedRestrictions, RESTRICTIONS.last - RESTRICTIONS.first + 1, { "ограничение ${it.place} ${it.speed}" }) { i, r ->
+            text("S${RESTRICTIONS.first + i}", r.place); text("U${RESTRICTIONS.first + i}", r.speed)
         }
         fill(e.maneuvers.filter { it.start.isNotBlank() || it.end.isNotBlank() }, 3, { "манёвры ${it.station} ${it.start}-${it.end}" }) { i, m ->
             time("L${25 + i}", m.start); time("M${25 + i}", m.end)
         }
-        fill(e.journeyRows(), STOPS_TO - STOPS_FROM + 1, { "${it.place} ${it.arrival}-${it.departure} ${it.note}" }) { i, stop ->
-            val row = STOPS_FROM + i
+        fill(e.journeyRows(), STOPS.last - STOPS.first + 1, { "${it.place} ${it.arrival}-${it.departure} ${it.note}" }) { i, stop ->
+            val row = STOPS.first + i
             text("A$row", stop.place.trim())
             time("B$row", stop.arrival); time("C$row", stop.departure)
-            text("G$row", (stop.note.trim() + if (stop.warning.isBlank()) "" else " предупр.: ${stop.warning.trim()}").trim())
+            text("G$row", (stop.note.trim() + if (stop.warning.isBlank()) "" else " $WARNING_MARK ${stop.warning.trim()}").trim())
             time("L$row", stop.offRouteArrival); time("M$row", stop.offRouteDeparture)
             if (stop.sideTrack) text("K$row", "да")
         }
 
         e.notes.lines().filterTo(notes) { it.isNotBlank() }
         e.dokDecoding.lines().filterTo(notes) { it.isNotBlank() }
-        val orders = e.orders.take(ORDERS_TO - ORDERS_FROM + 1)
+        val orders = e.orders.take(ORDERS.last - ORDERS.first + 1)
         orders.forEachIndexed { i, order ->
-            text("F${ORDERS_FROM + i}", order.number); text("G${ORDERS_FROM + i}", order.subject)
-            text("I${ORDERS_FROM + i}", order.confirmers.filter { it.isNotBlank() }.joinToString(" "))
+            text("F${ORDERS.first + i}", order.number); text("G${ORDERS.first + i}", order.subject)
+            text("I${ORDERS.first + i}", order.confirmers.filter { it.isNotBlank() }.joinToString(" "))
         }
         e.orders.drop(orders.size).mapTo(notes) { "приказ №${it.number} ${it.subject} ${it.confirmers.joinToString(" ")}" }
-        val freeRows = (ORDERS_FROM + orders.size..ORDERS_TO).toList()
+        val freeRows = (ORDERS.first + orders.size..ORDERS.last).toList()
         if (freeRows.isEmpty()) {
-            if (notes.isNotEmpty()) put("I$ORDERS_TO", CellValue.Text((listOf(orders.last().confirmers.joinToString(" ")) + notes).joinToString("; ")))
+            if (notes.isNotEmpty()) put("I${ORDERS.last}", CellValue.Text((listOf(orders.last().confirmers.joinToString(" ")) + notes).joinToString("; ")))
         } else {
             notes.take(freeRows.size - 1).forEachIndexed { i, note -> put("I${freeRows[i]}", CellValue.Text(note)) }
             val rest = notes.drop(freeRows.size - 1)
@@ -166,7 +165,7 @@ object RouteWorkbook {
         return cells
     }
 
-    private fun blankCells(): MutableMap<String, CellValue> {
+    internal fun blankCells(): MutableMap<String, CellValue> {
         val cells = linkedMapOf<String, CellValue>()
         fun clear(vararg names: String) = names.forEach { cells[it] = CellValue.Empty }
         fun clear(columns: List<String>, rows: IntRange) = rows.forEach { row -> columns.forEach { cells["$it$row"] = CellValue.Empty } }
@@ -178,15 +177,15 @@ object RouteWorkbook {
         clear("I8", "L8")
         clear(listOf("G", "H", "I", "J", "L", "M", "N", "O", "P", "Q", "R"), 12..14)
         clear(listOf("B", "C"), 16..19); clear(listOf("B", "C"), 21..24)
-        clear(listOf("F", "G", "I"), ORDERS_FROM..ORDERS_TO)
+        clear(listOf("F", "G", "I"), ORDERS)
         clear("P17", "P18", "T13")
-        clear(listOf("T"), BRAKES_FROM..BRAKES_TO); clear(listOf("S"), OWN_BRAKES_FROM..BRAKES_TO)
+        clear(listOf("T"), BRAKES); clear(listOf("S"), OWN_BRAKES_FROM..BRAKES.last)
         clear(listOf("X", "Y", "Z", "AA", "AB"), 11..12)
         clear(listOf("AB", "AC", "AD", "AE"), 17..19)
         clear(listOf("Y", "AA", "AC"), 34..36)
         clear(listOf("L", "M"), 25..27)
-        clear(listOf("A", "B", "C", "G", "K", "L", "M", "N", "O", "P", "Q", "R"), STOPS_FROM..STOPS_TO)
-        clear(listOf("S", "U"), RESTRICTIONS_FROM..RESTRICTIONS_TO)
+        clear(listOf("A", "B", "C", "G", "K", "L", "M", "N", "O", "P", "Q", "R"), STOPS)
+        clear(listOf("S", "U"), RESTRICTIONS)
         cells["P8"] = CellValue.Text("нет")
         cells["X31"] = CellValue.Text("Нет")
         return cells

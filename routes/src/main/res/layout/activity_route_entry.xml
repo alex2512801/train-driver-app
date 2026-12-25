@@ -59,7 +59,7 @@
             <Button android:id="@+id/reDateToday" style="@style/MenuButtonSmall" android:text="Сегодня" android:layout_marginStart="8dp" />
         </LinearLayout>
 
-        <!-- Вкладки — по две кнопки в строке -->
+        <!-- Разделы — по две кнопки в строке; номер отделяется от названия в RouteEntryActivity. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -68,18 +68,18 @@
             android:layout_marginBottom="8dp">
             <Button
                 android:id="@+id/reTabPriemkaButton"
-                style="@style/MenuButtonHalf"
+                style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginEnd="5dp"
                 android:text="1. Общие данные" />
             <Button
                 android:id="@+id/reTabEnergyButton"
-                style="@style/MenuButtonHalf"
+                style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginStart="5dp"
-                android:text="2. Энергия" />
+                android:text="2. Электроэнергия" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
@@ -89,14 +89,14 @@
             android:layout_marginBottom="8dp">
             <Button
                 android:id="@+id/reTabPassengerButton"
-                style="@style/MenuButtonHalf"
+                style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginEnd="5dp"
                 android:text="3. Следование пассажиром" />
             <Button
                 android:id="@+id/reTabJourneyButton"
-                style="@style/MenuButtonHalf"
+                style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginStart="5dp"
@@ -111,14 +111,14 @@
             android:layout_marginBottom="8dp">
             <Button
                 android:id="@+id/reTabOrdersButton"
-                style="@style/MenuButtonHalf"
+                style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginEnd="5dp"
                 android:text="5. Приказы" />
             <Button
                 android:id="@+id/reTabTractionButton"
-                style="@style/MenuButtonHalf"
+                style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginStart="5dp"
@@ -132,14 +132,14 @@
             android:layout_marginBottom="8dp">
             <Button
                 android:id="@+id/reTabManeuversButton"
-                style="@style/MenuButtonHalf"
+                style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginEnd="5dp"
                 android:text="7. Маневровая работа" />
             <Button
                 android:id="@+id/reTabBrakesButton"
-                style="@style/MenuButtonHalf"
+                style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginStart="5dp"
@@ -153,18 +153,18 @@
             android:layout_marginBottom="8dp">
             <Button
                 android:id="@+id/reTabDocumentsButton"
-                style="@style/MenuButtonHalf"
+                style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginEnd="5dp"
                 android:text="9. Документы в расшифровку" />
             <Button
                 android:id="@+id/reTabRestrictionsButton"
-                style="@style/MenuButtonHalf"
+                style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginStart="5dp"
-                android:text="Ограничения скорости" />
+                android:text="10. Ограничения скорости" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
@@ -174,18 +174,18 @@
             android:layout_marginBottom="8dp">
             <Button
                 android:id="@+id/reTabSpravkaButton"
-                style="@style/MenuButtonHalf"
+                style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginEnd="5dp"
-                android:text="Пробы тормозов" />
+                android:text="11. Пробы тормозов" />
             <Button
                 android:id="@+id/reTabCalcButton"
-                style="@style/MenuButtonHalf"
+                style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginStart="5dp"
-                android:text="Расчёт" />
+                android:text="12. Расчёт" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
@@ -195,10 +195,18 @@
             android:layout_marginBottom="14dp">
             <Button
                 android:id="@+id/reTabPrintButton"
-                style="@style/MenuButtonHalf"
+                style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:text="Распечатка" />
+                android:layout_marginEnd="5dp"
+                android:text="13. Распечатка" />
+            <Button
+                android:id="@+id/reTabEmmButton"
+                style="@style/SectionButton"
+                android:layout_weight="1"
+                android:layout_height="64dp"
+                android:layout_marginStart="5dp"
+                android:text="14. Данные для ЭММ" />
         </LinearLayout>
 
         <Button

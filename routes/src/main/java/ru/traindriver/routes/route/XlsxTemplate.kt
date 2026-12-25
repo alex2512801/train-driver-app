@@ -59,7 +59,46 @@ class XlsxTemplate(private val file: File) {
         }
     }
 
+    /** Значения ячеек [wanted] на листах [names]; пустых ячеек в ответе нет. У формул берётся
+     *  сохранённый результат. */
+    fun read(names: List<String>, wanted: Set<String>): Map<String, Map<String, CellValue>> = ZipFile(file).use { zip ->
+        fun text(path: String) = zip.getEntry(path)?.let { zip.getInputStream(it).readBytes().toString(Charsets.UTF_8) }
+        val shared = SHARED_ITEM.findAll(text(SHARED_STRINGS) ?: "").map { plainText(it.groupValues[1]) }.toList()
+        names.associateWith { name ->
+            val cells = mutableMapOf<String, CellValue>()
+            for (match in CELL.findAll(text(sheets.getValue(name)) ?: "")) {
+                val tag = "<c ${match.groupValues[1]}>"
+                val cell = attribute(tag, "r")
+                if (cell in wanted) value(attribute(tag, "t"), match.groupValues[2], shared)?.let { cells[cell] = it }
+            }
+            cells
+        }
+    }
+
     companion object {
+        private const val SHARED_STRINGS = "xl/sharedStrings.xml"
+        private val SHARED_ITEM = Regex("<si\\b[^>]*?(?:/>|>(.*?)</si>)", RegexOption.DOT_MATCHES_ALL)
+        /** Подсказки произношения внутри строки в сам текст не входят. */
+        private val PHONETIC = Regex("<rPh\\b.*?</rPh>", RegexOption.DOT_MATCHES_ALL)
+        private val TEXT = Regex("<t\\b[^>]*?(?:/>|>(.*?)</t>)", RegexOption.DOT_MATCHES_ALL)
+        private val VALUE = Regex("<v\\b[^>]*>(.*?)</v>", RegexOption.DOT_MATCHES_ALL)
+
+        private fun plainText(xml: String): String = clean(TEXT.findAll(PHONETIC.replace(xml, "")).joinToString("") { it.groupValues[1] })
+
+        private fun clean(text: String): String = unescape(text).replace("_x000D_", "").replace("\r", "").trim()
+
+        private fun value(type: String, content: String, shared: List<String>): CellValue? {
+            val raw = VALUE.find(content)?.groupValues?.get(1)
+            val text = when (type) {
+                "s" -> raw?.trim()?.toIntOrNull()?.let { shared.getOrNull(it) }
+                "inlineStr" -> plainText(content)
+                "str" -> raw?.let { clean(it) }
+                "e", "b" -> null
+                else -> return raw?.trim()?.toDoubleOrNull()?.let { CellValue.Number(it) }
+            }
+            return if (text.isNullOrEmpty()) null else CellValue.Text(text)
+        }
+
         private const val WORKBOOK = "xl/workbook.xml"
         private const val RELATIONS = "xl/_rels/workbook.xml.rels"
         private const val CONTENT_TYPES = "[Content_Types].xml"

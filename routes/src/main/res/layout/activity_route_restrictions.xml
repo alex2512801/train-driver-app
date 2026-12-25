@@ -15,7 +15,7 @@
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        android:text="Ограничения скорости"
+        android:text="10. Ограничения скорости"
         android:textColor="#FFFFFF"
         android:textSize="16sp"
         android:textStyle="bold" />

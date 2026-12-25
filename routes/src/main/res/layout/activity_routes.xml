@@ -15,6 +15,7 @@
     android:orientation="vertical">
 
     <TextView
+        android:id="@+id/routesTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Маршруты"
@@ -25,6 +26,15 @@
         android:gravity="center"
         android:paddingTop="12dp"
         android:paddingBottom="12dp" />
+
+    <Button
+        android:id="@+id/routesLoadButton"
+        style="@style/HeaderToggleButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:text="Загрузить поездки из Excel" />
 
     <TextView
         android:id="@+id/routesEmptyText"
@@ -39,6 +49,8 @@
         android:visibility="gone" />
 
     <ScrollView
+        android:id="@+id/routesScroll"
+        android:layout_marginTop="10dp"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
