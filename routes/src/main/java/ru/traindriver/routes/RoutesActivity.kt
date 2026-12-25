@@ -10,6 +10,7 @@ import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import ru.traindriver.routes.route.EnergyNormTable
+import ru.traindriver.routes.route.MonthSplit
 import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.RoutesStore
@@ -26,9 +27,6 @@ import ru.traindriver.routes.route.WorkTime
 class RoutesActivity : AppCompatActivity() {
 
     private val dateFormat = MoscowTime.format("dd.MM.yyyy")
-    private val yearFormat = MoscowTime.format("yyyy")
-    private val monthFormat = MoscowTime.format("yyyy-MM")
-    private val monthName = MoscowTime.format("LLLL")
     private val excel = ExcelExchange(this) { openFolderOf(it) }
 
     /** Открытая папка: "" — список лет, "2026" — месяцы года, "2026-09" — поездки месяца. */
@@ -66,11 +64,13 @@ class RoutesActivity : AppCompatActivity() {
 
     /** После загрузки открывается самая узкая папка, в которой лежит всё загруженное. */
     private fun openFolderOf(routes: List<RouteEntry>) =
-        open(listOf(monthFormat, yearFormat).firstNotNullOfOrNull { format -> routes.map { format.format(it.dateMillis) }.distinct().singleOrNull() } ?: "")
+        open(routes.map { MonthSplit.mainMonth(it) }.distinct().let { months -> months.singleOrNull() ?: months.map { it.take(YEAR_LENGTH) }.distinct().singleOrNull() ?: "" })
 
     private fun refreshList() {
         val all = RoutesStore.loadAll(this)
-        fun inFolder() = all.filter { monthFormat.format(it.dateMillis).startsWith(folder) }
+        // Переходная поездка лежит в обоих месяцах.
+        val byMonth = all.flatMap { route -> MonthSplit.parts(route).map { it.month to route } }.groupBy({ it.first }, { it.second }).toSortedMap()
+        fun inFolder() = byMonth.filterKeys { it.startsWith(folder) }.values.flatten().distinctBy { it.id }
         // Последнюю поездку в папке могли удалить.
         while (folder.isNotEmpty() && inFolder().isEmpty()) folder = folder.substringBeforeLast('-', "")
         val routes = inFolder()
@@ -82,18 +82,16 @@ class RoutesActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.routesTitle).text = when (folder.length) {
             0 -> "Маршруты"
             YEAR_LENGTH -> "$folder год"
-            else -> "${monthTitle(routes.first())} ${folder.take(YEAR_LENGTH)}"
+            else -> "${MonthSplit.title(folder)} ${folder.take(YEAR_LENGTH)}"
         }
         when (folder.length) {
-            0 -> routes.groupBy { yearFormat.format(it.dateMillis) }.toSortedMap(reverseOrder())
-                .forEach { (year, list) -> addFolder(container, year, "$year год", list) }
-            YEAR_LENGTH -> routes.groupBy { monthFormat.format(it.dateMillis) }.toSortedMap()
-                .forEach { (month, list) -> addFolder(container, month, monthTitle(list.first()), list) }
+            0 -> byMonth.keys.map { it.take(YEAR_LENGTH) }.distinct().reversed().forEach { year ->
+                addFolder(container, year, "$year год", byMonth.filterKeys { it.startsWith(year) }.values.flatten().distinctBy { it.id })
+            }
+            YEAR_LENGTH -> byMonth.filterKeys { it.startsWith(folder) }.forEach { (month, list) -> addFolder(container, month, MonthSplit.title(month), list) }
             else -> showMonth(container, routes)
         }
     }
-
-    private fun monthTitle(route: RouteEntry) = monthName.format(route.dateMillis).replaceFirstChar { it.uppercase() }
 
     private fun addFolder(container: LinearLayout, key: String, title: String, routes: List<RouteEntry>) {
         val row = listRow("$title\nПоездок: ${routes.size}").apply {
@@ -111,10 +109,13 @@ class RoutesActivity : AppCompatActivity() {
         container.addView(monthButton("Сводная таблица «Итог»", "summary $month") {
             startActivity(Intent(this, RouteSummaryActivity::class.java).putExtra(RouteSummaryActivity.EXTRA_MONTH, month))
         })
-        container.addView(monthButton("Выгрузить месяц в Excel", "excel $month") { excel.start(month, routes) })
-        for (route in routes.sortedWith(compareByDescending<RouteEntry> { yearDay(it) }.thenByDescending { it.yavka })) {
+        // Лист поездки в таблице один, поэтому переходная — в файле того месяца, где принят поезд.
+        val forExcel = routes.filter { MonthSplit.mainMonth(it) == month }
+        if (forExcel.isNotEmpty()) container.addView(monthButton("Выгрузить месяц в Excel", "excel $month") { excel.start(month, forExcel) })
+        for (route in routes.sortedWith(compareByDescending<RouteEntry> { day(it) }.thenByDescending { it.yavka })) {
             val row = listRow(
-                "${dateFormat.format(route.dateMillis)} — ${route.summary()}" + (route.workMinutes()?.let { "\nРабочее время: ${WorkTime.format(it)}" } ?: "")
+                "${dateFormat.format(route.dateMillis)} — ${route.summary()}" + (route.workMinutes()?.let { "\nРабочее время: ${WorkTime.format(it)}" } ?: "") +
+                    (MonthSplit.label(route)?.let { "\nПереходная: $it" } ?: "")
             )
             row.setOnClickListener {
                 startActivity(Intent(this, RouteEntryActivity::class.java).putExtra(RouteEntryActivity.EXTRA_ROUTE_ID, route.id))
@@ -123,7 +124,7 @@ class RoutesActivity : AppCompatActivity() {
         }
     }
 
-    private fun yearDay(route: RouteEntry) = MoscowTime.calendar(route.dateMillis).get(java.util.Calendar.DAY_OF_YEAR)
+    private fun day(route: RouteEntry) = Math.floorDiv(MoscowTime.wallClock(route.dateMillis), DAY_MS)
 
     private fun listRow(content: String) = TextView(this).apply {
         text = content
@@ -146,7 +147,7 @@ class RoutesActivity : AppCompatActivity() {
     /** Итог за месяц. Поездки без явки или сдачи в сумму не попадают — их число показано
      *  отдельно, чтобы неполный итог не выглядел полным. */
     private fun monthHeader(routes: List<RouteEntry>): TextView {
-        val lines = TripReport.month(routes, EnergyNormTable.load(this))
+        val lines = TripReport.month(folder, routes, EnergyNormTable.load(this))
         return TextView(this).apply {
             text = lines.joinToString("\n")
             setTextColor(0xFF5AAADC.toInt())
@@ -157,6 +158,7 @@ class RoutesActivity : AppCompatActivity() {
     }
 
     private companion object {
+        const val DAY_MS = 86_400_000L
         const val KEY_FOLDER = "folder"
         const val YEAR_LENGTH = 4
     }

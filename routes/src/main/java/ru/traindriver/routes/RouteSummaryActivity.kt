@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import ru.traindriver.routes.route.EnergyNormTable
+import ru.traindriver.routes.route.MonthSplit
 import ru.traindriver.routes.route.MonthSummary
 import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.RoutesStore
@@ -57,7 +58,7 @@ class RouteSummaryActivity : AppCompatActivity() {
         val month = intent.getStringExtra(EXTRA_MONTH) ?: run { finish(); return }
         val summary = MonthSummary(RoutesStore.loadAll(this), month, EnergyNormTable.load(this))
         if (summary.legs.isEmpty()) { finish(); return }
-        findViewById<TextView>(R.id.rsHeaderText).text = "Итог: " + MoscowTime.format("LLLL yyyy").format(summary.legs[0].route.dateMillis)
+        findViewById<TextView>(R.id.rsHeaderText).text = "Итог: ${MonthSplit.title(month).lowercase()} ${month.take(4)}"
         findViewById<TextView>(R.id.rsNoteText).text = summary.note()
         show(summary)
     }

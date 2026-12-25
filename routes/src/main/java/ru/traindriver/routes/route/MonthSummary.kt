@@ -10,7 +10,11 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
     class Column(val group: String, val title: String, val cells: List<String>, val total: String = "")
 
     /** Одно плечо (одна запись маршрута) и то, что считается по нескольким плечам до возвращения домой. */
-    class Leg(val route: RouteEntry, table: EnergyNormTable) {
+    class Leg(val route: RouteEntry, month: String, table: EnergyNormTable) {
+        /** Сколько от поездки пришлось на этот месяц; null — поездка целиком в другом. */
+        val part: MonthSplit.Part? = MonthSplit.part(route, month)
+        /** Электроэнергия переходной поездки считается только в одном из месяцев. */
+        val isMain: Boolean = MonthSplit.mainMonth(route) == month
         val energy: EnergyResult by lazy { EnergyNorm.calculate(route, table) }
         /** Начало и конец в минутах московского времени; null — времени не хватает. */
         val span: Pair<Long, Long>? = spanOf(route)
@@ -29,9 +33,9 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
 
     private val chain: List<Leg> = all
         .sortedWith(compareBy({ Math.floorDiv(MoscowTime.wallClock(it.dateMillis), DAY * 60_000) }, { it.yavka.ifBlank { it.passengerTrips.firstOrNull()?.yavka ?: "" }.ifBlank { "99" } }, { it.id }))
-        .map { Leg(it, table) }
+        .map { Leg(it, month, table) }
 
-    val legs: List<Leg> = MoscowTime.format("yyyy-MM").let { format -> chain.filter { format.format(it.route.dateMillis) == month } }
+    val legs: List<Leg> = chain.filter { it.part != null }
 
     init {
         var trip = mutableListOf<Leg>()
@@ -73,7 +77,7 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
         fun minutes(group: String, title: String, sum: Boolean = false, cell: (Leg) -> Int?) =
             column(group, title, if (sum) WorkTime.format(legs.sumOf { cell(it) ?: 0 }) else "") { leg -> cell(leg)?.let { WorkTime.format(it) } ?: "" }
         fun energy(title: String, cell: (EnergyResult) -> Double?) =
-            column("Электроэнергия", title, legs.mapNotNull { cell(it.energy) }.let { if (it.isEmpty()) "" else EnergyNorm.number(it.sum()) }) { leg -> cell(leg.energy)?.let { EnergyNorm.number(it) } ?: "" }
+            column("Электроэнергия", title, legs.filter { it.isMain }.mapNotNull { cell(it.energy) }.let { if (it.isEmpty()) "" else EnergyNorm.number(it.sum()) }) { leg -> if (leg.isMain) cell(leg.energy)?.let { EnergyNorm.number(it) } ?: "" else "" }
         fun yesNo(value: Boolean) = if (value) "да" else "нет"
         fun hasTrain(e: RouteEntry) = e.trainNumber.isNotBlank() || e.locoNumber.isNotBlank()
 
@@ -84,7 +88,7 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
             route("", "№ поезда") { it.trainNumber }, route("", "Вес") { it.bruttoT }, route("", "Осей") { it.axles }, route("", "Усл. дл.") { it.condLength },
             route("", "Отпр.") { it.firstDeparture() ?: "" }, route("", "Приб.") { it.lastArrival() ?: "" },
             route("", "Тех. скорость") { e -> TripTime.technicalSpeed(e)?.let { EnergyNorm.number(it, 1) } ?: "" },
-            minutes("", "На работе", sum = true) { it.route.workMinutes() }
+            minutes("", "На работе", sum = true) { it.part?.work }
         )
         val rides = legs.maxOfOrNull { it.route.passengerTrips.size } ?: 0
         for (i in 0 until rides) {
@@ -95,16 +99,16 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
                 ride("Отпр.") { it.departure }, ride("Приб.") { it.arrival }, ride("от") { it.from }, ride("до") { it.to }
             )
         }
-        if (rides > 0) columns += minutes("", "Итого пассаж.", sum = true) { it.route.passengerMinutes() }
+        if (rides > 0) columns += minutes("", "Итого пассаж.", sum = true) { it.part?.passenger }
         columns += listOf(
-            minutes("", "Ночные", sum = true) { TripTime.nightMinutes(it.route) },
+            minutes("", "Ночные", sum = true) { it.part?.night },
             energy("тяга") { it.traction }, energy("рекуперация") { result -> result.regen.takeIf { result.traction != null } }, energy("факт") { it.fact }, energy("норма") { it.norm }, energy(SAVING) { it.saving },
             route("Электроэнергия", "испр. эл. сч.") { if (hasTrain(it)) yesNo(it.tractionMetersOk) else "" },
             route("", "Длин. / тяж.") { if (hasTrain(it)) yesNo(TripTime.isHeavyOrLong(it)) else "" },
             column("", "Окончание поездки") { yesNo(it.endsAtHome) },
             route("", "Помощник") { RouteWorkbook.assistant(it) },
             minutes("Расчёт отдыха", "в обороте") { it.restBefore }, minutes("Расчёт отдыха", "в обороте за поездку") { it.turnaroundRest },
-            minutes("Рабочее время", "за плечо", sum = true) { TripTime.totalMinutes(it.route) }, minutes("Рабочее время", "за поездку") { it.tripMinutes },
+            minutes("Рабочее время", "за плечо", sum = true) { it.part?.total }, minutes("Рабочее время", "за поездку") { it.tripMinutes },
             minutes("Домашний отдых 2,61", "без вых.") { it.homeRest }, minutes("Домашний отдых 2,61", "с вых.") { it.homeRestWithDayOff },
             column("Домашний отдых 2,61", "ночей") { it.nights?.toString() ?: "" },
             column("Домашний отдых 2,61", "отдыхать не меньше чем до") { leg -> leg.restUntil?.let { dayAndTime(it) } ?: "" }
@@ -115,8 +119,12 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
     /** Чего в суммах нет: без этого норма, факт и экономия внизу таблицы не сойдутся между собой. */
     fun note(): String {
         val lines = mutableListOf("Время московское. Норма — по таблице норм: серия, участок, нагрузка на ось.")
-        val counted = legs.count { it.energy.saving != null }
-        if (counted < legs.size) lines.add("Экономия / пережог — по $counted из ${legs.size} поездок: у остальных нет нормы или верных показаний счётчиков.")
+        for (leg in legs) MonthSplit.label(leg.route)?.let {
+            lines.add("Переходная ${MoscowTime.format("dd.MM").format(leg.route.dateMillis)}: $it. Здесь только время этого месяца (граница — 18:00), электроэнергия вся в ${if (leg.isMain) "этом" else "другом"} месяце.")
+        }
+        val own = legs.filter { it.isMain }
+        val counted = own.count { it.energy.saving != null }
+        if (counted < own.size) lines.add("Экономия / пережог — по $counted из ${own.size} поездок: у остальных нет нормы или верных показаний счётчиков.")
         return lines.joinToString("\n")
     }
 
@@ -132,24 +140,11 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
         private fun dayAndTime(minutes: Long): String =
             java.text.SimpleDateFormat("dd.MM HH:mm", java.util.Locale.ROOT).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(minutes * 60_000)
 
-        /** Поезд и следования пассажиром подряд: пассажиром едут либо до него, либо после — смотря
-         *  где разрыв по времени меньше. */
+        /** null — у поезда или у какого-то следования не хватает времени. */
         private fun spanOf(e: RouteEntry): Pair<Long, Long>? {
-            val day = Math.floorDiv(MoscowTime.wallClock(e.dateMillis), DAY * 60_000) * DAY
-            var span: Pair<Long, Long>? = null
-            if (e.yavka.isNotBlank() || e.sdachaFinal.isNotBlank()) {
-                val start = day + (WorkTime.toMinutes(e.yavka) ?: return null)
-                span = start to start + (e.workMinutes() ?: return null)
-            }
-            for (ride in e.passengerTrips) {
-                val start = WorkTime.toMinutes(ride.yavka)?.toLong() ?: return null
-                val length = ride.minutes() ?: return null
-                val (from, to) = span ?: run { span = day + start to day + start + length; null } ?: continue
-                val before = (from - start - length).mod(DAY)
-                val after = (start - to).mod(DAY)
-                span = if (before < after) from - before - length to to else from to to + after + length
-            }
-            return span
+            val all = MonthSplit.intervals(e)
+            val expected = e.passengerTrips.size + if (e.yavka.isNotBlank() || e.sdachaFinal.isNotBlank()) 1 else 0
+            return if (all.isEmpty() || all.size < expected) null else all.minOf { it.start } to all.maxOf { it.end }
         }
     }
 }
