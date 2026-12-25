@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Пробы тормозов, ДОК" (RouteSpravkaActivity). -->
+<!-- "Пробы тормозов" (RouteSpravkaActivity). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -15,7 +15,7 @@
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        android:text="Пробы тормозов, ДОК"
+        android:text="Пробы тормозов"
         android:textColor="#FFFFFF"
         android:textSize="16sp"
         android:textStyle="bold" />
@@ -33,22 +33,6 @@
             <TextView style="@style/RouteSectionLabel" android:text="ПРОБА ТОРМОЗОВ" />
             <LinearLayout android:id="@+id/rsBrakeTestsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
             <Button android:id="@+id/rsAddBrakeTestButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:text="+ проба" android:layout_marginBottom="14dp" />
-
-            <TextView style="@style/RouteSectionLabel" android:text="ДОК / РАСШИФРОВКА" />
-            <EditText
-                android:id="@+id/rsDokInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minLines="2"
-                android:gravity="top"
-                android:background="@drawable/bg_header_toggle"
-                android:padding="8dp"
-                android:hint="ДОК / расшифровка"
-                android:textColorHint="#555555"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:fontFamily="monospace"
-                android:inputType="textMultiLine" />
 
         </LinearLayout>
     </ScrollView>

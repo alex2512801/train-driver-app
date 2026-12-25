@@ -36,7 +36,7 @@
             android:orientation="vertical"
             android:padding="12dp">
 
-            <TextView style="@style/RouteSectionLabel" android:text="СВОДКА" />
+            <TextView style="@style/RouteSectionLabel" android:text="ПОЕЗДКА" />
             <TextView
                 android:id="@+id/printHeaderText"
                 android:layout_width="match_parent"
@@ -47,7 +47,7 @@
                 android:textIsSelectable="true"
                 android:layout_marginBottom="16dp" />
 
-            <TextView style="@style/RouteSectionLabel" android:text="ЖУРНАЛ ОСТАНОВОК" />
+            <TextView style="@style/RouteSectionLabel" android:text="СЛЕДОВАНИЕ" />
             <TextView
                 android:id="@+id/printStopsText"
                 android:layout_width="match_parent"

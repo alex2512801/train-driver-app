@@ -13,6 +13,12 @@ object MoscowTime {
     fun format(pattern: String): SimpleDateFormat =
         SimpleDateFormat(pattern, Locale("ru")).apply { timeZone = zone }
 
+    fun calendar(millis: Long): Calendar = Calendar.getInstance(zone).apply { timeInMillis = millis }
+
+    /** Другой день при том же времени суток; [month] с нуля, как в календаре Android. */
+    fun withDate(millis: Long, year: Int, month: Int, day: Int): Long =
+        calendar(millis).apply { set(year, month, day) }.timeInMillis
+
     fun shiftDays(millis: Long, days: Int): Long =
         Calendar.getInstance(zone).apply {
             timeInMillis = millis

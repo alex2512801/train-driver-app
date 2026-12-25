@@ -32,13 +32,14 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         val departure: TimeField,
         val idleText: TextView,
         val stationText: TextView,
+        val note: EditText,
         val warning: EditText,
         var sideTrack: Boolean
     ) {
         fun stop() = Stop(
             place = place.text.toString().trim(), arrival = arrival.value, departure = departure.value,
             warning = warning.text.toString(),
-            sideTrack = sideTrack
+            sideTrack = sideTrack, note = note.text.toString().trim()
         )
     }
 
@@ -80,13 +81,21 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         val departure = TimeField(root, R.id.stopDepartureHour, R.id.stopDepartureMinute).apply { value = saved.departure }
         val idleText = root.findViewById<TextView>(R.id.stopIdleText)
         val warning = root.findViewById<EditText>(R.id.stopWarning).apply { setText(saved.warning) }
-        val row = StopRow(root, place, arrival, departure, idleText, root.findViewById(R.id.stopStationText), warning, saved.sideTrack)
+        val note = root.findViewById<EditText>(R.id.stopNote).apply { setText(saved.note) }
+        val row = StopRow(root, place, arrival, departure, idleText, root.findViewById(R.id.stopStationText), note, warning, saved.sideTrack)
         place.doAfterTextChanged { refreshStations() }
         root.findViewById<Button>(R.id.stopStationButton).setOnClickListener {
             root.rootView.findFocus()?.clearFocus()
             StationPicker.show(this, "Станция", allowEntrySignal = true) { name ->
                 place.setText(name)
                 place.dismissDropDown()
+            }
+        }
+        for ((id, words) in listOf(R.id.stopTrackButton to "путь", R.id.stopWrongTrackButton to "непр. путь")) {
+            root.findViewById<Button>(id).setOnClickListener {
+                note.setText("${note.text.trim()} $words ".trimStart())
+                note.requestFocus()
+                note.setSelection(note.text.length)
             }
         }
         val sideButton = root.findViewById<Button>(R.id.stopSideTrackButton)

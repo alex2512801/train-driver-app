@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Справка ВУ-45 или предупреждение ДУ-61 (RouteDocumentsActivity): дата, время и станция выдачи. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_header_toggle"
+    android:padding="8dp"
+    android:layout_marginBottom="8dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="Дата" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <Button android:id="@+id/docDatePrev" style="@style/HeaderToggleButton" android:layout_width="44dp" android:text="◀" />
+        <Button android:id="@+id/docDateButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:text="" android:layout_weight="1" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" />
+        <Button android:id="@+id/docDateNext" style="@style/HeaderToggleButton" android:layout_width="44dp" android:text="▶" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="Время" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <EditText android:id="@+id/docHour" style="@style/RestrictionDigitBox" android:layout_width="50dp" android:textSize="18sp" android:inputType="number" android:maxLength="2" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" />
+        <EditText android:id="@+id/docMinute" style="@style/RestrictionDigitBox" android:layout_width="50dp" android:textSize="18sp" android:inputType="number" android:maxLength="2" />
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <Button android:id="@+id/docRemoveButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:text="✕" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="Станция" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <Button android:id="@+id/docStationButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:text="" android:layout_weight="1" />
+    </LinearLayout>
+</LinearLayout>

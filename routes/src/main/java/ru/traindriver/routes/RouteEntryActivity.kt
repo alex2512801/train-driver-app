@@ -52,9 +52,9 @@ class RouteEntryActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.reDatePrev).setOnClickListener { shiftDate(-1) }
         findViewById<Button>(R.id.reDateNext).setOnClickListener { shiftDate(1) }
-        findViewById<Button>(R.id.reDateToday).setOnClickListener {
-            RouteDraftStore.draft?.let { RouteDraftStore.update(this, it.copy(dateMillis = System.currentTimeMillis())) }
-            refreshDateText()
+        findViewById<Button>(R.id.reDateToday).setOnClickListener { setDate(System.currentTimeMillis()) }
+        findViewById<Button>(R.id.reDateText).setOnClickListener {
+            RouteDraftStore.draft?.let { DateChooser.show(this, it.dateMillis, ::setDate) }
         }
 
         findViewById<Button>(R.id.reTabPriemkaButton).setOnClickListener { startActivity(Intent(this, RoutePriemkaActivity::class.java)) }
@@ -65,6 +65,7 @@ class RouteEntryActivity : AppCompatActivity() {
         findViewById<Button>(R.id.reTabTractionButton).setOnClickListener { startActivity(Intent(this, RouteTractionActivity::class.java)) }
         findViewById<Button>(R.id.reTabManeuversButton).setOnClickListener { startActivity(Intent(this, RouteManeuversActivity::class.java)) }
         findViewById<Button>(R.id.reTabBrakesButton).setOnClickListener { startActivity(Intent(this, RouteBrakesActivity::class.java)) }
+        findViewById<Button>(R.id.reTabDocumentsButton).setOnClickListener { startActivity(Intent(this, RouteDocumentsActivity::class.java)) }
         findViewById<Button>(R.id.reTabSpravkaButton).setOnClickListener { startActivity(Intent(this, RouteSpravkaActivity::class.java)) }
         findViewById<Button>(R.id.reTabRestrictionsButton).setOnClickListener { startActivity(Intent(this, RouteRestrictionsActivity::class.java)) }
         findViewById<Button>(R.id.reTabCalcButton).setOnClickListener { startActivity(Intent(this, RouteCalcActivity::class.java)) }
@@ -136,12 +137,16 @@ class RouteEntryActivity : AppCompatActivity() {
     }
 
     private fun refreshDateText() {
-        findViewById<TextView>(R.id.reDateText).text = dateFormat.format(RouteDraftStore.draft?.dateMillis ?: System.currentTimeMillis())
+        findViewById<Button>(R.id.reDateText).text = DateChooser.label(RouteDraftStore.draft?.dateMillis ?: System.currentTimeMillis())
     }
 
     private fun shiftDate(days: Int) {
+        RouteDraftStore.draft?.let { setDate(MoscowTime.shiftDays(it.dateMillis, days)) }
+    }
+
+    private fun setDate(millis: Long) {
         val draft = RouteDraftStore.draft ?: return
-        RouteDraftStore.update(this, draft.copy(dateMillis = MoscowTime.shiftDays(draft.dateMillis, days)))
+        RouteDraftStore.update(this, draft.copy(dateMillis = millis))
         refreshDateText()
     }
 

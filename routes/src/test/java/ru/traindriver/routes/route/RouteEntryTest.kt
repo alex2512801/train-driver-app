@@ -73,6 +73,100 @@ class RouteEntryTest {
     }
 
     @Test
+    fun kilometreAfterKarymskayaNeedsBranch() {
+        val trip = entry().copy(byStations = true, fromStation = "Чита 1", toStation = "6386", branch = "", stops = emptyList(), speedRestrictions = emptyList())
+        assertTrue(trip.needsBranchChoice())
+        assertEquals(null, trip.lineBranch())
+        assertEquals(true, trip.isEven())
+        assertEquals("Остречная", LineStations.stationBehind(6386, true, trip.copy(branch = "Юг").lineBranch()))
+        assertEquals("Зубарево", LineStations.stationBehind(6386, true, trip.copy(branch = "Восток").lineBranch()))
+        assertEquals("Юг", trip.copy(branch = "Юг", stops = listOf(Stop("Шилка"))).lineBranch())
+        assertEquals("Восток", trip.copy(toStation = "Чернышевск", branch = "Юг").lineBranch())
+        assertTrue(!trip.copy(toStation = "6250").needsBranchChoice())
+        assertTrue(trip.printoutHeader("", "", "").contains("Чита 1 - 6386;"))
+    }
+
+    @Test
+    fun autopilotPercentIsFromSummedKilometres() {
+        fun percent(vararg km: Pair<String, String>) = AutopilotTrip.percent(km.map { AutopilotTrip(it.first, it.second) })
+        assertEquals(82, percent("96" to "79"))
+        // 170 из 270 км; среднее из 50, 100 и 100 % было бы 83.
+        assertEquals(63, percent("200" to "100", "50" to "50", "20" to "20"))
+        assertEquals(74, percent("212" to "178", "49" to "15"))
+        assertEquals(null, percent("0" to "0"))
+        assertEquals(null, percent())
+        assertEquals(null, percent("96" to "79", "40" to "45"))
+    }
+
+    // Вид — как в маршрутном листе (AG1 и AG13), данные вымышленные.
+    @Test
+    fun printoutLooksLikeWorkbook() {
+        val e = entry().copy(
+            dateMillis = MoscowTime.withDate(1_766_000_000_000, 2026, 8, 1), routeNumber = "555", yavka = "12:40", sdachaFinal = "21:20",
+            fromStation = "Чита 1", toStation = "Карымская", temperatureC = "-30", locoSeries = "3ЭС5К", locoNumber = "1505", depotAssignment = "ТЧЭ-3",
+            safetyDeviceType = "БИЛ-УТ", safetyDeviceNumber = "123", cassetteNumber = "456", cardNumber = "ЕС82", usavpNumber = "789",
+            trainNumber = "9622", nettoT = "4989", bruttoT = "7065", axles = "324", condLength = "77",
+            brakeShoeRows = listOf(BrakeShoeRow("", "8.5", "324")), certificatePassed = true, receiverRole = "ТЧЭ-5", receiverName = "Петров",
+            handoverName = "Сидоров", brakeTests = listOf(BrakeTest("6209", "8", "60"), BrakeTest("6250", "5", "60")),
+            assistantDriver = "Иванов И. И.", assistantBadge = "11", tractionMeters = listOf(EnergyMeter("100", "350")),
+            orders = listOf(OrderItem("5", "проезд", listOf("Первый"))), notes = "примечание", dokDecoding = "док",
+            speedRestrictions = listOf(SpeedRestriction("6221", "60")),
+            stops = listOf(
+                Stop("Чита 1", "", "14:24", note = "2А путь"), Stop("6234", "16:04", "16:46"),
+                Stop("вх. Маккавеево", "17:19", "17:26", note = "ДСП Белова"), Stop("Дарасун"), Stop("Карымская", "00:03", "", note = "114 путь")
+            ),
+            maneuvers = listOf(
+                Maneuver("13:00", "13:20", "Чита 1", listOf(ManeuverMove("1 путь", "до", "М2"))),
+                Maneuver("00:10", "00:24", "Карымская", listOf(ManeuverMove("114 путь", "за", "М146"), ManeuverMove("М146", "на", "2 путь")))
+            )
+        )
+        assertEquals(
+            """
+            Дата 1.09.2026  Участок: Чита 1 - Карымская; t=-30°C
+            Локомотив: 3ЭС5К №1505;  Депо приписки: ТЧЭ-3
+            БИЛ-УТ №123; КР/МП №456; ЭК К:ЕС82
+            Приб. безоп.: КЛУБ, САУТ; УСАВП № 789
+            Поезд: №9622; вес нт/бр: 4989/7065; осей 324; усл. дл. 77
+            Отпр.: 14:24; Приб.: 0:03
+            Справку об обеспечении поезда №9622 тормозами с фактическим
+            нажатием 2754 передал маш. ТЧЭ-5 Петров
+            Расчет ТБ 7065 Х 0,3 ÷ 100 = 22; 7065 Х 0,6 ÷ 100 = 43
+            П/торм. 6209 км 8 пк V=60, 6250 км 5 пк V=60;
+            ТЧПМ Иванов И. И.  таб. №11
+            ТЧМ Машинист; таб. №22; колонна №3; подпись _______
+            """.trimIndent(), e.printoutHeader("Машинист", "22", "3")
+        )
+        assertEquals(
+            """
+            ман. раб. ст. Чита 1
+            1 путь → до М2
+            ст. Чита 1 2А путь
+            14:24
+            6234 км 16:04 - 16:46 (0:42)
+            вх. Маккавеево
+            17:19 - 17:26 (0:07)
+            ДСП Белова
+            ст. Дарасун
+            ст. Карымская 114 путь
+            0:03
+            ман. раб. ст. Карымская
+            114 путь → М146
+            М146 → 2 путь
+            """.trimIndent(), e.stopsLog()
+        )
+    }
+
+    @Test
+    fun printoutSkipsWhatWasNotEntered() {
+        val lines = entry().copy(fromStation = "Чита 1", toStation = "Хилок").printoutHeader("М", "1", "2").lines()
+        assertEquals(2, lines.size)
+        assertTrue(lines[0].endsWith("Участок: Чита 1 - Хилок;"))
+        assertEquals("", entry().stopsLog())
+        val untimed = entry().copy(stops = listOf(Stop("Хилок", "", "01:00"), Stop("Бада")), maneuvers = listOf(Maneuver(station = "Хилок")))
+        assertEquals("ст. Хилок\n1:00\nман. раб. ст. Хилок\nст. Бада", untimed.stopsLog())
+    }
+
+    @Test
     fun personNames() {
         fun check(raw: String, expected: String) = assertEquals(expected, PersonName.format(raw))
         check("ИВАНОВ И.И.", "Иванов И. И.")
@@ -107,28 +201,17 @@ class RouteEntryTest {
             temperatureC = "-30", cardNumber = "7",
             receiverRole = "ТЧЭ-5", receiverName = "Петров", certificatePassed = true, direction = Direction.ODD, byStations = false,
             tractionMeters = List(4) { EnergyMeter("$it", "1$it") },
-            stops = listOf(Stop("Хилок", "01:00", "01:20", "нет", true)),
+            stops = listOf(Stop("Хилок", "01:00", "01:20", "нет", true, "2 путь ЧГ")),
             tractionMetersOk = false, regenMetersOk = false, metersInHundredths = false, branch = "Юг",
             speedRestrictions = listOf(SpeedRestriction("6221", "60")),
             tractionLegs = listOf(TractionLeg(TractionLeg.KIND_TOLKACH, "А", "Б", listOf(TractionLocomotive("ВЛ85", "9")))),
             orders = listOf(OrderItem("5", "проезд", listOf("Первый", "Второй"))),
-            brakeTests = listOf(BrakeTest("6290", "7", "60")), assistantBadge = "123", notes = "без РТ", maneuvers = listOf(Maneuver("01:05", "01:10")),
+            brakeTests = listOf(BrakeTest("6290", "7", "60")), assistantBadge = "123", autopilotTrips = listOf(AutopilotTrip("96", "79"), AutopilotTrip("49", "")), dokDecoding = "д",
+            brakeCertificates = listOf(IssuedDocument(1_788_220_800_000, "02:18", "Хилок")), warningForms = listOf(IssuedDocument(1_788_220_800_000, "13:19", "Чита 1")),
+            notes = "без РТ", maneuvers = listOf(Maneuver("01:05", "01:10", "Хилок", listOf(ManeuverMove("114 путь", "за", "М146"), ManeuverMove("М146", "на", "2 путь")))),
             passengerTrips = listOf(PassengerTrip("1", "08:00", "12:30", RouteEntry.VEHICLE_CAR, "70", "09:00", "12:00", "Хилок", "Чита 1"))
         )
         assertEquals(e, RoutesStore.fromJson(RoutesStore.toJson(e)))
-    }
-
-    @Test
-    fun printoutHasTimesAndMeters() {
-        val text = entry().copy(
-            yavka = "20:15", sdachaFinal = "06:50",
-            tractionMeters = listOf(EnergyMeter("100", "350"), EnergyMeter("900", "20"), EnergyMeter(), EnergyMeter())
-        ).printoutHeader("", "", "")
-        assertTrue(text.contains("Рабочее время: 10:35"))
-        assertTrue(text.contains("Тяга 1: принято 100, сдано 350; сожгли 2,50"))
-        assertTrue(text.contains("Тяга 2: принято 900, сдано 20; ошибка: сдано меньше принятого"))
-        assertFalse(text.contains("Тяга 3"))
-        assertFalse(text.contains("Рекуперация"))
     }
 
     @Test
@@ -141,7 +224,6 @@ class RouteEntryTest {
         assertTrue(e.copy(receiverRole = "прогр.").printoutHeader("", "", "").contains("передал прогр. Петров"))
         val notPassed = e.copy(certificatePassed = false).printoutHeader("", "", "")
         assertFalse(notPassed.contains("Справку"))
-        assertTrue(notPassed.contains("Принял: ТЧЭ-5 Петров"))
     }
 
     // Показания и итоги — поездки 1 и 2 из маршрутного листа машиниста.

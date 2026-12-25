@@ -65,6 +65,12 @@ object LineStations {
     /** Километр станции или число, если вместо станции вписан сам километр. */
     fun kmOf(place: String): Int? = place.trim().toIntOrNull() ?: KM_BY_NAME[normalize(place)]
 
+    /** Как место показать: станция — как есть, километр — "6386 км". */
+    fun label(place: String): String = if (place.trim().toIntOrNull() != null) "${place.trim()} км" else place
+
+    /** Такие километры есть и на востоке, и на юге: без выбора ветки место не определить. */
+    fun needsBranch(place: String): Boolean = place.trim().toIntOrNull()?.let { it > KM_KARYMSKAYA } ?: false
+
     fun branchOf(place: String): String? = when (normalize(place)) {
         in SOUTH_NAMES -> BRANCH_SOUTH
         in EAST_NAMES -> BRANCH_EAST

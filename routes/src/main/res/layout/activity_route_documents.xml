@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Раздел 9 "Доки в расшифровку" (RouteDocumentsActivity). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#000000">
+
+    <TextView
+        android:id="@+id/rdHeaderText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#333333"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:text="9. Доки в расшифровку"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView style="@style/RouteSectionLabel" android:text="СПРАВКА ВУ-45" android:layout_marginTop="0dp" />
+            <LinearLayout android:id="@+id/rdCertificates" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <Button android:id="@+id/rdAddCertificate" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="+ Добавить справку" />
+            <TextView android:id="@+id/rdTrainText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="15sp" android:lineSpacingExtra="3dp" android:layout_marginTop="8dp" />
+            <TextView style="@style/RouteSectionLabel" android:text="ПРЕДУПРЕЖДЕНИЕ ДУ-61" android:layout_marginTop="16dp" />
+            <LinearLayout android:id="@+id/rdWarnings" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <Button android:id="@+id/rdAddWarning" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="+ Добавить предупреждение" />
+            <TextView style="@style/RouteSectionLabel" android:text="ПРИМЕЧАНИЕ" android:layout_marginTop="16dp" />
+            <EditText android:id="@+id/rdNoteInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_header_toggle" android:padding="8dp" android:textColor="#FFFFFF" android:textSize="15sp" android:inputType="textMultiLine|textCapSentences" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/keypad_panel" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:padding="8dp">
+        <Button android:id="@+id/rdDoneButton" style="@style/HeaderToggleButton" android:layout_margin="6dp" android:text="ГОТОВО" />
+    </LinearLayout>
+
+</LinearLayout>

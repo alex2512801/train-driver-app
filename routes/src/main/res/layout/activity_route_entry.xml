@@ -54,16 +54,7 @@
             android:gravity="center_vertical"
             android:layout_marginBottom="20dp">
             <Button android:id="@+id/reDatePrev" style="@style/MenuButtonSmall" android:text="◀" android:layout_width="44dp" />
-            <TextView
-                android:id="@+id/reDateText"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:textColor="#FFFFFF"
-                android:fontFamily="monospace"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+            <Button android:id="@+id/reDateText" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="6dp" android:layout_marginEnd="6dp" android:textSize="16sp" />
             <Button android:id="@+id/reDateNext" style="@style/MenuButtonSmall" android:text="▶" android:layout_width="44dp" />
             <Button android:id="@+id/reDateToday" style="@style/MenuButtonSmall" android:text="Сегодня" android:layout_marginStart="8dp" />
         </LinearLayout>
@@ -161,19 +152,40 @@
             android:baselineAligned="false"
             android:layout_marginBottom="8dp">
             <Button
-                android:id="@+id/reTabRestrictionsButton"
+                android:id="@+id/reTabDocumentsButton"
                 style="@style/MenuButtonHalf"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginEnd="5dp"
+                android:text="9. Доки в расшифровку" />
+            <Button
+                android:id="@+id/reTabRestrictionsButton"
+                style="@style/MenuButtonHalf"
+                android:layout_weight="1"
+                android:layout_height="64dp"
+                android:layout_marginStart="5dp"
                 android:text="Ограничения скорости" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:layout_marginBottom="8dp">
             <Button
                 android:id="@+id/reTabSpravkaButton"
                 style="@style/MenuButtonHalf"
                 android:layout_weight="1"
                 android:layout_height="64dp"
+                android:layout_marginEnd="5dp"
+                android:text="Пробы тормозов" />
+            <Button
+                android:id="@+id/reTabCalcButton"
+                style="@style/MenuButtonHalf"
+                android:layout_weight="1"
+                android:layout_height="64dp"
                 android:layout_marginStart="5dp"
-                android:text="Пробы тормозов, ДОК" />
+                android:text="Расчёт" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
@@ -182,18 +194,10 @@
             android:baselineAligned="false"
             android:layout_marginBottom="14dp">
             <Button
-                android:id="@+id/reTabCalcButton"
-                style="@style/MenuButtonHalf"
-                android:layout_weight="1"
-                android:layout_height="64dp"
-                android:layout_marginEnd="5dp"
-                android:text="Расчёт" />
-            <Button
                 android:id="@+id/reTabPrintButton"
                 style="@style/MenuButtonHalf"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:layout_marginStart="5dp"
                 android:text="Распечатка" />
         </LinearLayout>
 

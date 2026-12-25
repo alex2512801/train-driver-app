@@ -94,6 +94,11 @@
             android:screenOrientation="sensorPortrait"
             android:configChanges="orientation|screenSize|screenLayout" />
         <activity
+            android:name=".RouteDocumentsActivity"
+            android:exported="false"
+            android:screenOrientation="sensorPortrait"
+            android:configChanges="orientation|screenSize|screenLayout" />
+        <activity
             android:name=".RoutePrintActivity"
             android:exported="false"
             android:screenOrientation="sensorPortrait"

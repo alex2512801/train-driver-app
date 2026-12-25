@@ -7,8 +7,10 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
 import ru.traindriver.routes.route.AssistantBadges
+import ru.traindriver.routes.route.AutopilotTrip
 import ru.traindriver.routes.route.ChoiceList
 import ru.traindriver.routes.route.Direction
 import ru.traindriver.routes.route.KeypadEntryActivity
@@ -39,6 +41,13 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
     private lateinit var cardChoice: ChoiceButton
     private lateinit var condLengthInput: EditText
     private lateinit var axlesInput: EditText
+    private lateinit var fixedSpecs: List<InputSpec>
+
+    private class AutopilotRow(val total: EditText, val autopilot: EditText, val percent: TextView, val error: View) {
+        fun trip() = AutopilotTrip(total.text.toString(), autopilot.text.toString())
+    }
+
+    private val autopilotRows = mutableListOf<AutopilotRow>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,8 +70,8 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         val sdachaEnd = timeRow(R.id.rpSdachaEndRow, "Окончание сдачи локомотива", draft.sdachaEnd)
         val sdachaFinal = timeRow(R.id.rpSdachaFinalRow, "Сдача", draft.sdachaFinal)
 
-        fromStation = StationButton(findViewById(R.id.rpFromStationButton), "Откуда", draft.fromStation) { refreshDirection() }
-        toStation = StationButton(findViewById(R.id.rpToStationButton), "Куда", draft.toStation) { refreshDirection() }
+        fromStation = StationButton(findViewById(R.id.rpFromStationButton), "Откуда", draft.fromStation) { onRouteChanged() }
+        toStation = StationButton(findViewById(R.id.rpToStationButton), "Куда", draft.toStation) { onRouteChanged() }
         fromKmInput = input(R.id.rpFromKmInput, draft.fromKm)
         toKmInput = input(R.id.rpToKmInput, draft.toKm)
 
@@ -90,43 +99,46 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         val handoverName = nameInput(R.id.rpHandoverNameInput, draft.handoverName)
         val receiverRole = choice(R.id.rpReceiverRoleButton, ChoiceList.RECEIVER_ROLES, draft.receiverRole)
         val receiverName = nameInput(R.id.rpReceiverNameInput, draft.receiverName)
-        val autopilot = input(R.id.rpAutopilotInput, draft.autopilotPercent)
+        draft.autopilotTrips.ifEmpty { listOf(AutopilotTrip()) }.forEach { addAutopilotRow(it) }
+        refreshAutopilot()
+        findViewById<Button>(R.id.rpAddAutopilotButton).setOnClickListener {
+            addAutopilotRow(AutopilotTrip())
+            rebindKeypad()
+        }
         val temperature = input(R.id.rpTemperatureInput, draft.temperatureC)
 
-        findViewById<Button>(R.id.rpDatePrev).setOnClickListener { shiftDate(-1) }
-        findViewById<Button>(R.id.rpDateNext).setOnClickListener { shiftDate(1) }
+        findViewById<Button>(R.id.rpDatePrev).setOnClickListener { setDate(MoscowTime.shiftDays(dateMillis, -1)) }
+        findViewById<Button>(R.id.rpDateNext).setOnClickListener { setDate(MoscowTime.shiftDays(dateMillis, 1)) }
+        findViewById<Button>(R.id.rpDateText).setOnClickListener { DateChooser.show(this, dateMillis) { setDate(it) } }
         findViewById<Button>(R.id.rpCertificateToggle).setOnClickListener {
             certificatePassed = !certificatePassed
             refreshCertificate()
         }
-        findViewById<Button>(R.id.rpBranchButton).setOnClickListener {
-            branch = if (branch == LineStations.BRANCH_EAST) LineStations.BRANCH_SOUTH else LineStations.BRANCH_EAST
-            refreshDirection()
-        }
+        findViewById<Button>(R.id.rpBranchButton).setOnClickListener { chooseBranch() }
         findViewById<Button>(R.id.rpRouteTypeToggle).setOnClickListener {
             byStations = !byStations
             refreshRouteType()
         }
         axlesInput.doAfterTextChanged { refreshLength() }
         condLengthInput.doAfterTextChanged { refreshLength() }
-        fromKmInput.doAfterTextChanged { refreshDirection() }
-        toKmInput.doAfterTextChanged { refreshDirection() }
-        shiftDate(0)
+        fromKmInput.doAfterTextChanged { onRouteChanged() }
+        toKmInput.doAfterTextChanged { onRouteChanged() }
+        setDate(dateMillis)
         refreshCertificate()
         refreshRouteType()
         refreshLength()
 
         // Порядок стрелок — как строки на экране.
-        bindKeypad(
+        fixedSpecs =
             listOf(InputSpec(routeNumber, 10)) +
                 listOf(yavka, priemkaStart, priemkaEnd, sdachaPrevCrew, kpVyhod, kpZahod, sdachaStart, sdachaEnd, sdachaFinal).flatMap { it.specs() } +
                 listOf(
                     InputSpec(fromKmInput, 4) { !byStations }, InputSpec(toKmInput, 4) { !byStations },
                     InputSpec(safetyDeviceNumber, 8), InputSpec(assistantBadge, 8),
                     InputSpec(locoNumber, 5), InputSpec(trainNumber, 5), InputSpec(netto, 5), InputSpec(brutto, 5),
-                    InputSpec(axlesInput, 3), InputSpec(condLengthInput, 3), InputSpec(autopilot, 3)
+                    InputSpec(axlesInput, 3), InputSpec(condLengthInput, 3)
                 )
-        )
+        rebindKeypad()
 
         findViewById<Button>(R.id.rpDoneButton).setOnClickListener { finish() }
         autosave { current ->
@@ -163,7 +175,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                 receiverRole = receiverRole.value,
                 receiverName = PersonName.format(receiverName.text.toString()),
                 certificatePassed = certificatePassed,
-                autopilotPercent = autopilot.text.toString(),
+                autopilotTrips = autopilotTrips(),
                 temperatureC = temperature.text.toString()
             )
         }
@@ -178,10 +190,49 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
     }
 
     /** Карты свои у каждого месяца, поэтому их список меняется вместе с датой. */
-    private fun shiftDate(days: Int) {
-        dateMillis = MoscowTime.shiftDays(dateMillis, days)
-        findViewById<TextView>(R.id.rpDateText).text = MoscowTime.format("dd.MM.yyyy").format(dateMillis)
+    private fun setDate(millis: Long) {
+        dateMillis = millis
+        findViewById<Button>(R.id.rpDateText).text = DateChooser.label(millis)
         cardChoice.list = ChoiceList.cards(dateMillis)
+    }
+
+    private fun rebindKeypad() = bindKeypad(fixedSpecs + autopilotRows.flatMap { listOf(InputSpec(it.total, 4), InputSpec(it.autopilot, 4)) })
+
+    private fun autopilotTrips() = autopilotRows.map { it.trip() }.filter { it != AutopilotTrip() }
+
+    private fun addAutopilotRow(saved: AutopilotTrip) {
+        val container = findViewById<LinearLayout>(R.id.rpAutopilotContainer)
+        val root = LayoutInflater.from(this).inflate(R.layout.row_autopilot, container, false)
+        container.addView(root)
+        val row = AutopilotRow(
+            root.findViewById(R.id.apTotalKm), root.findViewById(R.id.apAutopilotKm),
+            root.findViewById(R.id.apPercentText), root.findViewById(R.id.apErrorText)
+        )
+        row.total.setText(saved.totalKm)
+        row.autopilot.setText(saved.autopilotKm)
+        for (field in listOf(row.total, row.autopilot)) field.doAfterTextChanged { refreshAutopilot() }
+        root.findViewById<Button>(R.id.apRemoveButton).setOnClickListener {
+            container.removeView(root)
+            autopilotRows.remove(row)
+            rebindKeypad()
+            refreshAutopilot()
+        }
+        autopilotRows.add(row)
+    }
+
+    private fun refreshAutopilot() {
+        for (row in autopilotRows) {
+            // Пока второе число не набрано, процента ещё нет.
+            row.percent.text = row.trip().takeIf { it.autopilotKm.isNotBlank() }?.percent()?.let { "$it %" } ?: "—"
+            row.error.visibility = if (row.trip().isWrong() && row.trip().totalKm.isNotBlank()) View.VISIBLE else View.GONE
+        }
+        val trips = autopilotTrips()
+        val percent = AutopilotTrip.percent(trips)
+        findViewById<TextView>(R.id.rpAutopilotTotalText).text = "Общий % автоведения: " + when {
+            percent != null -> "$percent % (${trips.sumOf { it.autopilotKm.toIntOrNull() ?: 0 }} из ${trips.sumOf { it.totalKm.toIntOrNull() ?: 0 }} км)"
+            trips.isEmpty() && draft.autopilotPercent.isNotBlank() -> "${draft.autopilotPercent} % (вписан раньше)"
+            else -> "—"
+        }
     }
 
     private fun refreshCertificate() {
@@ -196,6 +247,23 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         refreshKeypadTargets()
     }
 
+    /** Километры после Карымской на востоке и на юге одинаковые, поэтому про такой спрашиваем сразу. */
+    private fun onRouteChanged() {
+        refreshDirection()
+        if (branch.isBlank() && withRoute(draft).needsBranchChoice()) chooseBranch()
+    }
+
+    private fun chooseBranch() {
+        val branches = arrayOf(LineStations.BRANCH_EAST, LineStations.BRANCH_SOUTH)
+        AlertDialog.Builder(this).setTitle("На каком направлении?")
+            .setItems(branches) { _, which ->
+                branch = branches[which]
+                refreshDirection()
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
     /** Чётное или нечётное определяется само. Восток или юг — тоже, если станция уже на ветке;
      *  иначе (до Карымской или по километрам) выбирает машинист. */
     private fun refreshDirection() {
@@ -205,10 +273,10 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
             false -> "нечётное"
             null -> "—"
         }
-        val known = if (byStations) listOf(route.fromStation, route.toStation).firstNotNullOfOrNull { LineStations.branchOf(it) } else null
+        val known = route.routeBranch()
         findViewById<Button>(R.id.rpBranchButton).apply {
             isEnabled = known == null
-            text = known ?: "${branch.ifBlank { "Выбрать" }}  ▾"
+            text = known ?: "${branch.ifBlank { if (route.needsBranchChoice()) "Выберите: восток или юг" else "Выбрать" }}  ▾"
         }
     }
 

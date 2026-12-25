@@ -14,12 +14,12 @@ import androidx.core.widget.doAfterTextChanged
 import ru.traindriver.routes.route.LineStations
 
 /** Выбор станции: полный список, а если начать писать — остаются только подходящие. Станцию
- *  не из списка можно вписать. [allowEntrySignal] — ещё и "вх. станция" (стоянка у входного). */
+ *  не из списка можно вписать, вместо станции можно набрать километр. [allowEntrySignal] — ещё и "вх. станция" (стоянка у входного). */
 object StationPicker {
 
     fun show(context: Context, title: String, allowEntrySignal: Boolean = false, onPicked: (String) -> Unit) {
         val filter = EditText(context).apply {
-            hint = "начните писать название"
+            hint = "название станции или километр"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
             maxLines = 1
         }
@@ -43,17 +43,19 @@ object StationPicker {
             adapter.addAll(options(typed.toString()))
         }
         list.setOnItemClickListener { _, _, position, _ ->
-            val name = adapter.getItem(position)?.removePrefix(OWN_PREFIX) ?: return@setOnItemClickListener
+            val name = adapter.getItem(position)?.removePrefix(OWN_PREFIX)?.removeSuffix(KM_SUFFIX) ?: return@setOnItemClickListener
             dialog.dismiss()
-            onPicked(if (allowEntrySignal && entrySignal.isChecked) "вх. $name" else name)
+            onPicked(if (allowEntrySignal && entrySignal.isChecked && name.toIntOrNull() == null) "вх. $name" else name)
         }
         dialog.show()
     }
 
     private const val OWN_PREFIX = "Вписать: "
+    private const val KM_SUFFIX = " км"
 
     private fun options(typed: String): List<String> {
-        val query = typed.trim()
+        val query = typed.trim().removeSuffix("км").trim()
+        if (query.toIntOrNull() != null) return listOf(query + KM_SUFFIX)
         val found = LineStations.search(query)
         return if (query.isEmpty() || found.any { it.equals(query, ignoreCase = true) }) found else found + (OWN_PREFIX + query)
     }
@@ -78,6 +80,6 @@ class StationButton(private val button: Button, private val title: String, initi
     }
 
     private fun refresh() {
-        button.text = "${value.ifBlank { "Выбрать" }}  ▾"
+        button.text = "${LineStations.label(value).ifBlank { "Выбрать" }}  ▾"
     }
 }

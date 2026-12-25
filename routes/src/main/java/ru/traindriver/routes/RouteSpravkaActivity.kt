@@ -9,7 +9,7 @@ import ru.traindriver.routes.route.BrakeTest
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.RouteDraftStore
 
-/** "Пробы тормозов, ДОК". */
+/** "Пробы тормозов". */
 class RouteSpravkaActivity : KeypadEntryActivity() {
 
     private class BrakeTestRow(val km: EditText, val pk: EditText, val speed: EditText) {
@@ -23,7 +23,6 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         setContentView(R.layout.activity_route_spravka)
 
         val draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
-        val dokInput = findViewById<EditText>(R.id.rsDokInput).apply { setText(draft.dokDecoding) }
         draft.brakeTests.forEach { addRow(it) }
         rebindKeypad()
 
@@ -32,7 +31,7 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
             rebindKeypad()
         }
         findViewById<Button>(R.id.rsDoneButton).setOnClickListener { finish() }
-        autosave { current -> current.copy(brakeTests = rows.map { it.test() }, dokDecoding = dokInput.text.toString()) }
+        autosave { current -> current.copy(brakeTests = rows.map { it.test() }) }
     }
 
     private fun addRow(saved: BrakeTest) {

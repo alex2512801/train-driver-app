@@ -80,15 +80,49 @@ data class Stop(
     val departure: String = "",
     val warning: String = "",
     /** Принимали на боковой путь (столбец "бок."). */
-    val sideTrack: Boolean = false
+    val sideTrack: Boolean = false,
+    /** Столбец "Примечания": по какому пути ехали или стояли, кто ДСП и т.п. */
+    val note: String = ""
 ) {
     /** Стоянка; null, если нет прибытия или отправления (первая и последняя станции). */
     fun idleMinutes(): Int? = WorkTime.between(arrival, departure)
 }
 
-/** Одна маневровая работа; за поездку их может быть несколько. */
-data class Maneuver(val start: String = "", val end: String = "") {
+/** Документ в расшифровку — справка ВУ-45 или предупреждение ДУ-61: когда и где выдан. */
+data class IssuedDocument(val dateMillis: Long, val time: String = "", val station: String = "")
+
+/** Один полурейс манёвров: "114 путь → за М146". [kind] — за сигнал, до сигнала или на путь. */
+data class ManeuverMove(val from: String = "", val kind: String = KINDS.first(), val to: String = "") {
+    fun isBlank(): Boolean = from.isBlank() && to.isBlank()
+
+    /** Как в маршрутном листе: "114 путь → М146"; "за" там не пишут, "до" меняет смысл и остаётся. */
+    fun label(): String = listOf(from, if (to.isBlank()) "" else "→ ${if (kind == "до") "до " else ""}$to").filter { it.isNotBlank() }.joinToString(" ")
+
+    companion object {
+        val KINDS = listOf("за", "до", "на")
+    }
+}
+
+/** Маневровая работа на одной станции; за поездку их может быть несколько. */
+data class Maneuver(val start: String = "", val end: String = "", val station: String = "", val moves: List<ManeuverMove> = emptyList()) {
     fun minutes(): Int? = WorkTime.between(start, end)
+}
+
+/** Автоведение на одном маршруте: сколько всего проехали и сколько из них в автоведении, км. */
+data class AutopilotTrip(val totalKm: String = "", val autopilotKm: String = "") {
+    fun isWrong(): Boolean = (autopilotKm.toIntOrNull() ?: 0) > (totalKm.toIntOrNull() ?: 0)
+
+    fun percent(): Int? = percent(listOf(this))
+
+    companion object {
+        /** Общий процент — от суммы километров, а не среднее из процентов. */
+        fun percent(trips: List<AutopilotTrip>): Int? {
+            if (trips.any { it.isWrong() }) return null
+            val total = trips.sumOf { it.totalKm.toIntOrNull() ?: 0 }
+            if (total == 0) return null
+            return Math.round(trips.sumOf { it.autopilotKm.toIntOrNull() ?: 0 } * 100.0 / total).toInt()
+        }
+    }
 }
 
 /** Один локомотив внутри участка следования сплоткой/толкачом/двойной тягой ([TractionLeg]) —
@@ -160,8 +194,8 @@ object BrakeShoeCategories {
  * Одна запись маршрутного листа — по образцу таблицы, которую прислал машинист. Заполняется
  * по разделам, у каждого свой экран (кнопки на RouteEntryActivity), а черновик на всех один —
  * RouteDraftStore: 1 общие данные, 2 электроэнергия, 3 следование пассажиром, 4 информация о
- * следовании, 5 приказы, 6 двойная тяга и толкач, 7 маневровая работа, 8 справка ВУ-45; ещё
- * ограничения скорости, пробы тормозов и ДОК.
+ * следовании, 5 приказы, 6 двойная тяга и толкач, 7 маневровая работа, 8 справка ВУ-45,
+ * 9 доки в расшифровку; ещё ограничения скорости и пробы тормозов.
  *
  * Время хранится строкой "ЧЧ:ММ" (или "", если машинист это поле ещё не заполнил).
  */
@@ -234,7 +268,12 @@ data class RouteEntry(
     val densityFact2: String = "",
     val densityFact4: String = "",
     val brakeTests: List<BrakeTest> = emptyList(),
+    /** Процент, вписанный руками в прежних версиях; теперь он считается по [autopilotTrips]. */
     val autopilotPercent: String = "",
+    val autopilotTrips: List<AutopilotTrip> = emptyList(),
+    /** Доки в расшифровку: справки ВУ-45, предупреждения ДУ-61 и примечание к ним. */
+    val brakeCertificates: List<IssuedDocument> = emptyList(),
+    val warningForms: List<IssuedDocument> = emptyList(),
     val dokDecoding: String = ""
 ) {
     companion object {
@@ -242,6 +281,7 @@ data class RouteEntry(
         const val MIN_METERS = 3
         const val VEHICLE_TRAIN = "Поезд"
         const val VEHICLE_CAR = "Авто (УАЗ)"
+        private const val MAX_TRIP_MINUTES = 18 * 60
         const val ROLE_WARMER = "прогр."
     }
 
@@ -270,10 +310,17 @@ data class RouteEntry(
         return if (from == to) null else to > from
     }
 
-    /** Ветка по станциям поездки, а если везде километры — выбранная вручную. */
-    fun lineBranch(): String? =
-        ((if (byStations) listOf(fromStation, toStation) else emptyList()) + stops.map { it.place } + speedRestrictions.map { it.place })
-            .firstNotNullOfOrNull { LineStations.branchOf(it) } ?: branch.ifBlank { null }
+    /** Ветка по станциям "откуда" и "куда"; если там километр — выбранная машинистом, а если он
+     *  не выбрал — по станциям остановок. */
+    fun lineBranch(): String? = routeBranch() ?: branch.ifBlank { null }
+        ?: (stops.map { it.place } + speedRestrictions.map { it.place }).firstNotNullOfOrNull { LineStations.branchOf(it) }
+
+    fun routeBranch(): String? =
+        if (byStations) listOf(fromStation, toStation).firstNotNullOfOrNull { LineStations.branchOf(it) } else null
+
+    /** Поездка начинается или кончается на километре, который есть на обеих ветках. */
+    fun needsBranchChoice(): Boolean = routeBranch() == null &&
+        (if (byStations) listOf(fromStation, toStation) else listOf(fromKm, toKm)).any { LineStations.needsBranch(it) }
 
     fun firstDeparture(): String? = stops.firstOrNull { it.departure.isNotBlank() }?.departure
 
@@ -285,41 +332,6 @@ data class RouteEntry(
 
     /** Поезда, для которых норма считается "резервом". */
     fun isReserveForNorm(): Boolean = trainNumber.toIntOrNull()?.let { it in 4001..4998 || it in 8901..8998 } ?: false
-
-    private fun timesLines(): List<String> {
-        fun part(label: String, value: String) = value.takeIf { it.isNotBlank() }?.let { "$label $it" }
-        val crew = listOfNotNull(
-            part("явка", yavka), part("сдача пред. бригады", sdachaPrevCrew),
-            priemkaStart.takeIf { it.isNotBlank() || priemkaEnd.isNotBlank() }
-                ?.let { "приёмка ${it.ifBlank { "—" }}-${priemkaEnd.ifBlank { "—" }}" },
-            part("выход КП", kpVyhod), part("заход КП", kpZahod),
-            sdachaStart.takeIf { it.isNotBlank() || sdachaEnd.isNotBlank() }
-                ?.let { "сдача эл-за ${it.ifBlank { "—" }}-${sdachaEnd.ifBlank { "—" }}" },
-            part("сдача", sdachaFinal)
-        )
-        val result = mutableListOf<String>()
-        if (crew.isNotEmpty()) result.add("Время: " + crew.joinToString("; "))
-        workMinutes()?.let { result.add("Рабочее время: ${WorkTime.format(it)}") }
-        for (trip in passengerTrips) {
-            val passenger = listOfNotNull(
-                if (trip.vehicle == VEHICLE_TRAIN) "поезд №${trip.trainNumber.ifBlank { "?" }}" else trip.vehicle,
-                part("№ МЭК", trip.routeNumber),
-                "${trip.from.ifBlank { "?" }} - ${trip.to.ifBlank { "?" }}".takeIf { trip.from.isNotBlank() || trip.to.isNotBlank() },
-                part("явка", trip.yavka), part("отпр.", trip.departure),
-                part("приб.", trip.arrival), part("сдача", trip.sdacha),
-                trip.minutes()?.let { "всего ${WorkTime.format(it)}" }
-            )
-            result.add("Пассажиром: " + passenger.joinToString("; "))
-        }
-        return result
-    }
-
-    private fun meterLines(title: String, meters: List<EnergyMeter>, traction: Boolean): List<String> =
-        meters.mapIndexedNotNull { i, m ->
-            if (m.prinyato.isBlank() && m.sdano.isBlank()) return@mapIndexedNotNull null
-            val note = EnergyCheck.note(m, traction, meterDivisor).let { if (it.isEmpty()) "" else "; $it" }
-            "$title ${i + 1}: принято ${m.prinyato.ifBlank { "—" }}, сдано ${m.sdano.ifBlank { "—" }}$note"
-        }
 
     /** Расчётное число вагонов — машинист: "сколько это в грузовых вагонах, сколько в
      *  пассажирских" — грузовые считаются по осям (оси÷4), пассажирские по длине (длина÷25),
@@ -406,97 +418,90 @@ data class RouteEntry(
         else -> "АЛСН, САУТ"
     }
 
-    private fun routeLabel(): String =
-        if (byStations) "${fromStation.ifBlank { "?" }} - ${toStation.ifBlank { "?" }}"
-        else "${fromKm.ifBlank { "?" }} км - ${toKm.ifBlank { "?" }} км"
+    private fun routeLabel(): String = if (byStations) "$fromStation - $toStation" else "$fromKm - $toKm"
 
-    /** "Распечатка" — машинист: "я не вижу, где вкладка, чтобы можно было распечатывать" —
-     *  сводный текст поездки (как AG1 в настоящем файле: дата/участок/электровоз/вес/времена/
-     *  передача справки ВУ-45/расчёт ТБ/нажатие колодок/приказы), плюс [stopsLog] для журнала
-     *  остановок (как AG13). [driverName]/[driverBadge]/[driverColumn] — данные машиниста,
-     *  они не меняются от поездки к поездке, поэтому хранятся отдельно от RouteEntry
-     *  (см. DriverSettings), а не вводятся здесь каждый раз. */
+    /** Сводка для распечатки — слово в слово как ячейка AG1 маршрутного листа и только то, что
+     *  есть в ней (счётчики, приказы и прочее сюда не входят). Строки, для которых ничего не
+     *  введено, пропускаются. Данные машиниста одни на все поездки, см. DriverSettings. */
     fun printoutHeader(driverName: String, driverBadge: String, driverColumn: String): String {
         val lines = mutableListOf<String>()
-        lines.add("Дата ${MoscowTime.format("dd.MM.yyyy").format(dateMillis)}" +
-            (routeNumber.takeIf { it.isNotBlank() }?.let { "  № МЭК $it" } ?: "") +
-            "  Участок: ${routeLabel()}" +
-            (temperatureC.takeIf { it.isNotBlank() }?.let { "; t=$it°C" } ?: ""))
-        lines.add("Локомотив: ${locoSeries.ifBlank { "?" }} №${locoNumber.ifBlank { "?" }}" +
-            (depotAssignment.takeIf { it.isNotBlank() }?.let { "; Депо приписки: $it" } ?: ""))
-        val devicePart = buildString {
-            if (safetyDeviceType.isNotBlank() || safetyDeviceNumber.isNotBlank()) {
-                append(safetyDeviceType)
-                if (safetyDeviceNumber.isNotBlank()) append(" №$safetyDeviceNumber")
-            }
-            safetySystem()?.let { append("; приб. безоп.: $it") }
-            if (cassetteNumber.isNotBlank()) append(if (isEmpty()) "Кассета №$cassetteNumber" else "; КР/МП №$cassetteNumber")
-            if (usavpNumber.isNotBlank()) append(if (isEmpty()) "УСАВП №$usavpNumber" else "; УСАВП №$usavpNumber")
-            if (cardNumber.isNotBlank()) append(if (isEmpty()) "ЭК К:$cardNumber" else "; ЭК К:$cardNumber")
+        fun addParts(vararg parts: String?) {
+            val present = parts.filterNotNull()
+            if (present.isNotEmpty()) lines.add(present.joinToString("; "))
         }
-        if (devicePart.isNotBlank()) lines.add(devicePart)
-        lines.add("Поезд №${trainNumber.ifBlank { "?" }}; вес нт/бр: ${nettoT.ifBlank { "?" }}/${bruttoT.ifBlank { "?" }}; осей ${axles.ifBlank { "?" }}; усл. дл. ${condLength.ifBlank { "?" }}" +
-            (lengthMeters()?.let { " (${trimPrintNum(it)} м)" } ?: ""))
-        lines.addAll(timesLines())
-        lines.addAll(meterLines("Тяга", tractionMeters, traction = true))
-        lines.addAll(meterLines("Рекуперация", regenMeters, traction = false))
-        EnergyCheck.total(tractionMeters, if (regenMetersOk) regenMeters else emptyList(), meterDivisor)?.let { lines.add("Итого: $it") }
-        if (handoverRole.isNotBlank() || handoverName.isNotBlank()) {
-            lines.add("Сдал: ${handoverRole} ${handoverName}".trim())
-        }
-        if (receiverRole.isNotBlank() || receiverName.isNotBlank()) {
-            lines.add("Принял: $receiverRole $receiverName".trim())
-        }
+        fun part(value: String, text: String = value) = text.takeIf { value.isNotBlank() }
+
+        lines.add("Дата ${MoscowTime.format("d.MM.yyyy").format(dateMillis)}  Участок: ${routeLabel()};" + (part(temperatureC, " t=$temperatureC°C") ?: ""))
+        addParts(part(locoSeries + locoNumber, "Локомотив: $locoSeries №$locoNumber"), part(depotAssignment, " Депо приписки: $depotAssignment"))
+        addParts(
+            part(safetyDeviceType + safetyDeviceNumber, "$safetyDeviceType №$safetyDeviceNumber"),
+            part(cassetteNumber, "КР/МП №$cassetteNumber"), part(cardNumber, "ЭК К:$cardNumber")
+        )
+        addParts(safetySystem()?.let { "Приб. безоп.: $it" }, part(usavpNumber, "УСАВП № $usavpNumber"))
+        val train = listOfNotNull(
+            part(trainNumber, "№$trainNumber"), part(bruttoT, "вес нт/бр: ${nettoT.ifBlank { "0" }}/$bruttoT"),
+            part(axles, "осей $axles"), part(condLength, "усл. дл. $condLength")
+        )
+        if (train.isNotEmpty()) lines.add("Поезд: " + train.joinToString("; "))
+        addParts(firstDeparture()?.let { "Отпр.: ${printTime(it)}" }, lastArrival()?.let { "Приб.: ${printTime(it)}" })
         if (certificatePassed) {
-            lines.add("Справку об обеспечении поезда №${trainNumber.ifBlank { "?" }} тормозами с фактическим" +
-                " нажатием ${trimPrintNum(brakeShoeTotals().totalForce)} передал ${receiverLabel()}")
+            lines.add("Справку об обеспечении поезда №$trainNumber тормозами с фактическим")
+            lines.add("нажатием ${trimPrintNum(brakeShoeTotals().totalForce)} передал ${receiverLabel()}")
         }
         val plain = brakeCalc(mountain = false)
         val mountain = brakeCalc(mountain = true)
-        if (plain != null && mountain != null) lines.add("Расчёт ТБ: равнинный $plain; горный $mountain")
-        if (brakeTests.isNotEmpty()) {
-            lines.add("Проба тормозов: " + brakeTests.joinToString("; ") { "км ${it.km} пк ${it.pk}, ${it.speed} км/ч" })
-        }
-        val restrictions = speedRestrictions.filter { it.place.isNotBlank() }
-        if (restrictions.isNotEmpty()) {
-            lines.add("Ограничения скорости: " + restrictions.joinToString("; ") { r ->
-                r.place + (if (r.place.toIntOrNull() != null) " км" else "") + " — ${r.speed.ifBlank { "?" }} км/ч"
-            })
-        }
-        if (assistantDriver.isNotBlank()) lines.add("ТЧПМ $assistantDriver" + (assistantBadge.takeIf { it.isNotBlank() }?.let { " таб. №$it" } ?: ""))
-        if (maneuvers.isNotEmpty()) {
-            lines.add("Маневровая работа: " + maneuvers.joinToString("; ") { m ->
-                "${m.start.ifBlank { "—" }}-${m.end.ifBlank { "—" }}" + (m.minutes()?.let { " (${WorkTime.format(it)})" } ?: "")
-            })
-        }
-        for (leg in tractionLegs) {
-            val locos = leg.locomotives.joinToString(", ") { "${it.series} №${it.number.ifBlank { "?" }}".trim() }
-            lines.add("${leg.kind}: ${leg.from.ifBlank { "?" }} - ${leg.to.ifBlank { "?" }}" + if (locos.isEmpty()) "" else "; $locos")
-        }
-        if (notes.isNotBlank()) lines.add("Примечания: ${notes.trim()}")
-        if (orders.isNotEmpty()) {
-            lines.add("Приказы:")
-            for (order in orders) {
-                val confirmersPart = order.confirmers.filter { it.isNotBlank() }.joinToString(", ")
-                lines.add("  №${order.number} — ${order.subject}" + (confirmersPart.takeIf { it.isNotBlank() }?.let { " (подпись: $it)" } ?: ""))
-            }
-        }
+        if (plain != null && mountain != null) lines.add("Расчет ТБ $plain; $mountain")
+        val tests = brakeTests.filter { it.km.isNotBlank() }
+        if (tests.isNotEmpty()) lines.add("П/торм. " + tests.joinToString(", ") { "${it.km} км ${it.pk} пк V=${it.speed}" } + ";")
+        if (assistantDriver.isNotBlank()) lines.add("ТЧПМ $assistantDriver" + (part(assistantBadge, "  таб. №$assistantBadge") ?: ""))
         lines.add("ТЧМ $driverName; таб. №$driverBadge; колонна №$driverColumn; подпись _______")
         return lines.joinToString("\n")
     }
 
-    /** Журнал остановок (как AG13 — TEXTJOIN по станциям в пути). */
+    /** Следование для распечатки — как ячейка AG13 маршрутного листа; манёвры стоят на своём
+     *  месте среди остановок. */
     fun stopsLog(): String {
-        if (stops.isEmpty()) return "(остановок нет)"
-        return stops.joinToString("\n") { stop ->
-            val station = isEven()?.let { LineStations.previousStation(stop.place, it, lineBranch()) }
-            val place = stop.place.ifBlank { "?" } + (station?.let { " (ст. $it)" } ?: "")
-            val times = "приб. ${stop.arrival.ifBlank { "—" }}  отпр. ${stop.departure.ifBlank { "—" }}"
-            val sidePart = if (stop.sideTrack) "  боковой" else ""
-            val warningPart = stop.warning.takeIf { it.isNotBlank() }?.let { "  предупр.: $it" } ?: ""
-            "$place  $times$sidePart$warningPart"
+        val blocks = stops.map { printStop(it) }.toMutableList()
+        for (m in maneuvers.reversed()) blocks.add(maneuverPosition(m), printManeuver(m))
+        return blocks.filter { it.isNotBlank() }.joinToString("\n")
+    }
+
+    private fun printStop(stop: Stop): String {
+        val place = stop.place.trim()
+        val note = stop.note.trim()
+        if (place.isEmpty() && note.isEmpty()) return ""
+        val times = listOf(stop.arrival, stop.departure).filter { it.isNotBlank() }.joinToString(" - ") { printTime(it) } +
+            (stop.idleMinutes()?.let { " (${WorkTime.format(it)})" } ?: "")
+        fun text(separator: String, vararg parts: String) = parts.filter { it.isNotBlank() }.joinToString(separator)
+        return when {
+            place.toIntOrNull() != null -> text(" ", "$place км", note, times)
+            LineStations.isEntrySignal(place) -> text("\n", place, times, note)
+            else -> text("\n", text(" ", "ст. $place", note), times)
         }
     }
+
+    private fun printManeuver(m: Maneuver): String =
+        (listOf("ман. раб." + if (m.station.isBlank()) "" else " ст. ${m.station}") + m.moves.map { it.label() }).joinToString("\n")
+
+    /** Перед какой остановкой записать манёвры: по времени начала, а без него — сразу после
+     *  последней стоянки на той же станции. */
+    private fun maneuverPosition(m: Maneuver): Int {
+        val origin = stops.firstNotNullOfOrNull { it.arrival.ifBlank { it.departure }.ifBlank { null } }
+        val start = origin?.let { offset(it, m.start) }
+        val previous = if (start != null) {
+            stops.indexOfLast { stop -> offset(origin, stop.arrival.ifBlank { stop.departure })?.let { it <= start } ?: false }
+        } else {
+            stops.indexOfLast { it.place == m.station }.takeIf { it >= 0 } ?: stops.lastIndex
+        }
+        return previous + 1
+    }
+
+    /** Минуты от начала следования; манёвры до отправления получаются с минусом. */
+    private fun offset(origin: String, time: String): Int? =
+        WorkTime.between(origin, time)?.let { if (it > MAX_TRIP_MINUTES) it - 24 * 60 else it }
+
+    /** В маршрутном листе часы без нуля впереди: "4:25". */
+    private fun printTime(time: String): String = if (time.length > 4) time.removePrefix("0") else time
 
     private fun trimPrintNum(value: Double): String {
         val rounded = Math.round(value * 100) / 100.0
@@ -506,7 +511,7 @@ data class RouteEntry(
     /** Короткая строка для строки списка в RoutesActivity. */
     fun summary(): String {
         val route = if (byStations) {
-            "${fromStation.ifBlank { "?" }} → ${toStation.ifBlank { "?" }}"
+            "${LineStations.label(fromStation).ifBlank { "?" }} → ${LineStations.label(toStation).ifBlank { "?" }}"
         } else {
             "${fromKm.ifBlank { "?" }} км → ${toKm.ifBlank { "?" }} км"
         }
@@ -602,14 +607,31 @@ object RoutesStore {
         )
     }
 
+    private fun movesFromJson(array: JSONArray?): List<ManeuverMove> = List(array?.length() ?: 0) {
+        array!!.getJSONObject(it).let { m -> ManeuverMove(m.optString("from"), m.optString("kind"), m.optString("to")) }
+    }
+
     /** До версии 1.0 манёвры записывались внутри остановок. */
     private fun maneuversFromJson(o: JSONObject): List<Maneuver> {
         o.optJSONArray("maneuvers")?.let { array ->
-            return List(array.length()) { array.getJSONObject(it).let { m -> Maneuver(m.optString("start"), m.optString("end")) } }
+            return List(array.length()) {
+                val m = array.getJSONObject(it)
+                Maneuver(m.optString("start"), m.optString("end"), m.optString("station"), movesFromJson(m.optJSONArray("moves")))
+            }
         }
         val stops = o.optJSONArray("stops") ?: return emptyList()
         return List(stops.length()) { stops.getJSONObject(it).let { s -> Maneuver(s.optString("maneuverStart"), s.optString("maneuverEnd")) } }
             .filter { it != Maneuver() }
+    }
+
+    private fun documentsToJson(list: List<IssuedDocument>): JSONArray {
+        val array = JSONArray()
+        for (d in list) array.put(JSONObject().put("dateMillis", d.dateMillis).put("time", d.time).put("station", d.station))
+        return array
+    }
+
+    private fun documentsFromJson(array: JSONArray?): List<IssuedDocument> = List(array?.length() ?: 0) {
+        array!!.getJSONObject(it).let { d -> IssuedDocument(d.optLong("dateMillis"), d.optString("time"), d.optString("station")) }
     }
 
     private fun stopToJson(s: Stop): JSONObject = JSONObject().apply {
@@ -618,6 +640,7 @@ object RoutesStore {
         put("departure", s.departure)
         put("warning", s.warning)
         put("sideTrack", s.sideTrack)
+        put("note", s.note)
     }
 
     private fun stopFromJson(o: JSONObject): Stop = Stop(
@@ -625,7 +648,8 @@ object RoutesStore {
         arrival = o.optString("arrival"),
         departure = o.optString("departure"),
         warning = o.optString("warning"),
-        sideTrack = o.optBoolean("sideTrack")
+        sideTrack = o.optBoolean("sideTrack"),
+        note = o.optString("note")
     )
 
     private fun locomotiveToJson(l: TractionLocomotive): JSONObject = JSONObject().apply {
@@ -753,7 +777,11 @@ object RoutesStore {
         put("orders", ordersArray)
         put("notes", e.notes)
         val maneuversArray = JSONArray()
-        for (m in e.maneuvers) maneuversArray.put(JSONObject().put("start", m.start).put("end", m.end))
+        for (m in e.maneuvers) {
+            val moves = JSONArray()
+            for (move in m.moves) moves.put(JSONObject().put("from", move.from).put("kind", move.kind).put("to", move.to))
+            maneuversArray.put(JSONObject().put("start", m.start).put("end", m.end).put("station", m.station).put("moves", moves))
+        }
         put("maneuvers", maneuversArray)
         val brakeShoeArray = JSONArray()
         for (row in e.brakeShoeRows) brakeShoeArray.put(brakeShoeRowToJson(row))
@@ -764,7 +792,12 @@ object RoutesStore {
         for (b in e.brakeTests) brakeTestsArray.put(brakeTestToJson(b))
         put("brakeTests", brakeTestsArray)
         put("autopilotPercent", e.autopilotPercent)
+        put("autopilotTrips", JSONArray().apply {
+            e.autopilotTrips.forEach { put(JSONObject().put("totalKm", it.totalKm).put("autopilotKm", it.autopilotKm)) }
+        })
         put("dokDecoding", e.dokDecoding)
+        put("brakeCertificates", documentsToJson(e.brakeCertificates))
+        put("warningForms", documentsToJson(e.warningForms))
     }
 
     internal fun fromJson(o: JSONObject): RouteEntry {
@@ -849,7 +882,12 @@ object RoutesStore {
                 buildList(array.length()) { for (i in 0 until array.length()) add(brakeTestFromJson(array.getJSONObject(i))) }
             },
             autopilotPercent = o.optString("autopilotPercent"),
-            dokDecoding = o.optString("dokDecoding")
+            autopilotTrips = o.optJSONArray("autopilotTrips").let { array ->
+                List(array?.length() ?: 0) { array!!.getJSONObject(it).let { t -> AutopilotTrip(t.optString("totalKm"), t.optString("autopilotKm")) } }
+            },
+            dokDecoding = o.optString("dokDecoding"),
+            brakeCertificates = documentsFromJson(o.optJSONArray("brakeCertificates")),
+            warningForms = documentsFromJson(o.optJSONArray("warningForms"))
         )
     }
 }
