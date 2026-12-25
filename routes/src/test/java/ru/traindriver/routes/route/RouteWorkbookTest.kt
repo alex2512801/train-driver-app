@@ -13,9 +13,8 @@ class RouteWorkbookTest {
     private fun number(value: Double) = CellValue.Number(value)
 
     /** Маленькая таблица с теми же именами листов, что в маршрутном листе. */
-    private fun template(): File = File.createTempFile("table", ".xlsx").apply {
+    private fun template(names: List<String> = listOf("1", "2", "Итог", "Данные")): File = File.createTempFile("table", ".xlsx").apply {
         deleteOnExit()
-        val names = listOf("1", "2", "Итог", "Данные")
         val sheet = """<worksheet><sheetData><row r="1" ht="15"><c r="A1" t="s"><v>0</v></c><c r="B1" s="7"><v>555</v></c><c r="C1" s="3" t="str"><f>B1&amp;"x"</f><v xml:space="preserve">555x </v></c></row>""" +
             """<row r="2"><c r="B2" s="9"/><c r="D2" s="1"/></row><row r="10"/></sheetData></worksheet>"""
         val files = mapOf(
@@ -46,13 +45,23 @@ class RouteWorkbookTest {
     }
 
     @Test
+    fun tableWithThirtySheets() {
+        val day = MoscowTime.withDate(1_766_000_000_000, 2026, 8, 1)
+        val table = template((1..30).map { "$it" } + listOf("Итог", "Данные", "Нормы эл. эн."))
+        assertEquals(30, RouteWorkbook.tripSheets(XlsxTemplate(table)))
+        val out = File.createTempFile("out", ".xlsx").apply { deleteOnExit() }
+        out.outputStream().use { stream -> RouteWorkbook.write(table, List(30) { RouteEntry(id = 1L + it, dateMillis = MoscowTime.shiftDays(day, it), routeNumber = "${100 + it}") }, stream) }
+        ZipFile(out).use { zip -> assertTrue("<v>129</v>" in zip.getInputStream(zip.getEntry("xl/worksheets/s29.xml")).readBytes().toString(Charsets.UTF_8)) }
+    }
+
+    @Test
     fun cellsMatchWorkbookLayout() {
         val cells = RouteWorkbook.cells(
             RouteEntry(
                 id = 1, dateMillis = MoscowTime.withDate(1_766_000_000_000, 2026, 8, 1), yavka = "12:00", temperatureC = "-30", fromStation = "Чита 1", toStation = "6386", branch = "Юг",
                 locoNumber = "1614/1743", regenMetersOk = false, notes = "без РТ", tractionMeters = List(5) { EnergyMeter("1$it", "2$it") },
                 orders = listOf(OrderItem("5", "проезд", listOf("Первый", "Второй"))),
-                stops = listOf(Stop("Чита 1", "", "14:24", sideTrack = true, note = "2А путь"), Stop("6234", "16:00", "17:00"), Stop("Карымская", "20:03")),
+                stops = listOf(Stop("Чита 1", "", "14:24", sideTrack = true, note = "2А путь"), Stop("6234", "16:00", "17:00", offRouteArrival = "18:00"), Stop("Карымская", "20:03")),
                 maneuvers = listOf(Maneuver("20:10", "20:24", "Карымская", listOf(ManeuverMove("114 путь", "за", "М146"), ManeuverMove("М146", "до", "М2"))))
             )
         )
@@ -70,6 +79,8 @@ class RouteWorkbookTest {
         assertEquals(CellValue.Text("да"), cells["K30"])
         assertEquals(number(6234.0), cells["A31"])
         assertEquals(number(16 / 24.0), cells["B31"])
+        assertEquals(number(0.75), cells["L31"])
+        assertEquals(CellValue.Empty, cells["M31"])
         assertEquals(CellValue.Text("ман. 114 путь-М146"), cells["G33"])
         assertEquals(CellValue.Text("ман. М146-до М2"), cells["G34"])
         assertEquals(CellValue.Empty, cells["A35"])

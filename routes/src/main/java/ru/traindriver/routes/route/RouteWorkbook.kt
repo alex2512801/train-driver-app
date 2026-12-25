@@ -136,6 +136,7 @@ object RouteWorkbook {
             text("A$row", stop.place.trim())
             time("B$row", stop.arrival); time("C$row", stop.departure)
             text("G$row", (stop.note.trim() + if (stop.warning.isBlank()) "" else " предупр.: ${stop.warning.trim()}").trim())
+            time("L$row", stop.offRouteArrival); time("M$row", stop.offRouteDeparture)
             if (stop.sideTrack) text("K$row", "да")
         }
 

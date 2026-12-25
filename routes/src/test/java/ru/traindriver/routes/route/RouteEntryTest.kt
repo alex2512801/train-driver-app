@@ -68,6 +68,7 @@ class RouteEntryTest {
         assertEquals(1300.0 + 288, train("ВЛ85", "92", "", "1300", "100").weightForBrakes()!!, 1e-9)
         assertEquals(1300.0 + 276, train("ВЛ85", "93", "", "1300", "100").weightForBrakes()!!, 1e-9)
         assertNull(first.brakedAxlesInLongTrain())
+        assertEquals(350 - 21 * 4, first.copy(axles = "350").brakedAxlesInLongTrain())
         assertEquals(400 - 24 * 4, first.copy(axles = "400").brakedAxlesInLongTrain())
         assertEquals(62.5, BrakeShoeRow("", "12,5", "5").coefficientValue()!! * 5, 1e-9)
     }
@@ -112,7 +113,7 @@ class RouteEntryTest {
             orders = listOf(OrderItem("5", "проезд", listOf("Первый"))), notes = "примечание", dokDecoding = "док",
             speedRestrictions = listOf(SpeedRestriction("6221", "60")),
             stops = listOf(
-                Stop("Чита 1", "", "14:24", note = "2А путь"), Stop("6234", "16:04", "16:46"),
+                Stop("Чита 1", "", "14:24", note = "2А путь"), Stop("6234", "16:04", "16:46", offRouteArrival = "15:59", offRouteDeparture = "16:50"),
                 Stop("вх. Маккавеево", "17:19", "17:26", note = "ДСП Белова"), Stop("Дарасун"), Stop("Карымская", "00:03", "", note = "114 путь")
             ),
             maneuvers = listOf(
@@ -201,7 +202,7 @@ class RouteEntryTest {
             temperatureC = "-30", cardNumber = "7",
             receiverRole = "ТЧЭ-5", receiverName = "Петров", certificatePassed = true, direction = Direction.ODD, byStations = false,
             tractionMeters = List(4) { EnergyMeter("$it", "1$it") },
-            stops = listOf(Stop("Хилок", "01:00", "01:20", "нет", true, "2 путь ЧГ")),
+            stops = listOf(Stop("Хилок", "01:00", "01:20", "нет", true, "2 путь ЧГ", "00:55", "01:25")),
             tractionMetersOk = false, regenMetersOk = false, metersInHundredths = false, branch = "Юг",
             speedRestrictions = listOf(SpeedRestriction("6221", "60")),
             tractionLegs = listOf(TractionLeg(TractionLeg.KIND_TOLKACH, "А", "Б", listOf(TractionLocomotive("ВЛ85", "9")))),

@@ -82,7 +82,10 @@ data class Stop(
     /** Принимали на боковой путь (столбец "бок."). */
     val sideTrack: Boolean = false,
     /** Столбец "Примечания": по какому пути ехали или стояли, кто ДСП и т.п. */
-    val note: String = ""
+    val note: String = "",
+    /** "Вне маршрута": отметка машиниста для себя, в распечатку не идёт. */
+    val offRouteArrival: String = "",
+    val offRouteDeparture: String = ""
 ) {
     /** Стоянка; null, если нет прибытия или отправления (первая и последняя станции). */
     fun idleMinutes(): Int? = WorkTime.between(arrival, departure)
@@ -653,6 +656,8 @@ object RoutesStore {
         put("warning", s.warning)
         put("sideTrack", s.sideTrack)
         put("note", s.note)
+        put("offRouteArrival", s.offRouteArrival)
+        put("offRouteDeparture", s.offRouteDeparture)
     }
 
     private fun stopFromJson(o: JSONObject): Stop = Stop(
@@ -661,7 +666,9 @@ object RoutesStore {
         departure = o.optString("departure"),
         warning = o.optString("warning"),
         sideTrack = o.optBoolean("sideTrack"),
-        note = o.optString("note")
+        note = o.optString("note"),
+        offRouteArrival = o.optString("offRouteArrival"),
+        offRouteDeparture = o.optString("offRouteDeparture")
     )
 
     private fun locomotiveToJson(l: TractionLocomotive): JSONObject = JSONObject().apply {

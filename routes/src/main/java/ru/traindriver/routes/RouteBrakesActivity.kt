@@ -92,6 +92,7 @@ class RouteBrakesActivity : KeypadEntryActivity() {
         text(R.id.rbTotalForce, trimNum(totals.totalForce))
         text(R.id.rbTotalWagons, trimNum(totals.totalWagons))
         refreshCheck(totals.axlesMismatch)
+        refreshLongTrain(totals.totalAxles)
         refreshRequired(entry)
     }
 
@@ -111,10 +112,29 @@ class RouteBrakesActivity : KeypadEntryActivity() {
             mismatch < 0 -> "Лишних осей: ${trimNum(-mismatch)} (вагонов ${trimNum(-mismatch / 4)})"
             else -> null
         }
-        val braked = draft.brakedAxlesInLongTrain()?.let { "Осей ${draft.axles}, включённых должно быть $it" }
         val note = findViewById<TextView>(R.id.rbNoteText)
-        note.text = listOfNotNull(difference, braked).joinToString("\n")
-        note.visibility = if (note.text.isEmpty()) View.GONE else View.VISIBLE
+        note.text = difference
+        note.visibility = if (difference == null) View.GONE else View.VISIBLE
+    }
+
+    /** В поезде от 350 осей: сколько осей должно быть включено самое меньшее и хватает ли их в справке. */
+    private fun refreshLongTrain(brakedAxles: Double) {
+        val minimum = draft.brakedAxlesInLongTrain()
+        val lines = findViewById<TextView>(R.id.rbLongTrainText)
+        val warning = findViewById<TextView>(R.id.rbLongTrainWarning)
+        warning.visibility = View.GONE
+        if (minimum == null) {
+            lines.text = if (draft.axles.isBlank()) "Впишите количество осей в разделе 1" else "Осей ${draft.axles} — меньше 350, проверка не нужна"
+            return
+        }
+        val off = draft.axles.toInt() - minimum
+        lines.text = "Всего осей: ${draft.axles}\nВключённых не меньше: $minimum\nВыключить можно не больше: $off (вагонов ${off / 4})"
+        if (brakedAxles == 0.0) return
+        warning.visibility = View.VISIBLE
+        val enough = brakedAxles >= minimum
+        warning.text = if (enough) "В справке включено ${trimNum(brakedAxles)} — хватает"
+            else "В справке включено ${trimNum(brakedAxles)} — МАЛО, нужно ещё ${trimNum(minimum - brakedAxles)}"
+        warning.setTextColor(if (enough) OK_COLOR else ERROR_COLOR)
     }
 
     private fun refreshRequired(entry: RouteEntry) {
@@ -181,6 +201,7 @@ class RouteBrakesActivity : KeypadEntryActivity() {
         const val WHITE_COLOR = 0xFFFFFFFF.toInt()
         const val MARK_COLOR = 0xFF2E7D4F.toInt()
         const val OK_COLOR = 0xFF6BCB8B.toInt()
+        const val ERROR_COLOR = 0xFFFF6B6B.toInt()
         const val WARNING_COLOR = 0xFFFFC857.toInt()
     }
 }

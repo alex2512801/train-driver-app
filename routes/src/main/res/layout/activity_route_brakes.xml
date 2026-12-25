@@ -47,6 +47,9 @@
                 <TextView android:id="@+id/rbCheck" style="@style/BrakeTableCell" android:layout_width="0dp" android:text="" android:layout_weight="1" android:textStyle="bold" />
             </LinearLayout>
             <TextView android:id="@+id/rbNoteText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="13sp" android:layout_marginTop="4dp" />
+            <TextView style="@style/RouteSectionLabel" android:text="ВКЛЮЧЁННЫЕ ОСИ (ПОЕЗД ОТ 350 ОСЕЙ)" android:layout_marginTop="14dp" />
+            <TextView android:id="@+id/rbLongTrainText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="15sp" android:lineSpacingExtra="4dp" />
+            <TextView android:id="@+id/rbLongTrainWarning" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:textStyle="bold" android:layout_marginTop="4dp" android:visibility="gone" />
             <TextView style="@style/RouteSectionLabel" android:text="ТРЕБУЕМОЕ НАЖАТИЕ" android:layout_marginTop="14dp" />
             <LinearLayout android:id="@+id/rbRequiredContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
             <TextView style="@style/RouteSectionLabel" android:text="ПЛОТНОСТЬ ПОЕЗДА, СЕК." android:layout_marginTop="14dp" />

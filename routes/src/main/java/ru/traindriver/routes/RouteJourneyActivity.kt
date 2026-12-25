@@ -34,12 +34,16 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         val stationText: TextView,
         val note: EditText,
         val warning: EditText,
+        val offRoute: View,
+        val offRouteArrival: TimeField,
+        val offRouteDeparture: TimeField,
         var sideTrack: Boolean
     ) {
         fun stop() = Stop(
             place = place.text.toString().trim(), arrival = arrival.value, departure = departure.value,
             warning = warning.text.toString(),
-            sideTrack = sideTrack, note = note.text.toString().trim()
+            sideTrack = sideTrack, note = note.text.toString().trim(),
+            offRouteArrival = offRouteArrival.value, offRouteDeparture = offRouteDeparture.value
         )
     }
 
@@ -82,7 +86,23 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         val idleText = root.findViewById<TextView>(R.id.stopIdleText)
         val warning = root.findViewById<EditText>(R.id.stopWarning).apply { setText(saved.warning) }
         val note = root.findViewById<EditText>(R.id.stopNote).apply { setText(saved.note) }
-        val row = StopRow(root, place, arrival, departure, idleText, root.findViewById(R.id.stopStationText), note, warning, saved.sideTrack)
+        val row = StopRow(
+            root, place, arrival, departure, idleText, root.findViewById(R.id.stopStationText), note, warning,
+            root.findViewById(R.id.stopOffRouteRow),
+            TimeField(root, R.id.stopOffArrivalHour, R.id.stopOffArrivalMinute).apply { value = saved.offRouteArrival },
+            TimeField(root, R.id.stopOffDepartureHour, R.id.stopOffDepartureMinute).apply { value = saved.offRouteDeparture },
+            saved.sideTrack
+        )
+        val offRouteButton = root.findViewById<Button>(R.id.stopOffRouteButton)
+        fun showOffRoute(show: Boolean) {
+            row.offRoute.visibility = if (show) View.VISIBLE else View.GONE
+            offRouteButton.visibility = if (show) View.GONE else View.VISIBLE
+        }
+        showOffRoute(saved.offRouteArrival.isNotBlank() || saved.offRouteDeparture.isNotBlank())
+        offRouteButton.setOnClickListener {
+            showOffRoute(true)
+            rebindKeypad()
+        }
         place.doAfterTextChanged { refreshStations() }
         root.findViewById<Button>(R.id.stopStationButton).setOnClickListener {
             root.rootView.findFocus()?.clearFocus()
@@ -145,7 +165,10 @@ class RouteJourneyActivity : KeypadEntryActivity() {
     }
 
     private fun rebindKeypad() {
-        val specs = stopRows.flatMap { row -> row.arrival.specs() + row.departure.specs() }
+        val specs = stopRows.flatMap { row ->
+            row.arrival.specs() + row.departure.specs() +
+                if (row.offRoute.visibility == View.VISIBLE) row.offRouteArrival.specs() + row.offRouteDeparture.specs() else emptyList()
+        }
         bindKeypad(specs)
     }
 
