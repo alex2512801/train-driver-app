@@ -2,6 +2,7 @@ package ru.traindriver.routes
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
@@ -29,7 +30,7 @@ class RouteManeuversActivity : KeypadEntryActivity() {
         fun move() = ManeuverMove(from.text.toString().trim(), kind, to.text.toString().trim())
     }
 
-    private class Row(val station: StationButton, val start: TimeField, val end: TimeField, val total: TextView, val movesContainer: LinearLayout) {
+    private class Row(val station: StationButton, val start: TimeField, val end: TimeField, val total: TextView, val route: TextView, val movesContainer: LinearLayout) {
         val moves = mutableListOf<MoveRow>()
 
         fun maneuver() = Maneuver(start.value, end.value, station.value, moves.map { it.move() }.filter { !it.isBlank() })
@@ -62,6 +63,7 @@ class RouteManeuversActivity : KeypadEntryActivity() {
             TimeField(root, R.id.manStartHour, R.id.manStartMinute).apply { value = saved.start },
             TimeField(root, R.id.manEndHour, R.id.manEndMinute).apply { value = saved.end },
             root.findViewById(R.id.manTotalText),
+            root.findViewById(R.id.manRouteText),
             root.findViewById(R.id.manMovesContainer)
         )
         for (field in listOf(row.start.hour, row.start.minute, row.end.hour, row.end.minute)) field.doAfterTextChanged { refreshTotals() }
@@ -86,7 +88,10 @@ class RouteManeuversActivity : KeypadEntryActivity() {
         move.kind = saved.kind.ifBlank { ManeuverMove.KINDS.first() }
         move.from.setText(saved.from)
         move.to.setText(saved.to)
-        for (field in listOf(move.from, move.to)) field.showSoftInputOnFocus = false
+        for (field in listOf(move.from, move.to)) {
+            field.showSoftInputOnFocus = false
+            field.doAfterTextChanged { refreshRoute(row) }
+        }
         move.kindButton.setOnClickListener {
             AlertDialog.Builder(this).setTitle("Куда следуем")
                 .setItems(arrayOf("за сигнал", "до сигнала", "на путь")) { _, which ->
@@ -124,9 +129,17 @@ class RouteManeuversActivity : KeypadEntryActivity() {
         root.findViewById<Button>(R.id.mmRemoveButton).setOnClickListener {
             row.movesContainer.removeView(root)
             row.moves.remove(move)
+            refreshRoute(row)
         }
         row.moves.add(move)
+        refreshRoute(row)
         return move
+    }
+
+    /** Маршрут одной строкой — таким он попадёт в распечатку. */
+    private fun refreshRoute(row: Row) {
+        row.route.text = row.maneuver().routes().joinToString("\n")
+        row.route.visibility = if (row.route.text.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun refreshRows() {

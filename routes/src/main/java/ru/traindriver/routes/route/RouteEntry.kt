@@ -99,9 +99,6 @@ data class IssuedDocument(val dateMillis: Long, val time: String = "", val stati
 data class ManeuverMove(val from: String = "", val kind: String = KINDS.first(), val to: String = "") {
     fun isBlank(): Boolean = from.isBlank() && to.isBlank()
 
-    /** Как в маршрутном листе: "114 путь → М146"; "за" там не пишут, "до" меняет смысл и остаётся. */
-    fun label(): String = listOf(from, if (to.isBlank()) "" else "→ ${if (kind == "до") "до " else ""}$to").filter { it.isNotBlank() }.joinToString(" ")
-
     companion object {
         val KINDS = listOf("за", "до", "на")
     }
@@ -110,6 +107,23 @@ data class ManeuverMove(val from: String = "", val kind: String = KINDS.first(),
 /** Маневровая работа на одной станции; за поездку их может быть несколько. */
 data class Maneuver(val start: String = "", val end: String = "", val station: String = "", val moves: List<ManeuverMove> = emptyList()) {
     fun minutes(): Int? = WorkTime.between(start, end)
+
+    /** Полурейсы подряд — один маршрут: "М273 → М275 → М137 → НМБ". Новый маршрут начинается,
+     *  только если полурейс начат не там, где закончился предыдущий. */
+    fun routes(): List<String> {
+        val routes = mutableListOf<MutableList<String>>()
+        for (move in moves.filter { !it.isBlank() }) {
+            val from = move.from.trim()
+            val points = routes.lastOrNull()?.takeIf { from.isEmpty() || from == it.last() }
+                ?: mutableListOf<String>().also { routes.add(it) }
+            for (point in listOf(from, move.to.trim())) if (point.isNotEmpty() && point != points.lastOrNull()) points.add(point)
+        }
+        return routes.map { it.joinToString(ARROW) }
+    }
+
+    companion object {
+        const val ARROW = " → "
+    }
 }
 
 /** Автоведение на одном маршруте: сколько всего проехали и сколько из них в автоведении, км. */
@@ -473,13 +487,14 @@ data class RouteEntry(
         return blocks.filter { it.isNotBlank() }.joinToString("\n")
     }
 
-    /** Строки следования для таблицы: каждый полурейс — своя строка "ман. 114 путь-М146". */
+    /** Строки следования для таблицы: каждый маршрут манёвров — своя строка "ман. 114 путь-М146".
+     *  Таблица сама меняет на стрелку только первый дефис, поэтому дальше стрелки стоят сразу. */
     fun journeyRows(): List<Stop> {
         val blocks = stops.filter { it != Stop() }.map { listOf(it) }.toMutableList()
         val withStops = copy(stops = blocks.flatten())
         for (m in maneuvers.reversed()) {
-            blocks.add(withStops.maneuverPosition(m), m.moves.map { move ->
-                Stop(place = m.station, note = "ман. " + move.label().replace(" → ", "-"))
+            blocks.add(withStops.maneuverPosition(m), m.routes().map { route ->
+                Stop(place = m.station, note = "ман. " + route.replaceFirst(Maneuver.ARROW, "-"))
             })
         }
         return blocks.flatten()
@@ -500,7 +515,7 @@ data class RouteEntry(
     }
 
     private fun printManeuver(m: Maneuver): String =
-        (listOf("ман. раб." + if (m.station.isBlank()) "" else " ст. ${m.station}") + m.moves.map { it.label() }).joinToString("\n")
+        (listOf("ман. раб." + if (m.station.isBlank()) "" else " ст. ${m.station}") + m.routes()).joinToString("\n")
 
     /** Перед какой остановкой записать манёвры: по времени начала, а без него — сразу после
      *  последней стоянки на той же станции. */

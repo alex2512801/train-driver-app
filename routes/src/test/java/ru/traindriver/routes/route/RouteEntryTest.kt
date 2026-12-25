@@ -140,7 +140,7 @@ class RouteEntryTest {
         assertEquals(
             """
             ман. раб. ст. Чита 1
-            1 путь → до М2
+            1 путь → М2
             ст. Чита 1 2А путь
             14:24
             6234 км 16:04 - 16:46 (0:42)
@@ -151,8 +151,7 @@ class RouteEntryTest {
             ст. Карымская 114 путь
             0:03
             ман. раб. ст. Карымская
-            114 путь → М146
-            М146 → 2 путь
+            114 путь → М146 → 2 путь
             """.trimIndent(), e.stopsLog()
         )
     }
@@ -248,5 +247,17 @@ class RouteEntryTest {
         assertTrue(EnergyMeter("100", "99").isWrong)
         assertEquals("", EnergyCheck.note(EnergyMeter("100", ""), true))
         assertEquals("сожгли 0,05", EnergyCheck.note(EnergyMeter("9999999995", "10000000000"), true))
+    }
+
+    @Test
+    fun maneuverMovesMakeOneRoute() {
+        fun routes(vararg moves: ManeuverMove) = Maneuver(moves = moves.toList()).routes()
+        val first = ManeuverMove("М273", "за", "М275")
+        assertEquals(listOf("М273 → М275 → М137 → НМБ"), routes(first, ManeuverMove("М275 ", "за", "М137"), ManeuverMove("М137", "до", "НМБ")))
+        assertEquals(listOf("М273 → М275 → М137"), routes(first, ManeuverMove("", "за", "М137")))
+        assertEquals(listOf("М273 → М275", "5 путь → М1"), routes(first, ManeuverMove("5 путь", "за", "М1")))
+        assertEquals(listOf("М273 → М275 → М273"), routes(first, ManeuverMove("М275", "за", "М273")))
+        assertEquals(listOf("114 путь"), routes(ManeuverMove("114 путь")))
+        assertEquals(emptyList<String>(), routes(ManeuverMove()))
     }
 }

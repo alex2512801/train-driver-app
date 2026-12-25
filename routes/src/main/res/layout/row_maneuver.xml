@@ -23,6 +23,7 @@
         <EditText android:id="@+id/manEndMinute" style="@style/RestrictionDigitBox" android:layout_width="46dp" android:textSize="16sp" android:inputType="number" android:maxLength="2" />
     </LinearLayout>
     <TextView android:id="@+id/manTotalText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="15sp" android:layout_marginTop="6dp" android:layout_marginBottom="8dp" />
+    <TextView android:id="@+id/manRouteText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:layout_marginBottom="8dp" android:visibility="gone" />
     <LinearLayout android:id="@+id/manMovesContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
     <Button android:id="@+id/manAddMoveButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="+ Добавить полурейс" />
 </LinearLayout>

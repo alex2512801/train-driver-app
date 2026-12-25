@@ -102,8 +102,7 @@ class RouteWorkbookTest {
         assertEquals(number(16 / 24.0), cells["B31"])
         assertEquals(number(0.75), cells["L31"])
         assertEquals(CellValue.Empty, cells["M31"])
-        assertEquals(CellValue.Text("ман. 114 путь-М146"), cells["G33"])
-        assertEquals(CellValue.Text("ман. М146-до М2"), cells["G34"])
-        assertEquals(CellValue.Empty, cells["A35"])
+        assertEquals(CellValue.Text("ман. 114 путь-М146 → М2"), cells["G33"])
+        assertEquals(CellValue.Empty, cells["A34"])
     }
 }
