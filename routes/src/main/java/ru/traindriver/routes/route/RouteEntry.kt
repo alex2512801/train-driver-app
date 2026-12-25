@@ -524,7 +524,7 @@ data class RouteEntry(
 
     /** Перед какой остановкой записать манёвры: по времени начала, а без него — сразу после
      *  последней стоянки на той же станции. */
-    private fun maneuverPosition(m: Maneuver): Int {
+    internal fun maneuverPosition(m: Maneuver): Int {
         val origin = stops.firstNotNullOfOrNull { it.arrival.ifBlank { it.departure }.ifBlank { null } }
         val start = origin?.let { offset(it, m.start) }
         val previous = if (start != null) {

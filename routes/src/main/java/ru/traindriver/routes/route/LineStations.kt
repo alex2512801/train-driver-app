@@ -47,13 +47,16 @@ object LineStations {
         return starts + others.filter { normalize(it).contains(wanted) }
     }
 
+    /** Стоит до таблиц: он нужен уже при их создании, в [normalize]. */
+    private val ENTRY_SIGNAL = Regex("^вх[. ]\\s*", RegexOption.IGNORE_CASE)
+
     private val KM_BY_NAME = (MAIN + SOUTH + EAST).associate { (name, km) -> normalize(name) to km }
     private val SOUTH_NAMES = SOUTH.map { normalize(it.first) }.toSet()
     private val EAST_NAMES = EAST.map { normalize(it.first) }.toSet()
 
     /** В списках станций приложения те же станции записаны немного иначе. */
     private fun normalize(name: String): String {
-        val plain = name.trim().lowercase().removePrefix(ENTRY_SIGNAL).trim().replace('ё', 'е')
+        val plain = name.trim().lowercase().replace(ENTRY_SIGNAL, "").trim().replace('ё', 'е')
             .replace("разъезд №", "раз-д ").replace(Regex("^чита-"), "чита ")
         return when (plain) {
             "петровский завод" -> "п-завод"
@@ -61,6 +64,8 @@ object LineStations {
             else -> plain
         }
     }
+
+    fun isSame(one: String, other: String): Boolean = one.isNotBlank() && normalize(one) == normalize(other)
 
     /** Километр станции или число, если вместо станции вписан сам километр. */
     fun kmOf(place: String): Int? = place.trim().toIntOrNull() ?: KM_BY_NAME[normalize(place)]
@@ -77,14 +82,21 @@ object LineStations {
         else -> null
     }
 
-    private const val ENTRY_SIGNAL = "вх."
+    fun isEntrySignal(place: String): Boolean = ENTRY_SIGNAL.containsMatchIn(place.trim())
 
-    fun isEntrySignal(place: String): Boolean = place.trim().startsWith(ENTRY_SIGNAL, ignoreCase = true)
+    /** Перегон "Новая-Маккавеево" — две его станции; у самих станций дефис тоже бывает. */
+    fun section(place: String): Pair<String, String>? {
+        if (kmOf(place) != null) return null
+        val text = place.trim()
+        return text.indices.filter { text[it] == '-' }.map { text.take(it).trim() to text.drop(it + 1).trim() }
+            .find { (one, other) -> one.toIntOrNull() == null && other.toIntOrNull() == null && kmOf(one) != null && kmOf(other) != null }
+    }
 
     /** К какой станции относится стоянка — предыдущая по ходу: для километра и для стоянки у
-     *  входного светофора. Для стоянки на самой станции null. */
+     *  входного светофора или на перегоне. Для стоянки на самой станции null. */
     fun previousStation(place: String, even: Boolean, branch: String?): String? {
         place.trim().toIntOrNull()?.let { return stationBehind(it, even, branch) }
+        section(place)?.let { (one, other) -> return if ((kmOf(one)!! < kmOf(other)!!) == even) one else other }
         if (!isEntrySignal(place)) return null
         val km = kmOf(place) ?: return null
         return stationBehind(if (even) km - 1 else km, even, branchOf(place) ?: branch)
