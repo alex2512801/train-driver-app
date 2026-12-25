@@ -105,4 +105,14 @@ class RouteWorkbookTest {
         assertEquals(CellValue.Text("ман. 114 путь-М146 → М2"), cells["G33"])
         assertEquals(CellValue.Empty, cells["A34"])
     }
+
+    @Test
+    fun documentCommentGoesToNotesOnce() {
+        val day = 1_788_220_800_000
+        val e = RouteEntry(id = 1, dateMillis = day, brakeCertificates = listOf(IssuedDocument(day, "02:18", "Хилок", "отцепка", weight = "5000")))
+        val note = "ВУ-45 01.09.2026 02:18 Хилок вес 5000 отцепка"
+        fun count(e: RouteEntry) = RouteWorkbook.cells(e).values.count { it is CellValue.Text && note in it.value }
+        assertEquals(1, count(e))
+        assertEquals(1, count(e.copy(notes = note)))
+    }
 }

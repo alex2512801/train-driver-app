@@ -47,6 +47,10 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
         RouteDraftStore.update(this, collect(draft))
     }
 
+    /** Поля заполняются из черновика, а не из памяти Android: у одинаковых строк (документы, станции)
+     *  одинаковые id, и он вписал бы во все строки значения последней. */
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) = Unit
+
     private var allSpecs: List<InputSpec> = emptyList()
     private var active: InputSpec? = null
     /** На поле только что перешли, и в нём уже что-то есть: первая цифра заменит это целиком. */

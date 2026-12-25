@@ -11,8 +11,8 @@ android {
         applicationId = "ru.traindriver.routes"
         minSdk = 26
         targetSdk = 34
-        versionCode = 22
-        versionName = "1.12"
+        versionCode = 23
+        versionName = "1.13"
     }
 
     // Тот же приём, что в app/build.gradle.kts (см. комментарий там) — один закоммиченный

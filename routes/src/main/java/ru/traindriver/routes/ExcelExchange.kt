@@ -82,11 +82,11 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
         }
         val existing = RouteWorkbookReader.byKey(RoutesStore.loadAll(activity))
         val added = found.routes.filterKeys { it !in existing }.values.toList()
-        val replaced = found.routes.mapNotNull { (key, route) -> existing[key]?.let { route.copy(id = it.id) } }
+        val replaced = found.routes.mapNotNull { (key, route) -> existing[key]?.let { route.copy(id = it.id).keepingFilesOf(it) } }
         val days = found.routes.values.map { it.dateMillis }
         val format = MoscowTime.format("dd.MM.yyyy")
         val text = mutableListOf("Найдено поездок: ${found.routes.size}, с ${format.format(days.min())} по ${format.format(days.max())}.")
-        if (replaced.isNotEmpty()) text.add("Уже есть в программе (те же дата и явка): ${replaced.size}. Если заменить, в них останется только то, что записано в таблице.")
+        if (replaced.isNotEmpty()) text.add("Уже есть в программе (те же дата и явка): ${replaced.size}. Если заменить, в них останется только то, что записано в таблице, и документы со снимками.")
         if (problems.isNotEmpty()) text.add(problems)
         val dialog = AlertDialog.Builder(activity).setTitle("Загрузить из Excel").setMessage(text.joinToString("\n\n")).setNegativeButton("Отмена", null)
         if (replaced.isEmpty()) dialog.setPositiveButton("Загрузить") { _, _ -> save(added) } else {

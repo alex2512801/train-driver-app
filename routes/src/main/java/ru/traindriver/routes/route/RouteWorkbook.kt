@@ -39,7 +39,14 @@ object RouteWorkbook {
     }
 
     private fun documentNote(name: String, d: IssuedDocument): String =
-        listOf(name, MoscowTime.format("dd.MM.yyyy").format(d.dateMillis), d.time, d.station, d.text.replace('\n', ' ')).filter { it.isNotBlank() }.joinToString(" ")
+        listOf(name, MoscowTime.format("dd.MM.yyyy").format(d.dateMillis), d.time, d.station, documentDetails(d)).filter { it.isNotBlank() }.joinToString(" ")
+
+    /** То, для чего на листе нет ячеек. */
+    private fun documentDetails(d: IssuedDocument): String = listOf(
+        d.trainNumber.ifNotBlank { "поезд №$it" }, d.weight.ifNotBlank { "вес $it" }, d.axles.ifNotBlank { "осей $it" }, d.text.trim().replace('\n', ' ')
+    ).filter { it.isNotBlank() }.joinToString(" ")
+
+    private fun String.ifNotBlank(label: (String) -> String) = if (isBlank()) "" else label(this)
 
     /** Все ячейки для ввода на листе; у пустого листа ([e] == null) они очищаются. */
     fun cells(e: RouteEntry?): Map<String, CellValue> {
@@ -131,6 +138,7 @@ object RouteWorkbook {
             fill(list, columns.size, { documentNote(name, it) }) { i, d ->
                 put("${columns[i]}17", CellValue.Number(excelDate(d.dateMillis)))
                 time("${columns[i]}18", d.time); text("${columns[i]}19", d.station)
+                if (documentDetails(d).isNotEmpty()) notes.add(documentNote(name, d))
             }
         documents(e.brakeCertificates, listOf("AB", "AD"), "ВУ-45")
         documents(e.warningForms, listOf("AC", "AE"), "ДУ-61")
@@ -152,6 +160,8 @@ object RouteWorkbook {
             if (stop.sideTrack) text("K$row", "да")
         }
 
+        // После загрузки из Excel то же самое уже может стоять в примечаниях.
+        notes.removeAll { it in e.notes }
         e.notes.lines().filterTo(notes) { it.isNotBlank() }
         e.dokDecoding.lines().filterTo(notes) { it.isNotBlank() }
         val orders = e.orders.take(ORDERS.last - ORDERS.first + 1)

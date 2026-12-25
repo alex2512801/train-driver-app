@@ -7,6 +7,7 @@ import android.widget.Button
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import ru.traindriver.routes.route.RouteDraftStore
+import kotlin.concurrent.thread
 
 /**
  * Стартовый экран приложения "Маршруты" — машинист попросил разделить его с "Ведением поезда"
@@ -21,6 +22,9 @@ class RoutesLauncherActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_routes_launcher)
         hideSystemUi()
+
+        val context = applicationContext
+        thread { runCatching { DocumentFiles.deleteUnused(context) } }
 
         findViewById<Button>(R.id.rlNewRouteButton).setOnClickListener { openNewRoute() }
         findViewById<Button>(R.id.rlRoutesButton).setOnClickListener {

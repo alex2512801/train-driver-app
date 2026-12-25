@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- То же для Android 12 и новее; при переносе на новый телефон снимки переходят вместе со всем. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="documents/" />
+    </cloud-backup>
+</data-extraction-rules>

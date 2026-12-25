@@ -92,8 +92,12 @@ data class Stop(
 }
 
 /** Документ в расшифровку — ВУ-45, ДУ-61, рапорт или произвольный: когда и где выдан.
- *  [text] бывает только у рапорта и произвольного. */
-data class IssuedDocument(val dateMillis: Long, val time: String = "", val station: String = "", val text: String = "")
+ *  [text] — комментарий. [trainNumber], [weight], [axles] заполнены, только если в документе не то,
+ *  что в разделе 1. [files] — имена вложенных снимков и файлов, см. DocumentFiles. */
+data class IssuedDocument(
+    val dateMillis: Long, val time: String = "", val station: String = "", val text: String = "",
+    val trainNumber: String = "", val weight: String = "", val axles: String = "", val files: List<String> = emptyList()
+)
 
 /** Один полурейс манёвров: "114 путь → за М146". [kind] — за сигнал, до сигнала или на путь. */
 data class ManeuverMove(val from: String = "", val kind: String = KINDS.first(), val to: String = "") {
@@ -543,6 +547,23 @@ data class RouteEntry(
         return if (rounded == Math.floor(rounded)) rounded.toInt().toString() else rounded.toString()
     }
 
+    val documents: List<IssuedDocument> get() = brakeCertificates + warningForms + reports + otherDocuments
+
+    /** Поездка, загруженная из Excel вместо [old]: снимков в таблице нет, поэтому документы со
+     *  снимками остаются прежними. */
+    fun keepingFilesOf(old: RouteEntry): RouteEntry {
+        val day = MoscowTime.format("yyyyMMdd")
+        fun key(d: IssuedDocument) = "${day.format(d.dateMillis)} ${d.time} ${d.station}"
+        fun merge(new: List<IssuedDocument>, before: List<IssuedDocument>): List<IssuedDocument> {
+            val left = before.filter { it.files.isNotEmpty() }.toMutableList()
+            return new.map { d -> left.firstOrNull { key(it) == key(d) }?.also { left.remove(it) } ?: d } + left
+        }
+        return copy(
+            brakeCertificates = merge(brakeCertificates, old.brakeCertificates), warningForms = merge(warningForms, old.warningForms),
+            reports = merge(reports, old.reports), otherDocuments = merge(otherDocuments, old.otherDocuments)
+        )
+    }
+
     /** Короткая строка для строки списка в RoutesActivity. */
     fun summary(): String {
         val ride = passengerTrips.firstOrNull()
@@ -683,12 +704,19 @@ object RoutesStore {
 
     private fun documentsToJson(list: List<IssuedDocument>): JSONArray {
         val array = JSONArray()
-        for (d in list) array.put(JSONObject().put("dateMillis", d.dateMillis).put("time", d.time).put("station", d.station).put("text", d.text))
+        for (d in list) array.put(JSONObject().put("dateMillis", d.dateMillis).put("time", d.time).put("station", d.station).put("text", d.text)
+            .put("trainNumber", d.trainNumber).put("weight", d.weight).put("axles", d.axles).put("files", JSONArray(d.files)))
         return array
     }
 
     private fun documentsFromJson(array: JSONArray?): List<IssuedDocument> = List(array?.length() ?: 0) {
-        array!!.getJSONObject(it).let { d -> IssuedDocument(d.optLong("dateMillis"), d.optString("time"), d.optString("station"), d.optString("text")) }
+        array!!.getJSONObject(it).let { d ->
+            val files = d.optJSONArray("files")
+            IssuedDocument(
+                d.optLong("dateMillis"), d.optString("time"), d.optString("station"), d.optString("text"),
+                d.optString("trainNumber"), d.optString("weight"), d.optString("axles"), List(files?.length() ?: 0) { i -> files!!.getString(i) }
+            )
+        }
     }
 
     private fun stopToJson(s: Stop): JSONObject = JSONObject().apply {

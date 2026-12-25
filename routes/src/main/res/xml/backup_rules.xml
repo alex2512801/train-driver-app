@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Копия в Google ограничена 25 МБ: со снимками документов перестали бы сохраняться и сами маршруты. -->
+<full-backup-content>
+    <exclude domain="file" path="documents/" />
+</full-backup-content>
