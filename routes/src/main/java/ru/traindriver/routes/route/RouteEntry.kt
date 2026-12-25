@@ -91,8 +91,9 @@ data class Stop(
     fun idleMinutes(): Int? = WorkTime.between(arrival, departure)
 }
 
-/** Документ в расшифровку — справка ВУ-45 или предупреждение ДУ-61: когда и где выдан. */
-data class IssuedDocument(val dateMillis: Long, val time: String = "", val station: String = "")
+/** Документ в расшифровку — ВУ-45, ДУ-61, рапорт или произвольный: когда и где выдан.
+ *  [text] бывает только у рапорта и произвольного. */
+data class IssuedDocument(val dateMillis: Long, val time: String = "", val station: String = "", val text: String = "")
 
 /** Один полурейс манёвров: "114 путь → за М146". [kind] — за сигнал, до сигнала или на путь. */
 data class ManeuverMove(val from: String = "", val kind: String = KINDS.first(), val to: String = "") {
@@ -198,7 +199,7 @@ object BrakeShoeCategories {
  * по разделам, у каждого свой экран (кнопки на RouteEntryActivity), а черновик на всех один —
  * RouteDraftStore: 1 общие данные, 2 электроэнергия, 3 следование пассажиром, 4 информация о
  * следовании, 5 приказы, 6 двойная тяга и толкач, 7 маневровая работа, 8 справка ВУ-45,
- * 9 доки в расшифровку; ещё ограничения скорости и пробы тормозов.
+ * 9 документы в расшифровку; ещё ограничения скорости и пробы тормозов.
  *
  * Время хранится строкой "ЧЧ:ММ" (или "", если машинист это поле ещё не заполнил).
  */
@@ -274,9 +275,12 @@ data class RouteEntry(
     /** Процент, вписанный руками в прежних версиях; теперь он считается по [autopilotTrips]. */
     val autopilotPercent: String = "",
     val autopilotTrips: List<AutopilotTrip> = emptyList(),
-    /** Доки в расшифровку: справки ВУ-45, предупреждения ДУ-61 и примечание к ним. */
+    /** Документы в расшифровку: справки ВУ-45, предупреждения ДУ-61, рапорты и произвольные. */
     val brakeCertificates: List<IssuedDocument> = emptyList(),
     val warningForms: List<IssuedDocument> = emptyList(),
+    val reports: List<IssuedDocument> = emptyList(),
+    val otherDocuments: List<IssuedDocument> = emptyList(),
+    /** Общее примечание из прежних версий; теперь текст пишется в самом документе. */
     val dokDecoding: String = ""
 ) {
     companion object {
@@ -641,12 +645,12 @@ object RoutesStore {
 
     private fun documentsToJson(list: List<IssuedDocument>): JSONArray {
         val array = JSONArray()
-        for (d in list) array.put(JSONObject().put("dateMillis", d.dateMillis).put("time", d.time).put("station", d.station))
+        for (d in list) array.put(JSONObject().put("dateMillis", d.dateMillis).put("time", d.time).put("station", d.station).put("text", d.text))
         return array
     }
 
     private fun documentsFromJson(array: JSONArray?): List<IssuedDocument> = List(array?.length() ?: 0) {
-        array!!.getJSONObject(it).let { d -> IssuedDocument(d.optLong("dateMillis"), d.optString("time"), d.optString("station")) }
+        array!!.getJSONObject(it).let { d -> IssuedDocument(d.optLong("dateMillis"), d.optString("time"), d.optString("station"), d.optString("text")) }
     }
 
     private fun stopToJson(s: Stop): JSONObject = JSONObject().apply {
@@ -817,6 +821,8 @@ object RoutesStore {
         put("dokDecoding", e.dokDecoding)
         put("brakeCertificates", documentsToJson(e.brakeCertificates))
         put("warningForms", documentsToJson(e.warningForms))
+        put("reports", documentsToJson(e.reports))
+        put("otherDocuments", documentsToJson(e.otherDocuments))
     }
 
     internal fun fromJson(o: JSONObject): RouteEntry {
@@ -906,7 +912,9 @@ object RoutesStore {
             },
             dokDecoding = o.optString("dokDecoding"),
             brakeCertificates = documentsFromJson(o.optJSONArray("brakeCertificates")),
-            warningForms = documentsFromJson(o.optJSONArray("warningForms"))
+            warningForms = documentsFromJson(o.optJSONArray("warningForms")),
+            reports = documentsFromJson(o.optJSONArray("reports")),
+            otherDocuments = documentsFromJson(o.optJSONArray("otherDocuments"))
         )
     }
 }

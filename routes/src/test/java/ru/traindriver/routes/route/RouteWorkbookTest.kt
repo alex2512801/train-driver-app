@@ -79,7 +79,7 @@ class RouteWorkbookTest {
         val cells = RouteWorkbook.cells(
             RouteEntry(
                 id = 1, dateMillis = MoscowTime.withDate(1_766_000_000_000, 2026, 8, 1), yavka = "12:00", temperatureC = "-30", fromStation = "Чита 1", toStation = "6386", branch = "Юг",
-                locoNumber = "1614/1743", regenMetersOk = false, notes = "без РТ", tractionMeters = List(5) { EnergyMeter("1$it", "2$it") },
+                locoNumber = "1614/1743", regenMetersOk = false, notes = "без РТ", reports = listOf(IssuedDocument(MoscowTime.withDate(1_766_000_000_000, 2026, 8, 1), "14:00", "Чита 1", "первая\nвторая")), tractionMeters = List(5) { EnergyMeter("1$it", "2$it") },
                 orders = listOf(OrderItem("5", "проезд", listOf("Первый", "Второй"))),
                 stops = listOf(Stop("Чита 1", "", "14:24", sideTrack = true, note = "2А путь"), Stop("6234", "16:00", "17:00", offRouteArrival = "18:00"), Stop("Карымская", "20:03")),
                 maneuvers = listOf(Maneuver("20:10", "20:24", "Карымская", listOf(ManeuverMove("114 путь", "за", "М146"), ManeuverMove("М146", "до", "М2"))))
@@ -95,7 +95,8 @@ class RouteWorkbookTest {
         assertEquals(CellValue.Text("нет"), cells["H27"])
         assertEquals(CellValue.Text("Первый Второй"), cells["I16"])
         assertEquals(CellValue.Text("тяга: принято 14, сдано 24"), cells["I17"])
-        assertEquals(CellValue.Text("без РТ"), cells["I18"])
+        assertEquals(CellValue.Text("рапорт 01.09.2026 14:00 Чита 1 первая вторая"), cells["I18"])
+        assertEquals(CellValue.Text("без РТ"), cells["I19"])
         assertEquals(CellValue.Text("да"), cells["K30"])
         assertEquals(number(6234.0), cells["A31"])
         assertEquals(number(16 / 24.0), cells["B31"])

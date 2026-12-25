@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Раздел 9 "Доки в расшифровку" (RouteDocumentsActivity). -->
+<!-- Раздел 9 "Документы в расшифровку" (RouteDocumentsActivity). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -15,7 +15,7 @@
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        android:text="9. Доки в расшифровку"
+        android:text="9. Документы в расшифровку"
         android:textColor="#FFFFFF"
         android:textSize="16sp"
         android:textStyle="bold" />
@@ -30,14 +30,11 @@
             android:orientation="vertical"
             android:padding="12dp">
 
-            <TextView style="@style/RouteSectionLabel" android:text="СПРАВКА ВУ-45" android:layout_marginTop="0dp" />
-            <LinearLayout android:id="@+id/rdCertificates" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
-            <Button android:id="@+id/rdAddCertificate" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="+ Добавить справку" />
-            <TextView android:id="@+id/rdTrainText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="15sp" android:lineSpacingExtra="3dp" android:layout_marginTop="8dp" />
-            <TextView style="@style/RouteSectionLabel" android:text="ПРЕДУПРЕЖДЕНИЕ ДУ-61" android:layout_marginTop="16dp" />
-            <LinearLayout android:id="@+id/rdWarnings" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
-            <Button android:id="@+id/rdAddWarning" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="+ Добавить предупреждение" />
-            <TextView style="@style/RouteSectionLabel" android:text="ПРИМЕЧАНИЕ" android:layout_marginTop="16dp" />
+            <TextView android:id="@+id/rdEmptyText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Документов пока нет" android:textColor="#CCCCCC" android:textSize="15sp" android:layout_marginBottom="8dp" />
+            <LinearLayout android:id="@+id/rdDocuments" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <Button android:id="@+id/rdAddButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:minHeight="52dp" android:text="+ Добавить документ" />
+            <!-- Примечание прежних версий: видно, только если оно уже было записано. -->
+            <TextView android:id="@+id/rdNoteLabel" style="@style/RouteSectionLabel" android:text="ПРИМЕЧАНИЕ" android:layout_marginTop="16dp" />
             <EditText android:id="@+id/rdNoteInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_header_toggle" android:padding="8dp" android:textColor="#FFFFFF" android:textSize="15sp" android:inputType="textMultiLine|textCapSentences" />
 
         </LinearLayout>

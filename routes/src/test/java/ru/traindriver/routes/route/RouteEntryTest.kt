@@ -209,6 +209,7 @@ class RouteEntryTest {
             orders = listOf(OrderItem("5", "проезд", listOf("Первый", "Второй"))),
             brakeTests = listOf(BrakeTest("6290", "7", "60")), assistantBadge = "123", autopilotTrips = listOf(AutopilotTrip("96", "79"), AutopilotTrip("49", "")), dokDecoding = "д",
             brakeCertificates = listOf(IssuedDocument(1_788_220_800_000, "02:18", "Хилок")), warningForms = listOf(IssuedDocument(1_788_220_800_000, "13:19", "Чита 1")),
+            reports = listOf(IssuedDocument(1_788_220_800_000, "14:00", "Чита 1", "текст")), otherDocuments = listOf(IssuedDocument(1_788_220_800_000, text = "другое")),
             notes = "без РТ", maneuvers = listOf(Maneuver("01:05", "01:10", "Хилок", listOf(ManeuverMove("114 путь", "за", "М146"), ManeuverMove("М146", "на", "2 путь")))),
             passengerTrips = listOf(PassengerTrip("1", "08:00", "12:30", RouteEntry.VEHICLE_CAR, "70", "09:00", "12:00", "Хилок", "Чита 1"))
         )

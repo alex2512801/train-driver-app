@@ -33,6 +33,9 @@ object RouteWorkbook {
         template.write(out, changes, recalculated = setOf("Итог"), removed = (used + 1..count).map { "$it" }.toSet())
     }
 
+    private fun documentNote(name: String, d: IssuedDocument): String =
+        listOf(name, MoscowTime.format("dd.MM.yyyy").format(d.dateMillis), d.time, d.station, d.text.replace('\n', ' ')).filter { it.isNotBlank() }.joinToString(" ")
+
     /** Все ячейки для ввода на листе; у пустого листа ([e] == null) они очищаются. */
     fun cells(e: RouteEntry?): Map<String, CellValue> {
         val cells = blankCells()
@@ -120,12 +123,14 @@ object RouteWorkbook {
             text("${column}34", test.km); text("${column}35", test.pk); text("${column}36", test.speed)
         }
         fun documents(list: List<IssuedDocument>, columns: List<String>, name: String) =
-            fill(list, columns.size, { "$name ${MoscowTime.format("dd.MM.yyyy").format(it.dateMillis)} ${it.time} ${it.station}" }) { i, d ->
+            fill(list, columns.size, { documentNote(name, it) }) { i, d ->
                 put("${columns[i]}17", CellValue.Number(excelDate(d.dateMillis)))
                 time("${columns[i]}18", d.time); text("${columns[i]}19", d.station)
             }
         documents(e.brakeCertificates, listOf("AB", "AD"), "ВУ-45")
         documents(e.warningForms, listOf("AC", "AE"), "ДУ-61")
+        documents(e.reports, emptyList(), "рапорт")
+        documents(e.otherDocuments, emptyList(), "документ")
 
         fill(e.speedRestrictions, RESTRICTIONS_TO - RESTRICTIONS_FROM + 1, { "ограничение ${it.place} ${it.speed}" }) { i, r ->
             text("S${RESTRICTIONS_FROM + i}", r.place); text("U${RESTRICTIONS_FROM + i}", r.speed)
