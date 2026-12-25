@@ -52,6 +52,17 @@ class EmmReportTest {
     }
 
     @Test
+    fun railwayInFull() {
+        fun depot(text: String) = section(trip.copy(depotAssignment = text), "ЭЛЕКТРОВОЗ").cards.single().lines
+            .filter { it.label == "Депо приписки" || it.label == "Железная дорога" }.map { it.value }
+        assertEquals(listOf("ТЧЭ-3 Чита", "Забайкальская"), depot("ТЧЭ-3 Чита Заб ж.д."))
+        assertEquals(listOf("ТЧЭ-7 Абакан", "Красноярская"), depot("ТЧЭ-7 Абакан Кяр ж. д."))
+        assertEquals(listOf("ТЧЭ-1 Тайга З-С ж.д."), depot("ТЧЭ-1 Тайга З-С ж.д."))
+        assertEquals(listOf(""), depot(""))
+        ChoiceList.DEPOTS.builtIn.forEach { assertEquals(it, 2, depot(it).size) }
+    }
+
+    @Test
     fun trainToCheck() {
         val e = trip.copy(trainNumber = "9622", nettoT = "4989", bruttoT = "7065", axles = "324", condLength = "77")
         assertEquals(listOf("9622", "4989", "7065", "324", "77"), section(e, "ПОЕЗД (ДЛЯ ПРОВЕРКИ)").cards.single().lines.map { it.value })

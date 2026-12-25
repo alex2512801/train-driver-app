@@ -10,7 +10,7 @@ import org.json.JSONArray
 class ChoiceList(
     private val key: String?,
     val title: String,
-    private val builtIn: List<String>,
+    internal val builtIn: List<String>,
     /** Какими буквами телефон предлагает писать своё значение. */
     val capitalization: Int = InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS,
     /** Как привести вписанное к обычному виду. */

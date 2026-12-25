@@ -19,8 +19,9 @@ object EmmReport {
         if (hasTrain) {
             sections.add(Section("МАРШРУТ", listOf(route(e))))
             sections.add(Section("ВРЕМЯ", listOf(times(e))))
-            sections.add(Section("ЭЛЕКТРОВОЗ", listOf(Card("", listOf(
-                Line("Серия", e.locoSeries), Line("Номер", e.locoNumber), Line("Депо приписки", e.depotAssignment)
+            sections.add(Section("ЭЛЕКТРОВОЗ", listOf(Card("", listOfNotNull(
+                Line("Серия", e.locoSeries), Line("Номер", e.locoNumber), Line("Депо приписки", depotName(e.depotAssignment)),
+                Line("Железная дорога", railway(e.depotAssignment)).takeIf { it.value.isNotBlank() }
             )))))
             // В ЭММ это обычно подставляется само, здесь — чтобы сверить.
             sections.add(Section("ПОЕЗД (ДЛЯ ПРОВЕРКИ)", listOf(Card("", listOf(
@@ -47,6 +48,14 @@ object EmmReport {
         e.lineBranch()?.let { lines.add(Line("Восток или юг", it.lowercase())) }
         return Card("", lines)
     }
+
+    /** "ТЧЭ-3 Чита Заб ж.д." -> "ТЧЭ-3 Чита": дорога стоит отдельной строкой. */
+    private fun depotName(depot: String): String =
+        if (railway(depot).isBlank()) depot.trim() else depot.replace(RAILWAY, "").trim()
+
+    /** Полное название дороги; незнакомое сокращение остаётся в названии депо как записано. */
+    private fun railway(depot: String): String =
+        RAILWAY.find(depot)?.let { RAILWAYS[it.groupValues[1].lowercase()] }.orEmpty()
 
     private fun times(e: RouteEntry): Card {
         val day = MoscowTime.format("dd.MM.yyyy")
@@ -160,6 +169,11 @@ object EmmReport {
     /** "114 путь прот. до М117" — "114"; без слова "путь" — примечание целиком. */
     private fun track(note: String): String = TRACK.find(note)?.groupValues?.get(1)?.trim() ?: note.trim()
 
+    private val RAILWAY = Regex("\\s+(\\S+)\\s+ж\\.?\\s*д\\.?\\s*$", RegexOption.IGNORE_CASE)
+    private val RAILWAYS = mapOf(
+        "заб" to "Забайкальская", "в-с" to "Восточно-Сибирская", "кяр" to "Красноярская",
+        "д-в" to "Дальневосточная", "ю-у" to "Южно-Уральская"
+    )
     private const val PASSED = " (без остановки)"
     private val TRACK = Regex("(\\d+\\s?[А-Яа-яЁё]?)\\s*путь")
 }
