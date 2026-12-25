@@ -1,0 +1,204 @@
+package ru.traindriver.routes.route
+
+import java.io.File
+import java.io.OutputStream
+
+/** Поездки месяца в таблице машиниста: одна поездка — один лист "1", "2", "3"… Программа
+ *  заполняет только те ячейки, которые машинист заполнял руками, остальное считает таблица. */
+object RouteWorkbook {
+    private const val STOPS_FROM = 30
+    private const val STOPS_TO = 67
+    private const val ORDERS_FROM = 16
+    private const val ORDERS_TO = 22
+    private const val RESTRICTIONS_FROM = 34
+    private const val RESTRICTIONS_TO = 113
+    private const val BRAKES_FROM = 18
+    private const val BRAKES_TO = 30
+    /** Коэффициенты 3,5…14 уже стоят в таблице, ниже — пустые строки. */
+    private const val OWN_BRAKES_FROM = 25
+    private const val HOME = "Чита 1"
+
+    /** Сколько листов для поездок в таблице; 0 — это не маршрутный лист. */
+    fun tripSheets(template: XlsxTemplate): Int =
+        if (listOf("Итог", "Данные").all { it in template.sheets }) generateSequence(1) { it + 1 }.takeWhile { "$it" in template.sheets }.count() else 0
+
+    fun write(templateFile: File, routes: List<RouteEntry>, out: OutputStream) {
+        val template = XlsxTemplate(templateFile)
+        val count = tripSheets(template)
+        require(routes.size <= count) { "В таблице $count листов, а поездок ${routes.size}" }
+        val sorted = routes.sortedWith(compareBy({ MoscowTime.format("yyyyMMdd").format(it.dateMillis) }, { it.yavka.ifBlank { "99" } }, { it.id }))
+        val changes = (1..count).associate { "$it" to cells(sorted.getOrNull(it - 1)) }
+        template.write(out, changes, recalculated = setOf("Итог"))
+    }
+
+    /** Все ячейки для ввода на листе; у пустого листа ([e] == null) они очищаются. */
+    fun cells(e: RouteEntry?): Map<String, CellValue> {
+        val cells = blankCells()
+        fun put(cell: String, value: CellValue) { cells[cell] = value }
+        fun text(cell: String, value: String) = put(cell, textOrNumber(value))
+        fun time(cell: String, value: String) = put(cell, timeValue(value))
+        if (e == null) return cells
+
+        text("B1", e.routeNumber)
+        put("B2", CellValue.Number(excelDate(e.dateMillis)))
+        time("B3", e.yavka)
+        time("B4", e.priemkaStart); time("C4", e.priemkaEnd)
+        time("B5", e.sdachaPrevCrew)
+        time("B6", e.kpVyhod); time("B7", e.kpZahod)
+        time("B8", e.sdachaStart); time("C8", e.sdachaEnd)
+        time("B9", e.sdachaFinal)
+        text("B10", if (e.byStations) e.fromStation else e.fromKm)
+        text("C10", if (e.byStations) e.toStation else e.toKm)
+        text("B11", e.safetyDeviceType); text("C11", e.safetyDeviceNumber)
+        text("B12", e.cassetteNumber); text("C12", e.usavpNumber)
+        text("C13", e.cardNumber)
+        text("B14", e.assistantDriver + if (e.assistantDriver.isBlank() || e.assistantBadge.isBlank()) "" else "  таб. №${e.assistantBadge}")
+        text("E1", e.locoSeries); text("E2", e.locoNumber); text("E3", e.depotAssignment)
+        text("E4", e.trainNumber); text("E5", e.nettoT); text("F5", e.bruttoT)
+        text("E6", e.axles); text("E7", e.condLength)
+        text("E11", e.lineBranch() ?: "")
+        text("E12", e.handoverRole); text("F12", e.handoverName)
+        text("E13", e.receiverRole); text("F13", e.receiverName)
+
+        // Чему в таблице не нашлось своей ячейки, то пишется в "Приказы и примечания".
+        val notes = mutableListOf<String>()
+        fun <T> fill(list: List<T>, places: Int, note: (T) -> String, write: (Int, T) -> Unit) {
+            list.take(places).forEachIndexed(write)
+            list.drop(places).mapTo(notes, note)
+        }
+
+        // Минус перед температурой таблица ставит сама.
+        val degrees = e.temperatureC.toIntOrNull()
+        if (degrees != null && degrees > 0) notes.add("t=+$degrees°C") else text("F14", degrees?.let { "${-it}" } ?: "")
+
+        fun meters(list: List<EnergyMeter>, firstRow: Int, name: String) =
+            fill(list.filter { it != EnergyMeter() }.let { filled -> if (list.size <= 4) list else filled }, 4,
+                { "$name: принято ${it.prinyato}, сдано ${it.sdano}" }) { i, m ->
+                text("B${firstRow + i}", m.prinyato); text("C${firstRow + i}", m.sdano)
+            }
+        meters(e.tractionMeters, 16, "тяга")
+        meters(e.regenMeters, 21, "рекуперация")
+        val decimal = CellValue.Text(yesNo(e.metersInHundredths))
+        for (row in (16..19) + (21..24)) put("E$row", decimal)
+        put("H25", CellValue.Text(yesNo(e.tractionMetersOk)))
+        put("H27", CellValue.Text(yesNo(e.regenMetersOk)))
+        put("P8", CellValue.Text(yesNo(e.toStation == HOME || e.passengerTrips.any { it.to == HOME })))
+
+        fill(e.passengerTrips, 2, { "пассажиром ${it.from} - ${it.to}, явка ${it.yavka}, сдача ${it.sdacha}" }) { i, trip ->
+            val column = if (i == 0) "H" else "J"
+            text("${column}2", trip.routeNumber)
+            time("${column}3", trip.yavka); time("${column}4", trip.sdacha)
+            text("${column}5", if (trip.vehicle == RouteEntry.VEHICLE_TRAIN) trip.trainNumber else "УАЗ")
+            time("${column}6", trip.departure); time("${column}7", trip.arrival)
+            text("${column}8", trip.from); text(if (i == 0) "I8" else "L8", trip.to)
+        }
+        fill(e.tractionLegs, 3, { "${it.kind} ${it.from} - ${it.to}" }) { i, leg ->
+            val row = 12 + i
+            text("G$row", leg.from); text("H$row", leg.to); text("I$row", if (leg.kind == TractionLeg.KIND_DOUBLE) "2-я тяга" else leg.kind)
+            fill(leg.locomotives, 4, { "${leg.kind}: ${it.series} №${it.number}" }) { j, loco ->
+                text("${listOf("J", "M", "O", "Q")[j]}$row", loco.series)
+                text("${listOf("L", "N", "P", "R")[j]}$row", loco.number)
+            }
+        }
+        fill(e.autopilotTrips, 5, { "автоведение ${it.autopilotKm} из ${it.totalKm} км" }) { i, trip ->
+            val column = listOf("X", "Y", "Z", "AA", "AB")[i]
+            text("${column}11", trip.totalKm); text("${column}12", trip.autopilotKm.ifBlank { "0" })
+        }
+        if (e.autopilotTrips.isEmpty() && e.autopilotPercent.isNotBlank()) notes.add("автоведение ${e.autopilotPercent} %")
+
+        text("P17", e.densityFact2); text("P18", e.densityFact4)
+        fill(e.brakeShoeRows, BRAKES_TO - BRAKES_FROM + 1, { "ось ${it.coefficient}: ${it.axles}" }) { i, brake ->
+            val row = BRAKES_FROM + i
+            if (row >= OWN_BRAKES_FROM) text("S$row", if (brake.axles.isBlank()) "" else brake.coefficient)
+            text("T$row", brake.axles)
+        }
+        put("X31", CellValue.Text(if (e.certificatePassed) "Передал" else "Нет"))
+        fill(e.brakeTests, 3, { "проба ${it.km} км ${it.pk} пк V=${it.speed}" }) { i, test ->
+            val column = listOf("Y", "AA", "AC")[i]
+            text("${column}34", test.km); text("${column}35", test.pk); text("${column}36", test.speed)
+        }
+        fun documents(list: List<IssuedDocument>, columns: List<String>, name: String) =
+            fill(list, columns.size, { "$name ${MoscowTime.format("dd.MM.yyyy").format(it.dateMillis)} ${it.time} ${it.station}" }) { i, d ->
+                put("${columns[i]}17", CellValue.Number(excelDate(d.dateMillis)))
+                time("${columns[i]}18", d.time); text("${columns[i]}19", d.station)
+            }
+        documents(e.brakeCertificates, listOf("AB", "AD"), "ВУ-45")
+        documents(e.warningForms, listOf("AC", "AE"), "ДУ-61")
+
+        fill(e.speedRestrictions, RESTRICTIONS_TO - RESTRICTIONS_FROM + 1, { "ограничение ${it.place} ${it.speed}" }) { i, r ->
+            text("S${RESTRICTIONS_FROM + i}", r.place); text("U${RESTRICTIONS_FROM + i}", r.speed)
+        }
+        fill(e.maneuvers.filter { it.start.isNotBlank() || it.end.isNotBlank() }, 3, { "манёвры ${it.station} ${it.start}-${it.end}" }) { i, m ->
+            time("L${25 + i}", m.start); time("M${25 + i}", m.end)
+        }
+        fill(e.journeyRows(), STOPS_TO - STOPS_FROM + 1, { "${it.place} ${it.arrival}-${it.departure} ${it.note}" }) { i, stop ->
+            val row = STOPS_FROM + i
+            text("A$row", stop.place.trim())
+            time("B$row", stop.arrival); time("C$row", stop.departure)
+            text("G$row", (stop.note.trim() + if (stop.warning.isBlank()) "" else " предупр.: ${stop.warning.trim()}").trim())
+            if (stop.sideTrack) text("K$row", "да")
+        }
+
+        e.notes.lines().filterTo(notes) { it.isNotBlank() }
+        e.dokDecoding.lines().filterTo(notes) { it.isNotBlank() }
+        val orders = e.orders.take(ORDERS_TO - ORDERS_FROM + 1)
+        orders.forEachIndexed { i, order ->
+            text("F${ORDERS_FROM + i}", order.number); text("G${ORDERS_FROM + i}", order.subject)
+            text("I${ORDERS_FROM + i}", order.confirmers.filter { it.isNotBlank() }.joinToString(" "))
+        }
+        e.orders.drop(orders.size).mapTo(notes) { "приказ №${it.number} ${it.subject} ${it.confirmers.joinToString(" ")}" }
+        val freeRows = (ORDERS_FROM + orders.size..ORDERS_TO).toList()
+        if (freeRows.isEmpty()) {
+            if (notes.isNotEmpty()) put("I$ORDERS_TO", CellValue.Text((listOf(orders.last().confirmers.joinToString(" ")) + notes).joinToString("; ")))
+        } else {
+            notes.take(freeRows.size - 1).forEachIndexed { i, note -> put("I${freeRows[i]}", CellValue.Text(note)) }
+            val rest = notes.drop(freeRows.size - 1)
+            if (rest.isNotEmpty()) put("I${freeRows.last()}", CellValue.Text(rest.joinToString("; ")))
+        }
+        return cells
+    }
+
+    private fun blankCells(): MutableMap<String, CellValue> {
+        val cells = linkedMapOf<String, CellValue>()
+        fun clear(vararg names: String) = names.forEach { cells[it] = CellValue.Empty }
+        fun clear(columns: List<String>, rows: IntRange) = rows.forEach { row -> columns.forEach { cells["$it$row"] = CellValue.Empty } }
+        clear(listOf("B"), 1..12)
+        clear("B14", "C4", "C8", "C10", "C11", "C12", "C13")
+        clear(listOf("E"), 1..7)
+        clear("F5", "E11", "E12", "F12", "E13", "F13", "F14")
+        clear(listOf("H", "J"), 2..8)
+        clear("I8", "L8")
+        clear(listOf("G", "H", "I", "J", "L", "M", "N", "O", "P", "Q", "R"), 12..14)
+        clear(listOf("B", "C"), 16..19); clear(listOf("B", "C"), 21..24)
+        clear(listOf("F", "G", "I"), ORDERS_FROM..ORDERS_TO)
+        clear("P17", "P18", "T13")
+        clear(listOf("T"), BRAKES_FROM..BRAKES_TO); clear(listOf("S"), OWN_BRAKES_FROM..BRAKES_TO)
+        clear(listOf("X", "Y", "Z", "AA", "AB"), 11..12)
+        clear(listOf("AB", "AC", "AD", "AE"), 17..19)
+        clear(listOf("Y", "AA", "AC"), 34..36)
+        clear(listOf("L", "M"), 25..27)
+        clear(listOf("A", "B", "C", "G", "K", "L", "M", "N", "O", "P", "Q", "R"), STOPS_FROM..STOPS_TO)
+        clear(listOf("S", "U"), RESTRICTIONS_FROM..RESTRICTIONS_TO)
+        cells["P8"] = CellValue.Text("нет")
+        cells["X31"] = CellValue.Text("Нет")
+        return cells
+    }
+
+    private fun yesNo(value: Boolean) = if (value) "да" else "нет"
+
+    private fun textOrNumber(value: String): CellValue {
+        val plain = value.trim()
+        val number = plain.replace(',', '.')
+        return when {
+            plain.isEmpty() -> CellValue.Empty
+            number.matches(Regex("0|[1-9]\\d{0,14}|(0|[1-9]\\d{0,9})\\.\\d{1,4}")) -> CellValue.Number(number.toDouble())
+            else -> CellValue.Text(plain)
+        }
+    }
+
+    private fun timeValue(value: String): CellValue =
+        WorkTime.between("00:00", value)?.let { CellValue.Number(it / (24.0 * 60)) } ?: CellValue.Empty
+
+    /** Дата Excel — число дней от 30.12.1899. */
+    private fun excelDate(millis: Long): Double = Math.floorDiv(MoscowTime.wallClock(millis), 86_400_000L) + 25_569.0
+}

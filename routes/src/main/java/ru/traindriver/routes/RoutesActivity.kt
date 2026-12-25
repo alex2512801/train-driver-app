@@ -25,6 +25,7 @@ class RoutesActivity : AppCompatActivity() {
 
     private val dateFormat = MoscowTime.format("dd.MM.yyyy")
     private val monthFormat = MoscowTime.format("LLLL yyyy")
+    private val excel = ExcelExport(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,7 +52,9 @@ class RoutesActivity : AppCompatActivity() {
             val routeMonth = monthFormat.format(route.dateMillis)
             if (routeMonth != month) {
                 month = routeMonth
-                container.addView(monthHeader(month, routes.filter { monthFormat.format(it.dateMillis) == month }))
+                val monthRoutes = routes.filter { monthFormat.format(it.dateMillis) == routeMonth }
+                container.addView(monthHeader(month, monthRoutes))
+                container.addView(excelButton(MoscowTime.format("yyyy-MM").format(route.dateMillis), monthRoutes))
             }
             val row = TextView(this).apply {
                 text = "${dateFormat.format(route.dateMillis)} — ${route.summary()}" +
@@ -75,6 +78,14 @@ class RoutesActivity : AppCompatActivity() {
             container.addView(row, params)
         }
     }
+
+    private fun excelButton(month: String, routes: List<RouteEntry>): Button =
+        Button(android.view.ContextThemeWrapper(this, R.style.HeaderToggleButton), null, 0, R.style.HeaderToggleButton).apply {
+            text = "Excel за месяц"
+            tag = "excel $month"
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 16 }
+            setOnClickListener { excel.start(month, routes) }
+        }
 
     /** Итог за месяц. Поездки без явки или сдачи в сумму не попадают — их число показано
      *  отдельно, чтобы неполный итог не выглядел полным. */

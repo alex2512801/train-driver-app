@@ -466,6 +466,18 @@ data class RouteEntry(
         return blocks.filter { it.isNotBlank() }.joinToString("\n")
     }
 
+    /** Строки следования для таблицы: каждый полурейс — своя строка "ман. 114 путь-М146". */
+    fun journeyRows(): List<Stop> {
+        val blocks = stops.filter { it != Stop() }.map { listOf(it) }.toMutableList()
+        val withStops = copy(stops = blocks.flatten())
+        for (m in maneuvers.reversed()) {
+            blocks.add(withStops.maneuverPosition(m), m.moves.map { move ->
+                Stop(place = m.station, note = "ман. " + move.label().replace(" → ", "-"))
+            })
+        }
+        return blocks.flatten()
+    }
+
     private fun printStop(stop: Stop): String {
         val place = stop.place.trim()
         val note = stop.note.trim()
