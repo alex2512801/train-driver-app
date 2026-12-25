@@ -18,8 +18,12 @@ class RouteWorkbookTest {
         val sheet = """<worksheet><sheetData><row r="1" ht="15"><c r="A1" t="s"><v>0</v></c><c r="B1" s="7"><v>555</v></c><c r="C1" s="3" t="str"><f>B1&amp;"x"</f><v xml:space="preserve">555x </v></c></row>""" +
             """<row r="2"><c r="B2" s="9"/><c r="D2" s="1"/></row><row r="10"/></sheetData></worksheet>"""
         val files = mapOf(
-            "xl/workbook.xml" to "<workbook><sheets>" + names.mapIndexed { i, n -> "<sheet name=\"$n\" sheetId=\"${i + 1}\" r:id=\"rId${i + 1}\"/>" }.joinToString("") + "</sheets><calcPr calcId=\"1\"/></workbook>",
-            "xl/_rels/workbook.xml.rels" to "<Relationships>" + names.indices.joinToString("") { "<Relationship Id=\"rId${it + 1}\" Type=\"t\" Target=\"worksheets/s$it.xml\"/>" } + "</Relationships>"
+            "xl/workbook.xml" to "<workbook><sheets>" + names.mapIndexed { i, n -> "<sheet name=\"$n\" sheetId=\"${i + 1}\" r:id=\"rId${i + 1}\"/>" }.joinToString("") + "</sheets><bookViews><workbookView activeTab=\"${names.indexOf("Итог")}\"/></bookViews>" +
+                "<definedNames><definedName name=\"a\" localSheetId=\"1\">x</definedName><definedName name=\"b\" localSheetId=\"${names.indexOf("Итог")}\">y</definedName><definedName name=\"c\">z</definedName></definedNames>" +
+                "<calcPr calcId=\"1\"/></workbook>",
+            "xl/_rels/workbook.xml.rels" to "<Relationships>" + names.indices.joinToString("") { "<Relationship Id=\"rId${it + 1}\" Type=\"t\" Target=\"worksheets/s$it.xml\"/>" } + "<Relationship Id=\"rId99\" Type=\"c\" Target=\"calcChain.xml\"/></Relationships>",
+            "xl/calcChain.xml" to "<calcChain/>",
+            "[Content_Types].xml" to "<Types><Override PartName=\"/xl/worksheets/s0.xml\"/><Override PartName=\"/xl/worksheets/s1.xml\"/><Override PartName=\"/xl/calcChain.xml\"/></Types>"
         ) + names.indices.associate { "xl/worksheets/s$it.xml" to sheet }
         ZipOutputStream(outputStream()).use { zip -> files.forEach { (name, text) -> zip.putNextEntry(ZipEntry(name)); zip.write(text.toByteArray()); zip.closeEntry() } }
     }
@@ -52,6 +56,22 @@ class RouteWorkbookTest {
         val out = File.createTempFile("out", ".xlsx").apply { deleteOnExit() }
         out.outputStream().use { stream -> RouteWorkbook.write(table, List(30) { RouteEntry(id = 1L + it, dateMillis = MoscowTime.shiftDays(day, it), routeNumber = "${100 + it}") }, stream) }
         ZipFile(out).use { zip -> assertTrue("<v>129</v>" in zip.getInputStream(zip.getEntry("xl/worksheets/s29.xml")).readBytes().toString(Charsets.UTF_8)) }
+    }
+
+    @Test
+    fun removesUnusedSheets() {
+        val day = MoscowTime.withDate(1_766_000_000_000, 2026, 8, 1)
+        val out = File.createTempFile("out", ".xlsx").apply { deleteOnExit() }
+        out.outputStream().use { RouteWorkbook.write(template(listOf("1", "2", "3", "Итог", "Данные")), listOf(RouteEntry(id = 1, dateMillis = day)), it) }
+        assertEquals(listOf("1", "Итог", "Данные"), XlsxTemplate(out).sheets.keys.toList())
+        ZipFile(out).use { zip ->
+            fun read(name: String) = zip.getInputStream(zip.getEntry(name)).readBytes().toString(Charsets.UTF_8)
+            assertEquals(listOf("s0", "s3", "s4"), zip.entries().toList().map { it.name }.filter { "worksheets/" in it }.map { it.substringAfterLast('/').substringBefore('.') }.sorted())
+            assertTrue("calcChain" !in read("xl/_rels/workbook.xml.rels") && "s1.xml" !in read("xl/_rels/workbook.xml.rels"))
+            assertEquals("<Types><Override PartName=\"/xl/worksheets/s0.xml\"/></Types>", read("[Content_Types].xml"))
+            val book = read("xl/workbook.xml")
+            assertTrue(book, "activeTab=\"1\"" in book && "<definedName name=\"b\" localSheetId=\"1\">y</definedName><definedName name=\"c\">z</definedName></definedNames>" in book && "name=\"a\"" !in book)
+        }
     }
 
     @Test

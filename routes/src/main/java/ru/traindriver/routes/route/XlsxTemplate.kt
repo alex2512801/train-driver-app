@@ -21,7 +21,7 @@ class XlsxTemplate(private val file: File) {
     /** Имя листа -> файл внутри .xlsx. */
     val sheets: Map<String, String> = ZipFile(file).use { zip ->
         fun read(name: String) = zip.getInputStream(requireNotNull(zip.getEntry(name)) { name }).readBytes().toString(Charsets.UTF_8)
-        val targets = TAG.findAll(read("xl/_rels/workbook.xml.rels")).filter { it.groupValues[1] == "Relationship" }
+        val targets = TAG.findAll(read(RELATIONS)).filter { it.groupValues[1] == "Relationship" }
             .associate { attribute(it.value, "Id") to attribute(it.value, "Target") }
         TAG.findAll(read(WORKBOOK)).filter { it.groupValues[1] == "sheet" }.mapNotNull { tag ->
             val target = targets[attribute(tag.value, "r:id")] ?: return@mapNotNull null
@@ -30,18 +30,24 @@ class XlsxTemplate(private val file: File) {
     }
 
     /** [changes] — лист -> ячейка -> значение. На этих листах и на [recalculated] стираются
-     *  сохранённые результаты формул. */
-    fun write(out: OutputStream, changes: Map<String, Map<String, CellValue>>, recalculated: Set<String>) {
+     *  сохранённые результаты формул. Листы [removed] в копию не попадают. */
+    fun write(out: OutputStream, changes: Map<String, Map<String, CellValue>>, recalculated: Set<String>, removed: Set<String> = emptySet()) {
+        val removedPaths = removed.mapNotNull { sheets[it] }.toSet()
+        // Порядок расчёта (calcChain) ссылается и на удалённые листы; Excel составит его заново.
+        val dropped = if (removedPaths.isEmpty()) emptySet() else
+            removedPaths + removedPaths.map { "${it.substringBeforeLast('/')}/_rels/${it.substringAfterLast('/')}.rels" } + CALC_CHAIN
         val byPath = sheets.entries.associate { it.value to it.key }
         ZipFile(file).use { zip ->
             ZipOutputStream(out).use { result ->
                 for (entry in zip.entries()) {
+                    if (entry.name in dropped) continue
                     val bytes = zip.getInputStream(entry).readBytes()
                     val sheet = byPath[entry.name]
                     result.putNextEntry(ZipEntry(entry.name))
                     result.write(
                         when {
-                            entry.name == WORKBOOK -> recalculateOnOpen(bytes.toString(Charsets.UTF_8)).toByteArray()
+                            entry.name == WORKBOOK -> recalculateOnOpen(withoutSheets(bytes.toString(Charsets.UTF_8), removed)).toByteArray()
+                            entry.name == RELATIONS || entry.name == CONTENT_TYPES -> withoutParts(bytes.toString(Charsets.UTF_8), dropped).toByteArray()
                             sheet != null && (sheet in changes || sheet in recalculated) ->
                                 fillSheet(bytes.toString(Charsets.UTF_8), changes[sheet].orEmpty()).toByteArray()
                             else -> bytes
@@ -55,6 +61,12 @@ class XlsxTemplate(private val file: File) {
 
     companion object {
         private const val WORKBOOK = "xl/workbook.xml"
+        private const val RELATIONS = "xl/_rels/workbook.xml.rels"
+        private const val CONTENT_TYPES = "[Content_Types].xml"
+        private const val CALC_CHAIN = "xl/calcChain.xml"
+        private val SHEET = Regex("<sheet\\b[^>]*/>")
+        private val DEFINED_NAME = Regex("<definedName\\b([^>]*)>.*?</definedName>", RegexOption.DOT_MATCHES_ALL)
+        private val PART = Regex("<(?:Relationship|Override)\\b[^>]*/>")
         private val TAG = Regex("<(\\w+)\\b[^>]*>")
         private val ROW = Regex("<row\\b([^>]*?)(?:/>|>(.*?)</row>)", RegexOption.DOT_MATCHES_ALL)
         private val CELL = Regex("<c\\b([^>]*?)(?:/>|>(.*?)</c>)", RegexOption.DOT_MATCHES_ALL)
@@ -62,6 +74,32 @@ class XlsxTemplate(private val file: File) {
 
         private fun attribute(tag: String, name: String): String =
             Regex("\\s${Regex.escape(name)}=\"([^\"]*)\"").find(tag)?.groupValues?.get(1) ?: ""
+
+        /** Книга без листов [removed]. Имена и открытая вкладка ссылаются на листы по порядковому
+         *  номеру, поэтому номера оставшихся сдвигаются. */
+        private fun withoutSheets(xml: String, removed: Set<String>): String {
+            if (removed.isEmpty()) return xml
+            val names = SHEET.findAll(xml).map { unescape(attribute(it.value, "name")) }.toList()
+            val left = names.filter { it !in removed }
+            fun moved(index: String): Int = index.toIntOrNull()?.let { names.getOrNull(it) }?.let { left.indexOf(it) } ?: -1
+            return xml.replace(SHEET) { if (unescape(attribute(it.value, "name")) in removed) "" else it.value }
+                .replace(DEFINED_NAME) {
+                    val own = attribute("<n ${it.groupValues[1]}>", "localSheetId")
+                    when {
+                        own.isEmpty() -> it.value
+                        moved(own) < 0 -> ""
+                        else -> it.value.replaceFirst("localSheetId=\"$own\"", "localSheetId=\"${moved(own)}\"")
+                    }
+                }
+                .replace("<definedNames></definedNames>", "")
+                .replace(Regex("\\b(activeTab|firstSheet)=\"(\\d+)\"")) { "${it.groupValues[1]}=\"${moved(it.groupValues[2]).coerceAtLeast(0)}\"" }
+        }
+
+        /** Список частей файла без [dropped]: пути там записаны от корня или от папки xl. */
+        private fun withoutParts(xml: String, dropped: Set<String>): String = xml.replace(PART) { part ->
+            val path = attribute(part.value, "PartName").ifEmpty { attribute(part.value, "Target") }
+            if (path.removePrefix("/") in dropped || "xl/$path" in dropped) "" else part.value
+        }
 
         private fun recalculateOnOpen(xml: String): String = when {
             "fullCalcOnLoad" in xml -> xml

@@ -4,7 +4,8 @@ import java.io.File
 import java.io.OutputStream
 
 /** Поездки месяца в таблице машиниста: одна поездка — один лист "1", "2", "3"… Программа
- *  заполняет только те ячейки, которые машинист заполнял руками, остальное считает таблица. */
+ *  заполняет только те ячейки, которые машинист заполнял руками, остальное считает таблица.
+ *  Лишние пустые листы убираются: машинист и сам удаляет их в конце месяца. */
 object RouteWorkbook {
     private const val STOPS_FROM = 30
     private const val STOPS_TO = 67
@@ -27,8 +28,9 @@ object RouteWorkbook {
         val count = tripSheets(template)
         require(routes.size <= count) { "В таблице $count листов, а поездок ${routes.size}" }
         val sorted = routes.sortedWith(compareBy({ MoscowTime.format("yyyyMMdd").format(it.dateMillis) }, { it.yavka.ifBlank { "99" } }, { it.id }))
-        val changes = (1..count).associate { "$it" to cells(sorted.getOrNull(it - 1)) }
-        template.write(out, changes, recalculated = setOf("Итог"))
+        val used = sorted.size.coerceAtLeast(1)
+        val changes = (1..used).associate { "$it" to cells(sorted.getOrNull(it - 1)) }
+        template.write(out, changes, recalculated = setOf("Итог"), removed = (used + 1..count).map { "$it" }.toSet())
     }
 
     /** Все ячейки для ввода на листе; у пустого листа ([e] == null) они очищаются. */
