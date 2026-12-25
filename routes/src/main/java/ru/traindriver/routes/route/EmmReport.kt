@@ -17,6 +17,7 @@ object EmmReport {
         // Маршрут, где только ехали пассажиром, электровоза и следования не имеет.
         val hasTrain = e.passengerTrips.isEmpty() || listOf(e.yavka, e.sdachaFinal, e.locoSeries, e.locoNumber).any { it.isNotBlank() } || e.stops.isNotEmpty()
         if (hasTrain) {
+            sections.add(Section("МАРШРУТ", listOf(route(e))))
             sections.add(Section("ВРЕМЯ", listOf(times(e))))
             sections.add(Section("ЭЛЕКТРОВОЗ", listOf(Card("", listOf(
                 Line("Серия", e.locoSeries), Line("Номер", e.locoNumber), Line("Депо приписки", e.depotAssignment)
@@ -31,6 +32,20 @@ object EmmReport {
         if (e.passengerTrips.isNotEmpty()) sections.add(Section("ЕЗДА ПАССАЖИРОМ", passenger(e)))
         if (hasTrain) sections.add(Section("МАРШРУТ СЛЕДОВАНИЯ", stations(e)))
         return sections
+    }
+
+    private fun route(e: RouteEntry): Card {
+        val lines = mutableListOf(
+            Line("Откуда", LineStations.label(if (e.byStations) e.fromStation else e.fromKm)),
+            Line("Куда", LineStations.label(if (e.byStations) e.toStation else e.toKm)),
+            Line("Направление", when (e.isEven()) {
+                true -> "чётное"
+                false -> "нечётное"
+                null -> ""
+            })
+        )
+        e.lineBranch()?.let { lines.add(Line("Восток или юг", it.lowercase())) }
+        return Card("", lines)
     }
 
     private fun times(e: RouteEntry): Card {

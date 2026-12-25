@@ -43,6 +43,15 @@ class EmmReportTest {
     }
 
     @Test
+    fun whereFromAndWhereTo() {
+        fun route(e: RouteEntry) = EmmReport.sections(e).first().cards.single().lines.map { it.value }
+        assertEquals(listOf("Чита 1", "Карымская", "чётное"), route(trip))
+        assertEquals(listOf("Шилка", "Чита 1", "нечётное", "восток"), route(trip.copy(fromStation = "Шилка", toStation = "Чита 1")))
+        assertEquals(listOf("Карымская", "6250 км", "нечётное"), route(trip.copy(fromStation = "Карымская", toStation = "6250")))
+        assertEquals(listOf("", "", ""), route(trip.copy(fromStation = "", toStation = "")))
+    }
+
+    @Test
     fun trainToCheck() {
         val e = trip.copy(trainNumber = "9622", nettoT = "4989", bruttoT = "7065", axles = "324", condLength = "77")
         assertEquals(listOf("9622", "4989", "7065", "324", "77"), section(e, "ПОЕЗД (ДЛЯ ПРОВЕРКИ)").cards.single().lines.map { it.value })
