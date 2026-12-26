@@ -12,8 +12,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.vosk.Model
 import org.vosk.Recognizer
-import org.vosk.android.RecognitionListener
-import org.vosk.android.SpeechService
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -28,7 +26,9 @@ class VoiceInput(private val activity: AppCompatActivity) {
     )
 
     private var request: Request? = null
-    private var service: SpeechService? = null
+    private var dictation: Dictation? = null
+    /** Окно, где видно услышанное. */
+    private var window: AlertDialog? = null
 
     private val permission = activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) prepare() else message("Без доступа к микрофону диктовать нельзя. Разрешить его можно в настройках телефона: Приложения → Маршруты → Разрешения.")
@@ -43,10 +43,13 @@ class VoiceInput(private val activity: AppCompatActivity) {
         else permission.launch(Manifest.permission.RECORD_AUDIO)
     }
 
-    /** Вызвать, когда экран уходит: микрофон не должен оставаться включённым. */
+    /** Вызвать, когда экран уходит: микрофон не должен оставаться включённым. После
+     *  этого от прерванной диктовки уже ничего не придёт. */
     fun stop() {
-        service?.shutdown()
-        service = null
+        dictation?.cancel()
+        dictation = null
+        window?.dismiss()
+        window = null
     }
 
     private fun prepare() {
@@ -97,20 +100,16 @@ class VoiceInput(private val activity: AppCompatActivity) {
     private fun start(model: Model) {
         val request = request ?: return
         val said = mutableListOf<String>()
-        var finished = false
         val dialog = AlertDialog.Builder(activity).setTitle(request.title).setMessage(request.hint).setCancelable(false)
             .setPositiveButton("Готово", null).setNegativeButton("Отмена") { _, _ -> stop() }.setNeutralButton("Заново", null).create()
         fun text(partial: String = "") = (said + partial.replace(UNKNOWN, "")).filter { it.isNotBlank() }.joinToString(" ")
         fun add(hypothesis: String) = said.add(JSONObject(hypothesis).optString("text").replace(UNKNOWN, "").trim())
         fun finish() {
-            if (finished) return
-            finished = true
             stop()
-            dialog.dismiss()
             if (text().isNotEmpty()) request.onText(text())
         }
-        val listener = object : RecognitionListener {
-            override fun onPartialResult(hypothesis: String) {
+        val listener = object : Dictation.Listener {
+            override fun onPartial(hypothesis: String) {
                 text(JSONObject(hypothesis).optString("partial")).takeIf { it.isNotEmpty() }?.let { dialog.setMessage(request.show(it).ifEmpty { request.hint }) }
             }
 
@@ -119,38 +118,45 @@ class VoiceInput(private val activity: AppCompatActivity) {
                 if (request.isComplete(text())) finish()
             }
 
-            override fun onFinalResult(hypothesis: String) {
+            override fun onFinal(hypothesis: String) {
                 add(hypothesis)
                 finish()
             }
 
             override fun onError(exception: Exception) {
-                finished = true
                 stop()
-                dialog.dismiss()
                 message("Диктовка прервалась: ${exception.message ?: exception}")
             }
-
-            override fun onTimeout() = finish()
         }
-        try {
-            val recognizer = if (request.words == null) Recognizer(model, SAMPLE_RATE)
-            else Recognizer(model, SAMPLE_RATE, JSONArray(request.words + UNKNOWN).toString())
-            service = SpeechService(recognizer, SAMPLE_RATE).also { it.startListening(listener) }
+        stop()
+        val speech = try {
+            VoskSpeech(if (request.words == null) Recognizer(model, Dictation.RATE.toFloat())
+            else Recognizer(model, Dictation.RATE.toFloat(), JSONArray(request.words + UNKNOWN).toString()))
         } catch (e: Exception) {
-            message("Микрофон не включился: ${e.message ?: e}")
+            message("Диктовка не включилась: ${e.message ?: e}")
             return
         }
+        window = dialog
         dialog.show()
         dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         dialog.findViewById<TextView>(android.R.id.message)?.textSize = TEXT_SP
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
             said.clear()
-            service?.reset()
+            dictation?.reset()
             dialog.setMessage(request.hint)
         }
-        // Последние слова ещё разбираются: после остановки придёт onFinalResult.
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { if (service?.stop() != true) finish() }
+        // Последние слова ещё разбираются: после остановки придёт onFinal.
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { dictation?.finish() }
+        dictation = Dictation(speech, listener).also { it.start() }
+    }
+
+    private class VoskSpeech(private val recognizer: Recognizer) : Dictation.Speech {
+        override fun accept(sound: ShortArray, count: Int) = recognizer.acceptWaveForm(sound, count)
+        override fun result(): String = recognizer.result
+        override fun partial(): String = recognizer.partialResult
+        override fun final(): String = recognizer.finalResult
+        override fun reset() = recognizer.reset()
+        override fun close() = recognizer.close()
     }
 
     private fun <T> inBackground(work: () -> T, done: (Result<T>) -> Unit) {
@@ -165,7 +171,6 @@ class VoiceInput(private val activity: AppCompatActivity) {
     }
 
     private companion object {
-        const val SAMPLE_RATE = 16_000f
         const val TEXT_SP = 20f
         /** Так распознаватель обозначает слово не из списка. */
         const val UNKNOWN = "[unk]"
