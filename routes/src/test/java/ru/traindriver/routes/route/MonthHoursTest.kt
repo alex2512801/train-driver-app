@@ -83,7 +83,8 @@ class MonthHoursTest {
             .legs.last().let { leg -> RestReport.card(leg).lines.associate { it.label to it.value } }.let { it["Ночей"] to it["Минимальный"] }
         assertEquals("2" to "28:59, до 24.09 23:00", shortest("22:59", "18:01"))
         assertEquals("1" to "16:00, до 24.09 10:01", shortest("23:00", "18:01"))
-        assertEquals("1" to "16:00, до 24.09 10:00", shortest("22:59", "18:00"))
+        assertEquals("2" to "29:00, до 24.09 23:00", shortest("22:59", "18:00"))
+        assertEquals("1" to "16:00, до 24.09 09:59", shortest("22:59", "17:59"))
     }
 
     @Test

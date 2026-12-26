@@ -74,12 +74,12 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
         val rest = Math.round(work * REST_FACTOR).toInt() - rests.sum()
         last.homeRest = max(rest, 16 * 60)
         last.homeRestWithDayOff = max(rest + DAY.toInt(), 48 * 60)
-        // Явка в 22:59 или сдача в 18:01 ночь уже задевают, а ровно в 23:00 и в 18:00 — ещё нет.
-        val nights = (if (start.mod(DAY) < NIGHT) 1 else 0) + (if (end.mod(DAY) > EVENING) 1 else 0) + (end.floorDiv(DAY) - start.floorDiv(DAY)).toInt() - 1
+        // Сдача ровно в 18:00 — уже ночь, а явка ровно в 23:00 — ещё нет.
+        val nights = (if (start.mod(DAY) < NIGHT) 1 else 0) + (if (end.mod(DAY) >= EVENING) 1 else 0) + (end.floorDiv(DAY) - start.floorDiv(DAY)).toInt() - 1
         last.nights = nights
         val endDay = end.floorDiv(DAY) * DAY
         // Не меньше 16 часов, а после двух ночей подряд — ещё и до конца следующей ночи (ночь — 18:00-23:00).
-        val afterNight = endDay + NIGHT + if (end.mod(DAY) > EVENING) DAY else 0
+        val afterNight = endDay + NIGHT + if (end.mod(DAY) >= EVENING) DAY else 0
         last.restUntil = if (nights < 2) end + 16 * 60 else max(end + 16 * 60, afterNight)
     }
 
