@@ -78,6 +78,15 @@ class MonthHoursTest {
     }
 
     @Test
+    fun nightCountsEvenByOneMinute() {
+        fun shortest(start: String, end: String) = MonthSummary(listOf(trip(9, 22, start, "23:50"), trip(9, 23, "05:35", end, "Карымская", "Чита 1")), "2026-09", table)
+            .legs.last().let { leg -> RestReport.card(leg).lines.associate { it.label to it.value } }.let { it["Ночей"] to it["Минимальный"] }
+        assertEquals("2" to "28:59, до 24.09 23:00", shortest("22:59", "18:01"))
+        assertEquals("1" to "16:00, до 24.09 10:01", shortest("23:00", "18:01"))
+        assertEquals("1" to "16:00, до 24.09 10:00", shortest("22:59", "18:00"))
+    }
+
+    @Test
     fun durationByVoice() {
         assertEquals("36" to "20", VoiceNumber.duration("тридцать шесть часов двадцать минут"))
         assertEquals("1" to "05", VoiceNumber.duration("час пять"))
