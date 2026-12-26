@@ -66,7 +66,7 @@ object RouteWorkbook {
             is CellValue.Styled -> plain(value.value)
             CellValue.Empty -> ""
         }
-        val text = cells(e, finished).filterNot { (cell, value) -> cell in CHANGE_FORCE_CELLS && plain(value).isEmpty() }
+        val text = cells(e, finished).filterNot { (cell, value) -> (cell in CHANGE_FORCE_CELLS || cell.startsWith(StripRepair.MARK_COLUMN)) && plain(value).isEmpty() }
             .entries.joinToString("\n") { (cell, value) -> "$cell=${plain(value)}" }
         return "${e.id}:" + MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).take(8).joinToString("") { "%02x".format(it) }
     }
@@ -200,6 +200,7 @@ object RouteWorkbook {
             text("G$row", (stop.note.trim() + if (stop.warning.isBlank()) "" else " $WARNING_MARK ${stop.warning.trim()}").trim())
             time("L$row", stop.offRouteArrival); time("M$row", stop.offRouteDeparture)
             if (stop.sideTrack) text("K$row", "да")
+            if (stop.printOffRoute) text("${StripRepair.MARK_COLUMN}$row", "да")
         }
 
         if (e.trainChanges.isNotEmpty()) {
@@ -264,7 +265,7 @@ object RouteWorkbook {
         clear(listOf("AB", "AC", "AD", "AE"), 17..19)
         clear(listOf("Y", "AA", "AC"), 34..36)
         clear(listOf("L", "M"), 25..27)
-        clear(listOf("A", "B", "C", "G", "K", "L", "M", "N", "O", "P", "Q", "R"), STOPS)
+        clear(listOf("A", "B", "C", "G", "K", "L", "M", "N", "O", "P", "Q", "R", StripRepair.MARK_COLUMN), STOPS)
         clear(listOf("S", "U"), RESTRICTIONS)
         CHANGE_FORCE_CELLS.forEach { cells[it] = CellValue.Styled(CellValue.Empty, "Z25") }
         cells["P8"] = CellValue.Text("нет")

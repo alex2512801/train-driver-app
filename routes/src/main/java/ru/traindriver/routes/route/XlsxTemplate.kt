@@ -50,7 +50,7 @@ class XlsxTemplate(private val file: File) {
     /** [changes] — лист -> ячейка -> значение. На этих листах и на [recalculated] стираются
      *  сохранённые результаты формул. Листы [removed] в копию не попадают.
      *  [added] — новые листы для поездок: имя -> содержимое, [styles] — оформление с учётом этих листов.
-     *  Лист поездки (его имя — число) заодно проходит через [NormRepair].
+     *  Лист поездки (его имя — число) заодно проходит через [StripRepair] и [NormRepair].
      *  [marked] — новые пометки, см. [marks]; прежние остаются, если лист не удалён. */
     fun write(
         out: OutputStream, changes: Map<String, Map<String, CellValue>>, recalculated: Set<String>, removed: Set<String> = emptySet(),
@@ -69,7 +69,7 @@ class XlsxTemplate(private val file: File) {
             ZipOutputStream(out).use { result ->
                 for ((name, xml) in added) {
                     result.putNextEntry(ZipEntry("xl/${addedPaths[name]}"))
-                    result.write(NormRepair.repair(fillSheet(xml, changes[name].orEmpty())).toByteArray())
+                    result.write(tripSheet(xml, changes[name].orEmpty()).toByteArray())
                     result.closeEntry()
                 }
                 for (entry in zip.entries()) {
@@ -88,7 +88,7 @@ class XlsxTemplate(private val file: File) {
                             } + "</Types>").toByteArray()
                             entry.name == STYLES && styles != null -> styles.toByteArray()
                             sheet != null && (sheet in changes || sheet in recalculated) ->
-                                fillSheet(bytes.toString(Charsets.UTF_8), changes[sheet].orEmpty()).let { if (sheet.toIntOrNull() != null) NormRepair.repair(it) else it }.toByteArray()
+                                bytes.toString(Charsets.UTF_8).let { if (sheet.toIntOrNull() != null) tripSheet(it, changes[sheet].orEmpty()) else fillSheet(it, changes[sheet].orEmpty()) }.toByteArray()
                             else -> bytes
                         }
                     )
@@ -213,6 +213,8 @@ class XlsxTemplate(private val file: File) {
             "<calcPr" in xml -> xml.replaceFirst("<calcPr", "<calcPr fullCalcOnLoad=\"1\"")
             else -> xml.replaceFirst("</workbook>", "<calcPr fullCalcOnLoad=\"1\"/></workbook>")
         }
+
+        private fun tripSheet(xml: String, changes: Map<String, CellValue>) = NormRepair.repair(fillSheet(StripRepair.repair(xml), changes))
 
         internal fun fillSheet(xml: String, changes: Map<String, CellValue>): String {
             val models = changes.values.mapNotNull { (it as? CellValue.Styled)?.model }.toSet()

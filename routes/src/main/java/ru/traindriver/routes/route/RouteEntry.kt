@@ -582,11 +582,7 @@ data class RouteEntry(
             val same = old.trainChanges.getOrNull(i)?.takeIf { change.brakeShoeRows == null && it.place == change.place && old.compositions()[i + 1].axles == compositions()[i + 1].axles }
             if (same == null) change else change.copy(brakeShoeRows = same.brakeShoeRows, densityFact2 = same.densityFact2, densityFact4 = same.densityFact4)
         }
-        // Отметки "в распечатку" в таблице тоже нет.
-        fun offRoute(s: Stop) = listOf(s.place, s.offRouteArrival, s.offRouteDeparture)
-        val marked = old.stops.filter { it.printOffRoute }.map { offRoute(it) }
         return copy(
-            stops = stops.map { if (offRoute(it) in marked) it.copy(printOffRoute = true) else it },
             trainChanges = changes, brakeCertificates = merge(brakeCertificates, old.brakeCertificates), warningForms = merge(warningForms, old.warningForms),
             reports = merge(reports, old.reports), otherDocuments = merge(otherDocuments, old.otherDocuments)
         )

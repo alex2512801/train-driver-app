@@ -287,6 +287,5 @@ class RouteEntryTest {
         assertEquals("16:10", middle.copy(printOffRoute = true).printed().departure)
         // Расчёты — по времени маршрута.
         assertEquals("14:24", marked.firstDeparture())
-        assertEquals(marked.stops, plain.keepingFilesOf(marked).stops)
     }
 }

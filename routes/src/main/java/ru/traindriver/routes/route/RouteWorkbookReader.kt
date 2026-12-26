@@ -144,7 +144,8 @@ object RouteWorkbookReader {
             val stop = Stop(
                 text("A$row"), time("B$row"), time("C$row"), warning,
                 sideTrack = text("K$row").equals("да", ignoreCase = true), note = ownNote,
-                offRouteArrival = time("L$row"), offRouteDeparture = time("M$row")
+                offRouteArrival = time("L$row"), offRouteDeparture = time("M$row"),
+                printOffRoute = text("${StripRepair.MARK_COLUMN}$row").equals("да", ignoreCase = true)
             )
             val train = TRAIN_CHANGES.map { column -> text("$column$row").takeIf { it != RouteWorkbook.NO_NUMBER } ?: "" }
             // В первой строке стоит состав, с которым поехали.

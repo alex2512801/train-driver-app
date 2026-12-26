@@ -44,7 +44,7 @@ class RouteWorkbookReaderTest {
         densityFact2 = "120", densityFact4 = "110", brakeTests = listOf(BrakeTest("6290", "7", "60")),
         brakeCertificates = listOf(IssuedDocument(MoscowTime.shiftDays(day, -1), "02:18", "Хилок")), warningForms = listOf(IssuedDocument(day, "13:19", "Чита 1"), IssuedDocument(day, "14:19", "")),
         speedRestrictions = listOf(SpeedRestriction("6221", "60"), SpeedRestriction("Хилок", "25")),
-        stops = listOf(Stop("Чита 1", "", "14:24", note = "2А путь", offRouteArrival = "14:00"), Stop("6234", "16:04", "16:46", "ямы", true, "у сигнала"), Stop("Карымская", "20:03", "")),
+        stops = listOf(Stop("Чита 1", "", "14:24", note = "2А путь", offRouteArrival = "14:00", printOffRoute = true), Stop("6234", "16:04", "16:46", "ямы", true, "у сигнала"), Stop("Карымская", "20:03", "")),
         maneuvers = listOf(
             Maneuver("13:50", "14:00", "Чита 1", listOf(ManeuverMove("М273", "за", "М275"), ManeuverMove("М275", "за", "М137"))),
             Maneuver("20:05", "20:24", "Карымская", listOf(ManeuverMove("114 путь", "за", "М146"), ManeuverMove("М146", "на", "2 путь")))
