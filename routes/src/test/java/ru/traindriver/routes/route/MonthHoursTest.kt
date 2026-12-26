@@ -68,6 +68,16 @@ class MonthHoursTest {
     }
 
     @Test
+    fun shortestRestAfterTwoNights() {
+        fun shortest(end: String) = MonthSummary(listOf(trip(9, 22, "08:40", "09:00"), trip(9, 24, "05:35", end, "Карымская", "Чита 1")), "2026-09", table)
+            .legs.last().let { leg -> RestReport.card(leg).lines.first { it.label == "Минимальный" }.value }
+        // До 23:00 всего шесть часов — действуют шестнадцать.
+        assertEquals("16:00, до 25.09 09:00", shortest("17:00"))
+        assertEquals("17:00, до 24.09 23:00", shortest("06:00"))
+        assertEquals("28:00, до 25.09 23:00", shortest("19:00"))
+    }
+
+    @Test
     fun durationByVoice() {
         assertEquals("36" to "20", VoiceNumber.duration("тридцать шесть часов двадцать минут"))
         assertEquals("1" to "05", VoiceNumber.duration("час пять"))

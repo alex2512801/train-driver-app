@@ -77,7 +77,9 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
         val nights = (if (start.mod(DAY) <= NIGHT) 1 else 0) + (if (end.mod(DAY) >= EVENING) 1 else 0) + (end.floorDiv(DAY) - start.floorDiv(DAY)).toInt() - 1
         last.nights = nights
         val endDay = end.floorDiv(DAY) * DAY
-        last.restUntil = if (nights < 2) end + 16 * 60 else endDay + NIGHT + if (end.mod(DAY) > EVENING) DAY else 0
+        // Не меньше 16 часов, а после двух ночей подряд — ещё и до конца следующей ночи (ночь — 18:00-23:00).
+        val afterNight = endDay + NIGHT + if (end.mod(DAY) > EVENING) DAY else 0
+        last.restUntil = if (nights < 2) end + 16 * 60 else max(end + 16 * 60, afterNight)
     }
 
     fun columns(): List<Column> {
