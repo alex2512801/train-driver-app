@@ -1,6 +1,7 @@
 package ru.traindriver.routes
 
 import android.os.Bundle
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -11,45 +12,60 @@ import ru.traindriver.routes.route.MonthSummary
 import ru.traindriver.routes.route.RestReport
 import ru.traindriver.routes.route.RouteEntry
 
-/** Раздел 16 "Отдых": в пункте оборота и дома, по этой поездке и по всем за месяц. */
+/** Раздел 16 "Отдых": только после той поездки, из которой его открыли, — в пункте оборота или дома.
+ *  Из папки месяца — по всем поездкам месяца. */
 class RouteRestActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_MONTH = MonthScreen.EXTRA_MONTH
     }
 
-    private var trip: RouteEntry? = null
-    private lateinit var month: String
+    private var month: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_route_rest)
-        trip = MonthScreen.trip(this, intent)
-        month = savedInstanceState?.getString(EXTRA_MONTH) ?: intent.getStringExtra(EXTRA_MONTH) ?: trip?.let { MonthSplit.mainMonth(it) } ?: run { finish(); return }
-        findViewById<TextView>(R.id.msHeaderText).text = if (trip == null) "Отдых" else "16. Отдых"
-        MonthScreen.bind(this, { month }) { show(it) }
-        show(month)
+        val trip = MonthScreen.trip(this, intent)
+        if (trip != null) {
+            findViewById<TextView>(R.id.msHeaderText).text = "16. Отдых"
+            findViewById<View>(R.id.msMonthRow).visibility = View.GONE
+            findViewById<View>(R.id.msDoneButton).setOnClickListener { finish() }
+            showTrip(trip)
+            return
+        }
+        val first = savedInstanceState?.getString(EXTRA_MONTH) ?: intent.getStringExtra(EXTRA_MONTH) ?: run { finish(); return }
+        findViewById<TextView>(R.id.msHeaderText).text = "Отдых"
+        month = first
+        MonthScreen.bind(this, { month!! }) { showMonth(it) }
+        showMonth(first)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        if (::month.isInitialized) outState.putString(EXTRA_MONTH, month)
+        month?.let { outState.putString(EXTRA_MONTH, it) }
     }
 
-    private fun show(month: String) {
+    private fun showTrip(trip: RouteEntry) {
+        val leg = MonthSummary(MonthScreen.routes(this, trip), MonthSplit.mainMonth(trip), EnergyNormTable.load(this)).leg(trip.id) ?: return
+        val container = findViewById<LinearLayout>(R.id.msContainer)
+        container.addSection(EmmReport.Section("ПОСЛЕ ЭТОЙ ПОЕЗДКИ", listOf(RestReport.card(leg))), WIDE)
+        container.addView(label("Время московское. " + if (leg.endsAtHome) HOME_NOTE else TURNAROUND_NOTE, R.color.text_label, 13f), margins(top = 10))
+    }
+
+    private fun showMonth(month: String) {
         this.month = month
-        val summary = MonthSummary(MonthScreen.routes(this, trip), month, EnergyNormTable.load(this))
+        val summary = MonthSummary(MonthScreen.routes(this, null), month, EnergyNormTable.load(this))
         val container = findViewById<LinearLayout>(R.id.msContainer)
         container.removeAllViews()
-        trip?.let { summary.leg(it.id) }?.let { container.addSection(EmmReport.Section("ПОСЛЕ ЭТОЙ ПОЕЗДКИ", listOf(RestReport.card(it))), WIDE) }
-        val others = summary.legs.filter { it.endsHere && it.route.id != trip?.id }.reversed()
-        if (others.isNotEmpty()) container.addSection(EmmReport.Section(if (trip == null) "ПОЕЗДКИ МЕСЯЦА" else "ДРУГИЕ ПОЕЗДКИ МЕСЯЦА", others.map { RestReport.card(it) }), WIDE)
-        if (container.childCount == 0) container.addView(label("В этом месяце поездок нет", R.color.text_label, 16f))
-        container.addView(label(NOTE, R.color.text_label, 13f), margins(top = 10))
+        val legs = summary.legs.filter { it.endsHere }.reversed()
+        if (legs.isEmpty()) container.addView(label("В этом месяце поездок нет", R.color.text_label, 16f))
+        else container.addSection(EmmReport.Section("ПОЕЗДКИ МЕСЯЦА", legs.map { RestReport.card(it) }), WIDE)
+        container.addView(label("Время московское. В обороте: $TURNAROUND_NOTE Дома: $HOME_NOTE", R.color.text_label, 13f), margins(top = 10))
     }
 }
 
 private const val WIDE = 2f
 
-private const val NOTE = "Время московское. Считается, как в вашей таблице. В обороте: 50 % — половина отработанного (после работы меньше 6 часов — 3 часа), " +
-    "100 % — столько же, сколько отработано. Дома: отработано за поездку × 2,61 минус отдых в обороте, не меньше 16 часов; с выходным — на сутки больше, не меньше 48 часов. " +
-    "Минимальный: не меньше 16 часов, а если в поездке две ночи и больше — ещё и до конца следующей ночи, которую спят дома, до 23:00. Ночь — с 18:00 до 23:00 по Москве: сдача в 18:00 — уже ночь, явка в 23:00 — ещё нет."
+private const val TURNAROUND_NOTE = "50 % — половина отработанного (после работы меньше 6 часов — 3 часа), 100 % — столько же, сколько отработано."
+
+private const val HOME_NOTE = "Отработано за всю поездку от выезда из дома × 2,61 минус отдых в обороте, не меньше 16 часов; с выходным — на сутки больше, не меньше 48 часов. " +
+    "Минимальный: не меньше 16 часов, а если в поездке две ночи и больше — ещё и до конца следующей ночи, которую спят дома, до 23:00. Ночь — с 18:00 до 23:00: сдача в 18:00 — уже ночь, явка в 23:00 — ещё нет."

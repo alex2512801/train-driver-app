@@ -60,7 +60,7 @@ class MonthHoursTest {
         assertEquals("8:40, до 02.09 06:00", first["Отдых 100 %"])
         assertEquals("5:20 — норма", first["Фактически"])
         assertEquals("5:20", last["В обороте"])
-        assertEquals("51:13, до 04.09 18:53", last["Без выходного"])
+        assertEquals("51:13, до 04.09 18:53", last["2,61 без выходного"])
         assertEquals("16:00, до 03.09 07:40", last["Минимальный"])
         assertEquals(180, RestReport.half(5 * 60 + 59))
         assertEquals(180, RestReport.half(6 * 60))

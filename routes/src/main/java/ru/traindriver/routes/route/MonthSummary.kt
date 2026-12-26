@@ -27,7 +27,8 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
         var restBefore: Int? = null
         /** Фактический отдых до следующей явки, в обороте или дома; null — следующей поездки ещё нет. */
         var restAfter: Int? = null
-        /** Дальше — только у плеча, которым поездка закончилась. */
+        /** Дальше — только у плеча, которым поездка закончилась. Все её плечи от выезда из дома: */
+        var tripRoutes: List<RouteEntry> = emptyList()
         var tripMinutes: Int? = null
         var turnaroundRest: Int? = null
         var homeRest: Int? = null
@@ -65,6 +66,7 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
      *  (с выходным — ещё сутки, не меньше 48 часов). */
     private fun finish(trip: List<Leg>) {
         val last = trip.last()
+        last.tripRoutes = trip.map { it.route }
         val rests = trip.drop(1).map { it.restBefore ?: return }
         val work = trip.sumOf { TripTime.totalMinutes(it.route) ?: return }
         val start = trip.first().span?.first ?: return

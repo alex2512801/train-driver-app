@@ -18,7 +18,7 @@ object RestReport {
         val end = leg.span?.second
         val work = TripTime.totalMinutes(leg.route)
         val title = "${MoscowTime.format("dd.MM").format(leg.route.dateMillis)}: " + if (leg.endsAtHome) "отдых дома" else "отдых в пункте оборота"
-        if (end == null || work == null) return Card(title, listOf(Line("Не посчитан", "нет явки или сдачи")))
+        if (end == null || work == null) return Card(title, listOf(Line("Не посчитан", "поставьте явку и сдачу")))
         fun until(minutes: Int) = "${WorkTime.format(minutes)}, до ${MonthSummary.dayAndTime(end + minutes)}"
         val fact = leg.restAfter
         if (!leg.endsAtHome) return Card(title, listOfNotNull(
@@ -31,13 +31,15 @@ object RestReport {
                 else -> " — норма"
             }) }
         ))
-        val rest = leg.homeRest ?: return Card(title, listOf(Line("Не посчитан", "нет времени в одной из записей поездки")))
+        val days = leg.tripRoutes.map { MoscowTime.format("dd.MM").format(it.dateMillis) }
+        val rest = leg.homeRest ?: return Card(title, listOf(Line("Не посчитан", "проверьте явку и сдачу в маршрутах этой поездки: ${days.joinToString(", ")}")))
         val restUntil = leg.restUntil!!
         return Card(title, listOfNotNull(
+            if (days.size > 1) Line("Маршруты поездки", days.joinToString(", ")) else null,
             Line("Отработано", WorkTime.format(leg.tripMinutes!!)),
             leg.turnaroundRest?.let { Line("В обороте", WorkTime.format(it)) },
-            Line("Без выходного", until(rest)),
-            Line("С выходным", until(leg.homeRestWithDayOff!!)),
+            Line("2,61 без выходного", until(rest)),
+            Line("2,61 с выходным", until(leg.homeRestWithDayOff!!)),
             Line("Минимальный", until((restUntil - end).toInt())),
             Line("Ночей", "${leg.nights}"),
             fact?.let { Line("Фактически", WorkTime.format(it) + if (end + it < restUntil) " — меньше минимального!" else "") }
