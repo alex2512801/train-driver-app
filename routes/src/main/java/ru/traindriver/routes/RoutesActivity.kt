@@ -86,7 +86,7 @@ class RoutesActivity : AppCompatActivity() {
             else -> "${MonthSplit.title(folder)} ${folder.take(YEAR_LENGTH)}"
         }
         when (folder.length) {
-            0 -> byMonth.keys.map { it.take(YEAR_LENGTH) }.distinct().reversed().forEach { year ->
+            0 -> byMonth.keys.map { it.take(YEAR_LENGTH) }.distinct().forEach { year ->
                 addFolder(container, year, "$year год", byMonth.filterKeys { it.startsWith(year) }.values.flatten().distinctBy { it.id })
             }
             YEAR_LENGTH -> byMonth.filterKeys { it.startsWith(folder) }.forEach { (month, list) -> addFolder(container, month, MonthSplit.title(month), list) }
