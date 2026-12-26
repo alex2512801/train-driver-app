@@ -2,6 +2,7 @@ package ru.traindriver.routes.route
 
 import java.io.File
 import java.io.OutputStream
+import java.security.MessageDigest
 
 /** Поездки месяца в таблице машиниста: одна поездка — один лист "1", "2", "3"… Программа
  *  заполняет только те ячейки, которые машинист заполнял руками, остальное считает таблица.
@@ -22,7 +23,10 @@ object RouteWorkbook {
         e.assistantDriver + if (e.assistantDriver.isBlank() || e.assistantBadge.isBlank()) "" else "  таб. №${e.assistantBadge}"
 
     /** "Окончание поездки": этим маршрутом машинист вернулся домой. */
-    fun endsAtHome(e: RouteEntry): Boolean = e.toStation == HOME || e.passengerTrips.any { it.to == HOME }
+    fun endsAtHome(e: RouteEntry): Boolean = e.atHome ?: arrivesHome(e)
+
+    /** То же по одной станции прибытия, поезда или следования пассажиром. */
+    fun arrivesHome(e: RouteEntry): Boolean = (e.byStations && e.toStation == HOME) || e.passengerTrips.any { it.to == HOME }
 
     /** Сколько листов для поездок в таблице; 0 — это не маршрутный лист. */
     fun tripSheets(template: XlsxTemplate): Int =
@@ -37,10 +41,26 @@ object RouteWorkbook {
         val sorted = routes.sortedWith(compareBy({ MoscowTime.format("yyyyMMdd").format(it.dateMillis) }, { it.yavka.ifBlank { "99" } }, { it.id }))
         val used = sorted.size.coerceAtLeast(1)
         val changes = (1..used).associate { "$it" to sorted.getOrNull(it - 1).let { e -> cells(e, finished = e?.id !in unfinished) + if (it == 1) manualCells(manual) else emptyMap() } }
-        template.write(out, changes, recalculated = setOf("Итог"), removed = (used + 1..count).map { "$it" }.toSet())
+        val marks = sorted.withIndex().associate { (i, e) -> "${i + 1}" to mark(e, finished = e.id !in unfinished) }
+        // Образцом могла стать прежняя выгрузка: её пометки к новым поездкам не относятся.
+        val old = template.marks.keys.associateWith { "" }
+        template.write(out, changes, recalculated = setOf("Итог"), removed = (used + 1..count).map { "$it" }.toSet(), marked = old.filterKeys { (it.toIntOrNull() ?: 0) <= used } + marks)
     }
 
-    private fun manualCells(manual: Map<HourKind, Int>): Map<String, CellValue> =
+    /** Пометка листа: какая поездка на нём и что программа в него записала. По ней видно, менялась ли
+     *  поездка в программе с тех пор, даже если на листе правили в Excel. */
+    internal fun mark(e: RouteEntry, finished: Boolean): String {
+        val text = cells(e, finished).entries.joinToString("\n") { (cell, value) ->
+            cell + "=" + when (value) {
+                is CellValue.Number -> "${value.value}"
+                is CellValue.Text -> value.value
+                CellValue.Empty -> ""
+            }
+        }
+        return "${e.id}:" + MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).take(8).joinToString("") { "%02x".format(it) }
+    }
+
+    internal fun manualCells(manual: Map<HourKind, Int>): Map<String, CellValue> =
         manual.filterKeys { it.cell != null }.map { (kind, minutes) -> kind.cell!! to CellValue.Number(minutes / DAY_MINUTES) }.toMap()
 
     private const val DAY_MINUTES = 24 * 60.0

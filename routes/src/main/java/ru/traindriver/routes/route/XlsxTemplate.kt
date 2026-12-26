@@ -29,16 +29,44 @@ class XlsxTemplate(private val file: File) {
         }.toMap()
     }
 
+    /** Файл внутри .xlsx текстом; null — такого нет. */
+    fun part(path: String): String? = ZipFile(file).use { zip -> zip.getEntry(path)?.let { zip.getInputStream(it).readBytes().toString(Charsets.UTF_8) } }
+
+    /** Строки, на которые ячейки ссылаются по номеру, вместе с оформлением внутри них. */
+    fun sharedItems(): List<String> = SHARED_ITEM.findAll(part(SHARED_STRINGS) ?: "").map { it.groupValues[1] }.toList()
+
+    /** Пометки программы: лист -> чем он заполнен. Хранятся скрытыми именами книги, на листах их не видно. */
+    val marks: Map<String, String> by lazy {
+        DEFINED_NAME.findAll(part(WORKBOOK) ?: "").mapNotNull { match ->
+            val name = attribute("<n ${match.groupValues[1]}>", "name")
+            if (name.startsWith(MARK)) name.removePrefix(MARK) to unescape(match.groupValues[2]).trim('"') else null
+        }.toMap()
+    }
+
     /** [changes] — лист -> ячейка -> значение. На этих листах и на [recalculated] стираются
-     *  сохранённые результаты формул. Листы [removed] в копию не попадают. */
-    fun write(out: OutputStream, changes: Map<String, Map<String, CellValue>>, recalculated: Set<String>, removed: Set<String> = emptySet()) {
+     *  сохранённые результаты формул. Листы [removed] в копию не попадают.
+     *  [added] — новые листы для поездок: имя -> содержимое, [styles] — оформление с учётом этих листов.
+     *  [marked] — новые пометки, см. [marks]; прежние остаются, если лист не удалён. */
+    fun write(
+        out: OutputStream, changes: Map<String, Map<String, CellValue>>, recalculated: Set<String>, removed: Set<String> = emptySet(),
+        added: Map<String, String> = emptyMap(), styles: String? = null, marked: Map<String, String> = emptyMap()
+    ) {
         val removedPaths = removed.mapNotNull { sheets[it] }.toSet()
+        val allMarks = marks.filterKeys { it !in removed } + marked
         // Порядок расчёта (calcChain) ссылается и на удалённые листы; Excel составит его заново.
-        val dropped = if (removedPaths.isEmpty()) emptySet() else
+        val dropped = if (removedPaths.isEmpty() && added.isEmpty()) emptySet() else
             removedPaths + removedPaths.map { "${it.substringBeforeLast('/')}/_rels/${it.substringAfterLast('/')}.rels" } + CALC_CHAIN
         val byPath = sheets.entries.associate { it.value to it.key }
         ZipFile(file).use { zip ->
+            val taken = zip.entries().asSequence().map { it.name }.toSet()
+            val free = generateSequence(1) { it + 1 }.map { "worksheets/sheet$it.xml" }.filter { "xl/$it" !in taken }.iterator()
+            val addedPaths = added.keys.associateWith { free.next() }
             ZipOutputStream(out).use { result ->
+                for ((name, xml) in added) {
+                    result.putNextEntry(ZipEntry("xl/${addedPaths[name]}"))
+                    result.write(fillSheet(xml, changes[name].orEmpty()).toByteArray())
+                    result.closeEntry()
+                }
                 for (entry in zip.entries()) {
                     if (entry.name in dropped) continue
                     val bytes = zip.getInputStream(entry).readBytes()
@@ -46,8 +74,14 @@ class XlsxTemplate(private val file: File) {
                     result.putNextEntry(ZipEntry(entry.name))
                     result.write(
                         when {
-                            entry.name == WORKBOOK -> recalculateOnOpen(withoutSheets(bytes.toString(Charsets.UTF_8), removed)).toByteArray()
-                            entry.name == RELATIONS || entry.name == CONTENT_TYPES -> withoutParts(bytes.toString(Charsets.UTF_8), dropped).toByteArray()
+                            entry.name == WORKBOOK -> recalculateOnOpen(withMarks(withSheets(withoutSheets(bytes.toString(Charsets.UTF_8), removed), added.keys), allMarks)).toByteArray()
+                            entry.name == RELATIONS -> withoutParts(bytes.toString(Charsets.UTF_8), dropped).replaceFirst("</Relationships>", addedPaths.entries.joinToString("") { (name, path) ->
+                                "<Relationship Id=\"${relation(name)}\" Type=\"$SHEET_RELATION\" Target=\"$path\"/>"
+                            } + "</Relationships>").toByteArray()
+                            entry.name == CONTENT_TYPES -> withoutParts(bytes.toString(Charsets.UTF_8), dropped).replaceFirst("</Types>", addedPaths.values.joinToString("") { path ->
+                                "<Override PartName=\"/xl/$path\" ContentType=\"$SHEET_TYPE\"/>"
+                            } + "</Types>").toByteArray()
+                            entry.name == STYLES && styles != null -> styles.toByteArray()
                             sheet != null && (sheet in changes || sheet in recalculated) ->
                                 fillSheet(bytes.toString(Charsets.UTF_8), changes[sheet].orEmpty()).toByteArray()
                             else -> bytes
@@ -76,6 +110,10 @@ class XlsxTemplate(private val file: File) {
     }
 
     companion object {
+        const val STYLES = "xl/styles.xml"
+        private const val MARK = "marshruty_"
+        private const val SHEET_RELATION = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"
+        private const val SHEET_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"
         private const val SHARED_STRINGS = "xl/sharedStrings.xml"
         private val SHARED_ITEM = Regex("<si\\b[^>]*?(?:/>|>(.*?)</si>)", RegexOption.DOT_MATCHES_ALL)
         /** Подсказки произношения внутри строки в сам текст не входят. */
@@ -104,14 +142,14 @@ class XlsxTemplate(private val file: File) {
         private const val CONTENT_TYPES = "[Content_Types].xml"
         private const val CALC_CHAIN = "xl/calcChain.xml"
         private val SHEET = Regex("<sheet\\b[^>]*/>")
-        private val DEFINED_NAME = Regex("<definedName\\b([^>]*)>.*?</definedName>", RegexOption.DOT_MATCHES_ALL)
+        private val DEFINED_NAME = Regex("<definedName\\b([^>]*)>(.*?)</definedName>", RegexOption.DOT_MATCHES_ALL)
         private val PART = Regex("<(?:Relationship|Override)\\b[^>]*/>")
         private val TAG = Regex("<(\\w+)\\b[^>]*>")
         private val ROW = Regex("<row\\b([^>]*?)(?:/>|>(.*?)</row>)", RegexOption.DOT_MATCHES_ALL)
-        private val CELL = Regex("<c\\b([^>]*?)(?:/>|>(.*?)</c>)", RegexOption.DOT_MATCHES_ALL)
+        internal val CELL = Regex("<c\\b([^>]*?)(?:/>|>(.*?)</c>)", RegexOption.DOT_MATCHES_ALL)
         private val CACHED = Regex("<v\\b[^>]*?(?:/>|>.*?</v>)", RegexOption.DOT_MATCHES_ALL)
 
-        private fun attribute(tag: String, name: String): String =
+        internal fun attribute(tag: String, name: String): String =
             Regex("\\s${Regex.escape(name)}=\"([^\"]*)\"").find(tag)?.groupValues?.get(1) ?: ""
 
         /** Книга без листов [removed]. Имена и открытая вкладка ссылаются на листы по порядковому
@@ -132,6 +170,31 @@ class XlsxTemplate(private val file: File) {
                 }
                 .replace("<definedNames></definedNames>", "")
                 .replace(Regex("\\b(activeTab|firstSheet)=\"(\\d+)\"")) { "${it.groupValues[1]}=\"${moved(it.groupValues[2]).coerceAtLeast(0)}\"" }
+        }
+
+        private fun relation(sheet: String) = "rIdMarshruty$sheet"
+
+        /** Книга с новыми листами [added] сразу после последней поездки. */
+        private fun withSheets(xml: String, added: Set<String>): String {
+            if (added.isEmpty()) return xml
+            val all = SHEET.findAll(xml).toList()
+            val at = all.indexOfLast { attribute(it.value, "name").toIntOrNull() != null } + 1
+            val firstId = all.maxOf { attribute(it.value, "sheetId").toInt() } + 1
+            val new = added.withIndex().joinToString("") { (i, name) -> "<sheet name=\"$name\" sheetId=\"${firstId + i}\" r:id=\"${relation(name)}\"/>" }
+            val place = all.getOrNull(at)?.range?.first ?: (all.last().range.last + 1)
+            return (xml.substring(0, place) + new + xml.substring(place))
+                .replace(Regex("\\b(localSheetId|activeTab|firstSheet)=\"(\\d+)\"")) {
+                    val index = it.groupValues[2].toInt()
+                    "${it.groupValues[1]}=\"${if (index >= at) index + added.size else index}\""
+                }
+        }
+
+        private fun withMarks(xml: String, marks: Map<String, String>): String {
+            val clean = xml.replace(DEFINED_NAME) { if (attribute("<n ${it.groupValues[1]}>", "name").startsWith(MARK)) "" else it.value }
+            if (marks.isEmpty()) return clean
+            val names = marks.entries.joinToString("") { (sheet, value) -> "<definedName name=\"$MARK$sheet\" hidden=\"1\">\"${escape(value)}\"</definedName>" }
+            return if ("</definedNames>" in clean) clean.replaceFirst("</definedNames>", "$names</definedNames>")
+            else clean.replaceFirst("</sheets>", "</sheets><definedNames>$names</definedNames>")
         }
 
         /** Список частей файла без [dropped]: пути там записаны от корня или от папки xl. */

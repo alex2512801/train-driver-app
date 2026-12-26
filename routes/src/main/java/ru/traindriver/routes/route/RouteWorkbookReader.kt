@@ -22,8 +22,8 @@ object RouteWorkbookReader {
 
     private const val MANEUVER_MARK = "ман."
     /** Столбцы "Данные поезда при изменении в пути следования": своих полей в программе нет. */
-    private val TRAIN_CHANGES = listOf("N" to "поезд №", "O" to "нетто ", "P" to "брутто ", "Q" to "осей ", "R" to "усл. дл. ")
-    private val SETTINGS = setOf("P8", "X31", "E16", "H25", "H27") + HourKind.values().mapNotNull { it.cell }
+    internal val TRAIN_CHANGES = listOf("N" to "поезд №", "O" to "нетто ", "P" to "брутто ", "Q" to "осей ", "R" to "усл. дл. ")
+    internal val SETTINGS = setOf("P8", "X31", "E16", "H25", "H27") + HourKind.values().mapNotNull { it.cell }
     private val ASSISTANT = Regex("^(.*?)\\s*таб\\.?\\s*№?\\s*(\\d+)$")
     private val WARM = Regex("^t=\\+(\\d+)°C$")
 
@@ -33,8 +33,7 @@ object RouteWorkbookReader {
         if (RouteWorkbook.tripSheets(template) == 0) return readOld(template, firstId)
         val names = template.sheets.keys.filter { it.toIntOrNull() != null }.sortedBy { it.toInt() }
         val inputs = RouteWorkbook.blankCells().keys
-        val labels = template.read(names.take(1), LABELS.keys).values.first()
-        val otherLayout = LABELS.filter { (cell, label) -> letters((labels[cell] as? CellValue.Text)?.value ?: "") != letters(label) }.keys.toList()
+        val otherLayout = otherLayout(template, names.first())
         if (otherLayout.isNotEmpty()) return Result(emptyList(), emptyList(), otherLayout)
         val routes = mutableListOf<RouteEntry>()
         val skipped = mutableListOf<String>()
@@ -50,6 +49,11 @@ object RouteWorkbookReader {
             } else if (cells.keys.any { it !in SETTINGS }) skipped.add(name)
         }
         return Result(routes, skipped, manual = manual)
+    }
+
+    internal fun otherLayout(template: XlsxTemplate, sheet: String): List<String> {
+        val labels = template.read(listOf(sheet), LABELS.keys).values.first()
+        return LABELS.filter { (cell, label) -> letters((labels[cell] as? CellValue.Text)?.value ?: "") != letters(label) }.keys.toList()
     }
 
     /** Таблицы прежних лет, см. [OldWorkbook]. */
@@ -159,7 +163,7 @@ object RouteWorkbookReader {
             if (i < maneuvers.size) maneuvers[i] = maneuvers[i].copy(start = start, end = end) else maneuvers.add(Maneuver(start, end))
         }
 
-        return RouteEntry(
+        val entry = RouteEntry(
             id = id, dateMillis = date, routeNumber = text("B1"), yavka = time("B3"),
             priemkaStart = time("B4"), priemkaEnd = time("C4"), sdachaPrevCrew = time("B5"),
             kpVyhod = time("B6"), kpZahod = time("B7"), sdachaStart = time("B8"), sdachaEnd = time("C8"), sdachaFinal = time("B9"),
@@ -182,6 +186,9 @@ object RouteWorkbookReader {
             speedRestrictions = RouteWorkbook.RESTRICTIONS.map { SpeedRestriction(text("S$it"), text("U$it")) }.filter { it != SpeedRestriction() },
             stops = stops, maneuvers = maneuvers
         )
+        // Половина переходной поездки в первом месяце не окончена, где бы ни была станция прибытия.
+        val atHome = mapOf("да" to true, "нет" to false)[text("P8").lowercase()]
+        return if (atHome == null || atHome == RouteWorkbook.arrivesHome(entry) || MonthSplit.isMarked(entry)) entry else entry.copy(atHome = atHome)
     }
 
     /** "114 путь-М146 → до М2" — полурейсы 114 путь → М146 и М146 → М2. */
@@ -207,7 +214,7 @@ object RouteWorkbookReader {
     }
 
     /** Полдень этого дня по Москве; дата бывает числом Excel или текстом "1.09.2026". */
-    private fun date(value: CellValue?): Long? {
+    internal fun date(value: CellValue?): Long? {
         val text = when (value) {
             is CellValue.Number -> {
                 if (value.value < 1) return null

@@ -70,7 +70,7 @@ class RouteWorkbookTest {
             assertTrue("calcChain" !in read("xl/_rels/workbook.xml.rels") && "s1.xml" !in read("xl/_rels/workbook.xml.rels"))
             assertEquals("<Types><Override PartName=\"/xl/worksheets/s0.xml\"/></Types>", read("[Content_Types].xml"))
             val book = read("xl/workbook.xml")
-            assertTrue(book, "activeTab=\"1\"" in book && "<definedName name=\"b\" localSheetId=\"1\">y</definedName><definedName name=\"c\">z</definedName></definedNames>" in book && "name=\"a\"" !in book)
+            assertTrue(book, "activeTab=\"1\"" in book && "<definedName name=\"b\" localSheetId=\"1\">y</definedName><definedName name=\"c\">z</definedName>" in book && "name=\"a\"" !in book)
         }
     }
 

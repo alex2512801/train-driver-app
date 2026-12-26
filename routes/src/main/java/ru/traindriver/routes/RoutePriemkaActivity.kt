@@ -20,6 +20,7 @@ import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.PersonName
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
+import ru.traindriver.routes.route.RouteWorkbook
 
 /**
  * Раздел 1 "Общие данные": явка и сдача, направление, приборы, помощник, электровоз с поездом,
@@ -31,6 +32,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
     private var byStations = true
     private var branch = ""
     private var certificatePassed = false
+    private var atHome: Boolean? = null
     private var dateMillis = 0L
     private lateinit var draft: RouteEntry
     private lateinit var fromStation: StationButton
@@ -58,6 +60,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         byStations = draft.byStations
         branch = draft.branch
         certificatePassed = draft.certificatePassed
+        atHome = draft.atHome
 
         val routeNumber = input(R.id.rpRouteNumberInput, draft.routeNumber)
         val yavka = timeRow(R.id.rpYavkaRow, "Явка", draft.yavka)
@@ -124,6 +127,12 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
             refreshCertificate()
         }
         findViewById<Button>(R.id.rpBranchButton).setOnClickListener { chooseBranch() }
+        findViewById<Button>(R.id.rpAtHomeButton).setOnClickListener {
+            val byStation = RouteWorkbook.arrivesHome(withRoute(draft))
+            val chosen = !(atHome ?: byStation)
+            atHome = if (chosen == byStation) null else chosen
+            refreshAtHome()
+        }
         findViewById<Button>(R.id.rpRouteTypeToggle).setOnClickListener {
             byStations = !byStations
             refreshRouteType()
@@ -185,6 +194,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                 receiverRole = receiverRole.value,
                 receiverName = PersonName.format(receiverName.text.toString()),
                 certificatePassed = certificatePassed,
+                atHome = atHome,
                 autopilotTrips = autopilotTrips(),
                 temperatureC = temperature.text.toString().let { if (belowZero && it.any { digit -> digit != '0' }) "-$it" else it }
             )
@@ -197,6 +207,15 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
             fromKm = fromKmInput.text.toString(), toKm = toKmInput.text.toString(), branch = branch
         )
         return route.copy(direction = if (route.isEven() == false) Direction.ODD else Direction.EVEN)
+    }
+
+    /** От этого зависит отдых: дома — по 2,61 и минимальный, в обороте — 50-100 %. */
+    private fun refreshAtHome() {
+        val home = atHome ?: RouteWorkbook.arrivesHome(withRoute(draft))
+        findViewById<Button>(R.id.rpAtHomeButton).text = (if (home) "Да, поездка окончена" else "Нет, пункт оборота")
+        findViewById<TextView>(R.id.rpAtHomeHint).text =
+            (if (atHome == null) "Определено по станции прибытия, нажмите, чтобы поменять. " else "Отмечено вами. ") +
+                (if (home) "Отдых считается домашний: 2,61 и минимальный." else "Отдых считается в обороте: 50–100 %.")
     }
 
     /** Карты свои у каждого месяца, поэтому их список меняется вместе с датой. */
@@ -255,6 +274,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         findViewById<Button>(R.id.rpRouteTypeToggle).text = if (byStations) "По станциям" else "По километрам"
         findViewById<View>(R.id.rpStationsBlock).visibility = if (byStations) View.VISIBLE else View.GONE
         findViewById<View>(R.id.rpKmBlock).visibility = if (byStations) View.GONE else View.VISIBLE
+        refreshAtHome()
         refreshDirection()
         refreshKeypadTargets()
     }

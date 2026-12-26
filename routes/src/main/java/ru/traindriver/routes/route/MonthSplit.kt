@@ -87,6 +87,9 @@ object MonthSplit {
         )
     }
 
+    /** Половина переходной поездки, прочитанная из таблицы. */
+    fun isMarked(e: RouteEntry): Boolean = MARK_LINE.containsMatchIn(e.notes)
+
     fun isSplit(e: RouteEntry): Boolean = parts(e).size > 1
 
     /** В каком месяце считать то, что не делится: электроэнергию, скорость, саму поездку. Это

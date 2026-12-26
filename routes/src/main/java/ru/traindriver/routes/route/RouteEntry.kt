@@ -257,6 +257,8 @@ data class RouteEntry(
     val receiverRole: String = "",
     val receiverName: String = "",
     val certificatePassed: Boolean = false,
+    /** Поездка окончена в основном депо: отмечено вручную; null — программа решает по станции прибытия. */
+    val atHome: Boolean? = null,
     // Электроэнергия
     val tractionMeters: List<EnergyMeter> = List(MIN_METERS) { EnergyMeter() },
     val regenMeters: List<EnergyMeter> = List(MIN_METERS) { EnergyMeter() },
@@ -833,6 +835,7 @@ object RoutesStore {
         put("receiverRole", e.receiverRole)
         put("receiverName", e.receiverName)
         put("certificatePassed", e.certificatePassed)
+        e.atHome?.let { put("atHome", it) }
         put("tractionMeters", metersToJson(e.tractionMeters))
         put("regenMeters", metersToJson(e.regenMeters))
         put("tractionMetersOk", e.tractionMetersOk)
@@ -926,6 +929,7 @@ object RoutesStore {
             receiverRole = o.optString("receiverRole"),
             receiverName = o.optString("receiverName"),
             certificatePassed = o.optBoolean("certificatePassed"),
+            atHome = if (o.has("atHome")) o.getBoolean("atHome") else null,
             tractionMeters = metersFromJson(o.optJSONArray("tractionMeters")),
             regenMeters = metersFromJson(o.optJSONArray("regenMeters")),
             tractionMetersOk = o.optBoolean("tractionMetersOk", true),
