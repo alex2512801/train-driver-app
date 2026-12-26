@@ -36,7 +36,7 @@
                 <EditText android:id="@+id/rpRouteNumberInput" style="@style/RestrictionDigitBox" android:layout_width="120dp" android:textSize="16sp" android:inputType="number" android:maxLength="10" />
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
-                <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Дата" android:textColor="@color/text_label" android:textSize="13sp" />
+                <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Дата явки" android:textColor="@color/text_label" android:textSize="13sp" />
                 <Button android:id="@+id/rpDatePrev" style="@style/HeaderToggleButton" android:layout_width="44dp" android:text="◀" />
                 <Button android:id="@+id/rpDateText" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="6dp" android:layout_marginEnd="6dp" android:textSize="16sp" />
                 <Button android:id="@+id/rpDateNext" style="@style/HeaderToggleButton" android:layout_width="44dp" android:text="▶" />

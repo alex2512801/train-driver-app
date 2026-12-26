@@ -76,17 +76,7 @@ class RouteEntryActivity : AppCompatActivity() {
         val draft = RouteDraftStore.draft ?: run { finish(); return }
 
         if (RoutesStore.find(this, draft.id) != null) {
-            findViewById<TextView>(R.id.reHeaderText).text = "Маршрут от ${dateFormat.format(draft.dateMillis)}"
             findViewById<Button>(R.id.reDeleteButton).visibility = View.VISIBLE
-        }
-
-        refreshDateText()
-
-        findViewById<Button>(R.id.reDatePrev).setOnClickListener { shiftDate(-1) }
-        findViewById<Button>(R.id.reDateNext).setOnClickListener { shiftDate(1) }
-        findViewById<Button>(R.id.reDateToday).setOnClickListener { setDate(System.currentTimeMillis()) }
-        findViewById<Button>(R.id.reDateText).setOnClickListener {
-            RouteDraftStore.draft?.let { DateChooser.show(this, it.dateMillis, ::setDate) }
         }
 
         for ((id, screen) in SECTIONS) findViewById<Button>(id).setOnClickListener { startActivity(Intent(this, screen)) }
@@ -139,10 +129,10 @@ class RouteEntryActivity : AppCompatActivity() {
         RouteDraftStore.open(routeId?.let { RoutesStore.find(this, it) } ?: RouteEntry(id = now, dateMillis = now))
     }
 
-    /** Дату можно поменять и в разделе "Общие данные". */
+    /** Дату меняют в разделе "Общие данные". */
     override fun onResume() {
         super.onResume()
-        refreshDateText()
+        showTitle()
     }
 
     private fun saveAndClose() {
@@ -181,18 +171,10 @@ class RouteEntryActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun refreshDateText() {
-        findViewById<Button>(R.id.reDateText).text = DateChooser.label(RouteDraftStore.draft?.dateMillis ?: System.currentTimeMillis())
-    }
-
-    private fun shiftDate(days: Int) {
-        RouteDraftStore.draft?.let { setDate(MoscowTime.shiftDays(it.dateMillis, days)) }
-    }
-
-    private fun setDate(millis: Long) {
+    private fun showTitle() {
         val draft = RouteDraftStore.draft ?: return
-        RouteDraftStore.update(this, draft.copy(dateMillis = millis))
-        refreshDateText()
+        val name = if (RoutesStore.find(this, draft.id) != null) "Маршрут" else "Новый маршрут"
+        findViewById<TextView>(R.id.reHeaderText).text = "$name от ${dateFormat.format(draft.dateMillis)}"
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
