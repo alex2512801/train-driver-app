@@ -25,6 +25,8 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
         val endsHere: Boolean = MonthSplit.endsIn(route, month)
         /** Отдых в пункте оборота перед этим плечом. */
         var restBefore: Int? = null
+        /** Фактический отдых до следующей явки, в обороте или дома; null — следующей поездки ещё нет. */
+        var restAfter: Int? = null
         /** Дальше — только у плеча, которым поездка закончилась. */
         var tripMinutes: Int? = null
         var turnaroundRest: Int? = null
@@ -39,9 +41,12 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
         .sortedWith(compareBy({ Math.floorDiv(MoscowTime.wallClock(it.dateMillis), DAY * 60_000) }, { it.yavka.ifBlank { it.passengerTrips.firstOrNull()?.yavka ?: "" }.ifBlank { "99" } }, { it.id }))
         .map { Leg(it, month, table) }
 
+    fun leg(id: Long): Leg? = chain.find { it.route.id == id }
+
     val legs: List<Leg> = chain.filter { it.part != null }
 
     init {
+        chain.zipWithNext { leg, next -> leg.restAfter = leg.span?.second?.let { end -> next.span?.first?.minus(end)?.toInt()?.takeIf { it >= 0 } } }
         var trip = mutableListOf<Leg>()
         for (leg in chain) {
             // Выехал из дома — прошлая поездка закончилась, даже если возвращение не записано.
@@ -141,7 +146,7 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
 
         private fun startsAtHome(e: RouteEntry) = e.fromStation == RouteWorkbook.HOME || e.passengerTrips.any { it.from == RouteWorkbook.HOME }
 
-        private fun dayAndTime(minutes: Long): String =
+        fun dayAndTime(minutes: Long): String =
             java.text.SimpleDateFormat("dd.MM HH:mm", java.util.Locale.ROOT).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(minutes * 60_000)
 
         /** null — у поезда или у какого-то следования не хватает времени. */

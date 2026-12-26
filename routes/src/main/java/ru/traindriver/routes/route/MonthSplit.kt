@@ -144,6 +144,16 @@ object MonthSplit {
         return (0..1).sumOf { i -> max(0, min(piece.end, day + (i + 1) * DAY) - max(piece.start, day + i * DAY + NIGHT_START)) }.toInt()
     }
 
+    /** Сколько отработано в праздники (по местному времени, как и граница месяца). */
+    fun holidayMinutes(e: RouteEntry, month: String): Int = intervals(e).flatMap { cut(it) }.filter { monthOf(it.start) == month }.sumOf { piece ->
+        val first = Math.floorDiv(piece.start + CHITA_AHEAD, DAY)
+        (first..Math.floorDiv(piece.end + CHITA_AHEAD, DAY)).sumOf { day ->
+            val from = day * DAY - CHITA_AHEAD
+            val date = chita(from)
+            if ((date[Calendar.MONTH] + 1) * 100 + date[Calendar.DAY_OF_MONTH] in HOLIDAYS) max(0, min(piece.end, from + DAY) - max(piece.start, from)).toInt() else 0
+        }
+    }
+
     private fun chita(moscowMinutes: Long) = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = (moscowMinutes + CHITA_AHEAD) * 60_000 }
 
     private fun monthOf(moscowMinutes: Long): String = chita(moscowMinutes).let { "%04d-%02d".format(it[Calendar.YEAR], it[Calendar.MONTH] + 1) }
@@ -161,6 +171,8 @@ object MonthSplit {
     private const val MARK = "переходная: "
     private val MARK_LINE = Regex("$MARK[а-я]+ \\d+:\\d\\d, [а-я]+ \\d+:\\d\\d \\(электроэнергия — ([а-я]+)\\)")
     private const val DAY = 24 * 60L
+    /** Праздники статьи 112 ТК РФ: месяц и число. */
+    private val HOLIDAYS = (101..108).toSet() + setOf(223, 308, 501, 509, 612, 1104)
     private const val NIGHT_START = 16 * 60L
     private const val CHITA_AHEAD = 6 * 60L
 }

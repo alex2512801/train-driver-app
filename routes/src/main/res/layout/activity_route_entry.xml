@@ -192,7 +192,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:baselineAligned="false"
-            android:layout_marginBottom="14dp">
+            android:layout_marginBottom="10dp">
             <Button
                 android:id="@+id/reTabPrintButton"
                 style="@style/SectionButton"
@@ -207,6 +207,28 @@
                 android:layout_height="64dp"
                 android:layout_marginStart="5dp"
                 android:text="14. Данные для ЭММ" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:layout_marginBottom="14dp">
+            <Button
+                android:id="@+id/reTabHoursButton"
+                style="@style/SectionButton"
+                android:layout_weight="1"
+                android:layout_height="64dp"
+                android:layout_marginEnd="5dp"
+                android:text="15. Отработанное время" />
+            <Button
+                android:id="@+id/reTabRestButton"
+                style="@style/SectionButton"
+                android:layout_weight="1"
+                android:layout_height="64dp"
+                android:layout_marginStart="5dp"
+                android:text="16. Отдых" />
         </LinearLayout>
 
         <Button

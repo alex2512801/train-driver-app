@@ -44,7 +44,8 @@ object TripReport {
     }
 
     /** [routes] — поездки, у которых в этом месяце ("2026-09") есть хотя бы часть времени. */
-    fun month(month: String, routes: List<RouteEntry>, table: EnergyNormTable): List<String> {
+    fun month(month: String, routes: List<RouteEntry>, table: EnergyNormTable, manual: Map<HourKind, Int> = emptyMap()): List<String> {
+        val hours = MonthHours(month, routes, manual)
         val parts = routes.associateWith { MonthSplit.part(it, month) }
         val main = routes.filter { MonthSplit.mainMonth(it) == month }
         val work = parts.values.mapNotNull { it?.work }
@@ -57,18 +58,14 @@ object TripReport {
         // Маршрут, где только следование пассажиром, посчитан в строке "Пассажиром".
         val incomplete = routes.count { TripTime.totalMinutes(it) == null || (it.workMinutes() == null && (it.yavka + it.sdachaFinal).isNotBlank()) }
         if (incomplete > 0) lines.add("Без явки или сдачи: $incomplete (не посчитаны)")
-        MonthNorm.minutes(MoscowTime.withDate(routes.first().dateMillis, month.take(4).toInt(), month.takeLast(2).toInt() - 1, 1))?.let { norm ->
+        hours.individualNorm?.let { norm ->
             val left = norm - total
-            lines.add("Норма ${WorkTime.format(norm)}, " + if (left >= 0) "осталось ${WorkTime.format(left)}" else "сверх нормы ${WorkTime.format(-left)}")
+            lines.add((if (hours.value(HourKind.DISTRACTION) > 0) "Норма без отвлечений" else "Норма") + " ${WorkTime.format(norm)}, " + if (left >= 0) "осталось ${WorkTime.format(left)}" else "сверх нормы ${WorkTime.format(-left)}")
         }
         lines.add("Ночные: ${WorkTime.format(parts.values.sumOf { it?.night ?: 0 })}")
-        fun hours(label: String, filter: (RouteEntry) -> Boolean) {
-            val minutes = routes.filter(filter).sumOf { parts[it]?.work ?: 0 }
-            if (minutes > 0) lines.add("$label: ${WorkTime.format(minutes)}")
+        for (kind in listOf(HourKind.HEAVY, HourKind.RESERVE, HourKind.OVER_250, HourKind.OVER_350, HourKind.HOLIDAY, HourKind.DAY_OFF, HourKind.DOUBLED, HourKind.DISTRACTION)) {
+            hours.value(kind).let { if (it > 0) lines.add("${kind.title}: ${WorkTime.format(it)}") }
         }
-        hours("Тяжеловесные / длинносоставные") { TripTime.isHeavyOrLong(it) }
-        hours("Резервом") { TripTime.isReserve(it) }
-        TripTime.Shoulder.values().forEach { shoulder -> hours("Плечо ${shoulder.label}") { TripTime.shoulder(it) == shoulder } }
 
         val speeds = main.mapNotNull { TripTime.technicalSpeed(it) }
         if (speeds.isNotEmpty()) lines.add("Средняя техническая скорость: ${EnergyNorm.number(speeds.average(), 1)} км/ч")

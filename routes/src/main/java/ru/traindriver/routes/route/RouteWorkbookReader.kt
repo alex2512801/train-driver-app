@@ -8,7 +8,9 @@ object RouteWorkbookReader {
     /** [skipped] — листы, где что-то вписано, но нет даты: такую поездку некуда положить.
      *  [otherLayout] — ячейки, где стоят не те подписи: таблица другого образца, поездки из неё
      *  не читаются, иначе данные попали бы не в свои поля. [unread] — отдельные такие листы. */
-    class Result(val routes: List<RouteEntry>, val skipped: List<String>, val otherLayout: List<String> = emptyList(), val unread: List<String> = emptyList())
+    class Result(val routes: List<RouteEntry>, val skipped: List<String>, val otherLayout: List<String> = emptyList(), val unread: List<String> = emptyList(),
+        /** Вписанные вручную часы (отвлечения, выходные…) по месяцам. */
+        val manual: Map<String, Map<HourKind, Int>> = emptyMap())
 
     /** По каким подписям узнаётся расположение ячеек. */
     internal val LABELS = mapOf(
@@ -21,7 +23,7 @@ object RouteWorkbookReader {
     private const val MANEUVER_MARK = "ман."
     /** Столбцы "Данные поезда при изменении в пути следования": своих полей в программе нет. */
     private val TRAIN_CHANGES = listOf("N" to "поезд №", "O" to "нетто ", "P" to "брутто ", "Q" to "осей ", "R" to "усл. дл. ")
-    private val SETTINGS = setOf("P8", "X31", "E16", "H25", "H27")
+    private val SETTINGS = setOf("P8", "X31", "E16", "H25", "H27") + HourKind.values().mapNotNull { it.cell }
     private val ASSISTANT = Regex("^(.*?)\\s*таб\\.?\\s*№?\\s*(\\d+)$")
     private val WARM = Regex("^t=\\+(\\d+)°C$")
 
@@ -36,12 +38,18 @@ object RouteWorkbookReader {
         if (otherLayout.isNotEmpty()) return Result(emptyList(), emptyList(), otherLayout)
         val routes = mutableListOf<RouteEntry>()
         val skipped = mutableListOf<String>()
+        val manual = mutableMapOf<String, MutableMap<HourKind, Int>>()
         for ((name, cells) in template.read(names, inputs + SETTINGS)) {
             val date = date(cells["B2"])
-            if (date != null) routes.add(entry(cells, firstId + routes.size, date))
-            else if (cells.keys.any { it !in SETTINGS }) skipped.add(name)
+            if (date != null) {
+                val route = entry(cells, firstId + routes.size, date).also { routes.add(it) }
+                for (kind in HourKind.values()) {
+                    val minutes = ((cells[kind.cell] as? CellValue.Number)?.value ?: continue).let { Math.round(it * 24 * 60).toInt() }
+                    if (minutes > 0) manual.getOrPut(MonthSplit.mainMonth(route)) { mutableMapOf() }.merge(kind, minutes, Int::plus)
+                }
+            } else if (cells.keys.any { it !in SETTINGS }) skipped.add(name)
         }
-        return Result(routes, skipped)
+        return Result(routes, skipped, manual = manual)
     }
 
     /** Таблицы прежних лет, см. [OldWorkbook]. */

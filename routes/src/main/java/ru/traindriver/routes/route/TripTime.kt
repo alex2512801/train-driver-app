@@ -4,18 +4,6 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-/** Норма часов по месяцам — лист "Данные", производственный календарь. */
-object MonthNorm {
-    private const val YEAR = 2026
-    private val HOURS = listOf(120, 152, 168, 175, 151, 167, 184, 168, 176, 176, 159, 176)
-
-    /** null для года, которого в таблице нет. */
-    fun minutes(dateMillis: Long): Int? {
-        val (year, month) = MoscowTime.format("yyyy M").format(dateMillis).split(" ").map { it.toInt() }
-        return if (year == YEAR) HOURS[month - 1] * 60 else null
-    }
-}
-
 /** Участковая скорость и часы, которые в маршрутном листе учитываются отдельно. */
 object TripTime {
     private const val DAY = 24 * 60

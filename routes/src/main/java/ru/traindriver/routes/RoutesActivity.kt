@@ -10,6 +10,7 @@ import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import ru.traindriver.routes.route.EnergyNormTable
+import ru.traindriver.routes.route.MonthHoursStore
 import ru.traindriver.routes.route.MonthSplit
 import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.RouteEntry
@@ -109,6 +110,8 @@ class RoutesActivity : AppCompatActivity() {
         container.addView(monthButton("Сводная таблица «Итог»", "summary $month") {
             startActivity(Intent(this, RouteSummaryActivity::class.java).putExtra(RouteSummaryActivity.EXTRA_MONTH, month))
         })
+        container.addView(monthButton("Отработанное время", "hours $month") { startActivity(Intent(this, RouteHoursActivity::class.java).putExtra(RouteHoursActivity.EXTRA_MONTH, month)) })
+        container.addView(monthButton("Отдых", "rest $month") { startActivity(Intent(this, RouteRestActivity::class.java).putExtra(RouteRestActivity.EXTRA_MONTH, month)) })
         container.addView(monthButton("Выгрузить месяц в Excel", "excel $month") { excel.start(month, routes) })
         for (route in routes.sortedWith(compareByDescending<RouteEntry> { day(it) }.thenByDescending { it.yavka })) {
             val row = listRow(
@@ -145,7 +148,7 @@ class RoutesActivity : AppCompatActivity() {
     /** Итог за месяц. Поездки без явки или сдачи в сумму не попадают — их число показано
      *  отдельно, чтобы неполный итог не выглядел полным. */
     private fun monthHeader(routes: List<RouteEntry>): TextView {
-        val lines = TripReport.month(folder, routes, EnergyNormTable.load(this))
+        val lines = TripReport.month(folder, routes, EnergyNormTable.load(this), MonthHoursStore.load(this, folder))
         return TextView(this).apply {
             text = lines.joinToString("\n")
             setTextColor(getColor(R.color.accent))

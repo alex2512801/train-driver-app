@@ -1,0 +1,50 @@
+package ru.traindriver.routes
+
+import android.content.Context
+import android.graphics.Typeface
+import android.view.Gravity
+import android.widget.LinearLayout
+import android.widget.LinearLayout.LayoutParams.MATCH_PARENT
+import android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+import android.widget.TextView
+import ru.traindriver.routes.route.EmmReport
+
+private const val EMPTY = "не заполнено"
+
+/** Разделы, где только читают: заголовок, под ним рамки со строками "что — сколько". */
+fun LinearLayout.addSection(section: EmmReport.Section, valueWeight: Float = 1f) {
+    addTitle(section.title)
+    if (section.cards.isEmpty()) addView(context.label(EMPTY, R.color.missing, 16f))
+    for (card in section.cards) addView(cardView(card, valueWeight = valueWeight), context.margins(bottom = 6))
+}
+
+fun LinearLayout.addTitle(title: String) = addView(context.label(title, R.color.accent, 14f, bold = true), context.margins(top = 10, bottom = 4))
+
+/** Рамка; [emphasized] — подпись строки, которую надо выделить цветом; [valueWeight] — во сколько раз
+ *  столбец значений шире подписей. */
+fun LinearLayout.cardView(card: EmmReport.Card, emphasized: String? = null, valueWeight: Float = 1f): LinearLayout = LinearLayout(context).apply {
+    orientation = LinearLayout.VERTICAL
+    setBackgroundResource(R.drawable.bg_header_toggle)
+    setPadding(context.dp(10), context.dp(6), context.dp(10), context.dp(6))
+    if (card.title.isNotEmpty()) addView(context.label(card.title, R.color.text_main, 18f, bold = true))
+    for (line in card.lines) addView(LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, context.dp(3), 0, context.dp(3))
+        addView(context.label(line.label, R.color.text_label, 15f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        val missing = line.value.isBlank()
+        val color = if (missing) R.color.missing else if (line.label == emphasized || line.value.endsWith("!")) R.color.accent else R.color.text_main
+        addView(context.label(if (missing) EMPTY else line.value, color, if (missing) 14f else if (valueWeight > 1) 17f else 19f, bold = !missing).apply { gravity = Gravity.END },
+            LinearLayout.LayoutParams(0, WRAP_CONTENT, valueWeight).apply { marginStart = context.dp(8) })
+    })
+}
+
+fun Context.label(content: String, color: Int, size: Float, bold: Boolean = false) = TextView(this).apply {
+    text = content
+    setTextColor(getColor(color))
+    textSize = size
+    if (bold) typeface = Typeface.DEFAULT_BOLD
+}
+
+fun Context.margins(top: Int = 0, bottom: Int = 0) = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { setMargins(0, dp(top), 0, dp(bottom)) }
+
+fun Context.dp(value: Int) = (value * resources.displayMetrics.density).toInt()

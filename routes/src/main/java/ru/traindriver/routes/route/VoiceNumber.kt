@@ -52,6 +52,19 @@ object VoiceNumber {
         }
     }
 
+    val HOUR_WORDS = listOf("час", "часа", "часов", "минута", "минуты", "минут")
+
+    /** "тридцать шесть часов двадцать минут" — 36 и 20; просто число — это часы. */
+    fun duration(text: String): Pair<String, String>? {
+        val words = words(text)
+        val at = words.indexOfFirst { it.startsWith("час") }
+        val onlyMinutes = at < 0 && words.any { it.startsWith("минут") }
+        // "Час двадцать" — это 1:20.
+        val hours = if (onlyMinutes) "0" else whole(if (at < 0) words else words.take(at)).ifEmpty { if (at >= 0) "1" else return null }
+        val minutes = if (onlyMinutes) whole(words) else if (at < 0) "0" else whole(words.drop(at + 1)).ifEmpty { "0" }
+        return if (hours.length > 3 || (minutes.toIntOrNull() ?: 60) > 59) null else hours to minutes.toInt().toString().padStart(2, '0')
+    }
+
     private fun clock(hour: String, minute: String?): Pair<String, String?>? =
         if (hour.toInt() > 23 || (minute?.toInt() ?: 0) > 59) null else hour.padStart(2, '0') to minute?.padStart(2, '0')
 

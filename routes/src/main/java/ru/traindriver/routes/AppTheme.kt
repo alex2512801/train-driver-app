@@ -40,5 +40,6 @@ class RoutesApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         AppTheme.apply(this)
+        NormLoader.restore(this)
     }
 }

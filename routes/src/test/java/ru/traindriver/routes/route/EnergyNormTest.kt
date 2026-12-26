@@ -88,7 +88,7 @@ class EnergyNormTest {
         assertTrue(TripTime.isHeavyOrLong(e))
         assertEquals(TripTime.Shoulder.OVER_250, TripTime.shoulder(e.copy(toStation = "Шилка")))
         assertNull(TripTime.shoulder(e))
-        assertEquals(176 * 60, MonthNorm.minutes(e.dateMillis))
+        assertEquals(176 * 60, MonthNorm.minutes("2026-09"))
         assertEquals("Кручина", LineStations.stationBehind(6234, true, null))
         assertEquals("Новая", LineStations.stationBehind(6234, false, null))
     }

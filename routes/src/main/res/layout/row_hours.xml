@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Часы за месяц, которые можно вписать самому; бледным — посчитанное (RouteHoursActivity). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:layout_marginBottom="6dp">
+
+    <TextView android:id="@+id/hoursLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="@color/text_label" android:textSize="15sp" />
+    <EditText android:id="@+id/hoursHour" style="@style/RestrictionDigitBox" android:layout_width="64dp" android:textSize="18sp" android:inputType="number" android:maxLength="3" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="@color/text_main" android:textSize="18sp" android:textStyle="bold" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" />
+    <EditText android:id="@+id/hoursMinute" style="@style/RestrictionDigitBox" android:layout_width="50dp" android:textSize="18sp" android:inputType="number" android:maxLength="2" />
+
+</LinearLayout>

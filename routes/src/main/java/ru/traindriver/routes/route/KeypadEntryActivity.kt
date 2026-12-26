@@ -41,6 +41,8 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
         val maxLength: Int,
         val maxValue: Int? = null,
         val decimal: Boolean = false,
+        /** Часы промежутка времени, их бывает и больше 24; следом в списке идут минуты. */
+        val duration: Boolean = false,
         val isVisible: () -> Boolean = { true }
     )
 
@@ -73,6 +75,7 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
     private val numberFields = mutableSetOf<View>()
     private var lettersOn = false
     private var panelClosed = false
+    private var closeable = false
     private val letters by lazy { LetterKeyboard(this, onDigits = ::showDigits, onVoice = ::dictateText, onEnter = { closePanel() }) }
     private val closeLetters = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = closePanel()
@@ -82,8 +85,10 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
     private fun currentInputs(): List<InputSpec> = allSpecs.filter { it.isVisible() }
 
     /** Подключить поля экрана; вызывается и повторно, когда строк стало больше или меньше.
+     *  [open] = false — экран в основном читают: клавиатура появится по нажатию на поле, «Назад» её уберёт.
      *  Цифры всегда идут в то поле, на котором стоит фокус, — другого "текущего поля" нет. */
-    protected fun bindKeypad(specs: List<InputSpec>) {
+    protected fun bindKeypad(specs: List<InputSpec>, open: Boolean = true) {
+        closeable = !open
         if (letters.parent == null) bindButtons()
         val added = specs.filter { it.view !in ownBackgrounds }
         allSpecs = specs
@@ -97,7 +102,8 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
             }
         }
         val firstAdded = added.firstOrNull { it.isVisible() }
-        if (firstAdded != null) moveTo(firstAdded) else refreshKeypadTargets()
+        if (!open) panelClosed = true
+        if (open && firstAdded != null) moveTo(firstAdded) else refreshKeypadTargets()
         showPanel()
     }
 
@@ -135,7 +141,7 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
         val wasShown = digits.visibility == View.VISIBLE || letters.visibility == View.VISIBLE
         digits.visibility = if (field == null || showLetters) View.GONE else View.VISIBLE
         letters.visibility = if (showLetters) View.VISIBLE else View.GONE
-        closeLetters.isEnabled = showLetters
+        closeLetters.isEnabled = showLetters || (closeable && field != null)
         if (textField != null) {
             letters.suggest = if (textField in stationFields) LineStations::search else null
             letters.target = textField
@@ -244,6 +250,16 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
         val spec = active ?: return focusedTextField()?.let { dictateText(it) } ?: Unit
         val field = spec.view
         val hour = if (minuteOf(spec) != null) spec else hourOf(spec)
+        if (hour?.duration == true) {
+            voice.listen("Скажите, сколько часов", "Например: тридцать шесть часов двадцать минут", words = VoiceNumber.WORDS + VoiceNumber.HOUR_WORDS, show = {
+                VoiceNumber.duration(it)?.let { (h, m) -> "$h:$m" } ?: it
+            }) { said ->
+                val (hours, minutes) = VoiceNumber.duration(said) ?: return@listen notUnderstood(said)
+                hour.view.setText(hours)
+                minuteOf(hour)?.view?.setText(minutes)
+            }
+            return
+        }
         if (hour != null) {
             voice.listen(
                 "Скажите время", "Например: двенадцать сорок", words = VoiceNumber.WORDS,
@@ -333,7 +349,7 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
 
     // Часы и минуты одного времени стоят в списке полей подряд.
     private fun minuteOf(spec: InputSpec): InputSpec? =
-        if (spec.maxValue == MAX_HOUR) allSpecs.getOrNull(allSpecs.indexOfFirst { it.view === spec.view } + 1) else null
+        if (spec.maxValue == MAX_HOUR || spec.duration) allSpecs.getOrNull(allSpecs.indexOfFirst { it.view === spec.view } + 1) else null
 
     private fun hourOf(spec: InputSpec): InputSpec? =
         if (spec.maxValue == MAX_MINUTE) allSpecs.getOrNull(allSpecs.indexOfFirst { it.view === spec.view } - 1) else null

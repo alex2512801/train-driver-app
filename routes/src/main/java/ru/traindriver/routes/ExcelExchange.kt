@@ -8,6 +8,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
+import ru.traindriver.routes.route.HourKind
+import ru.traindriver.routes.route.MonthHoursStore
 import ru.traindriver.routes.route.MonthSplit
 import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.RouteEntry
@@ -41,13 +43,14 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
     fun startLoading() = pickTrips.launch(OPENABLE)
 
     /** Что нашлось в выбранных файлах. [problems] — что не загрузится и почему. */
-    private class Found(val routes: Map<String, RouteEntry>, val problems: List<String>)
+    private class Found(val routes: Map<String, RouteEntry>, val problems: List<String>, val manual: Map<String, Map<HourKind, Int>>)
 
     private fun load(uris: List<Uri>) {
         val progress = AlertDialog.Builder(activity).setMessage("Читаю таблицы…").setCancelable(false).show()
         inBackground({
             val routes = linkedMapOf<String, RouteEntry>()
             val problems = mutableListOf<String>()
+            val manual = mutableMapOf<String, Map<HourKind, Int>>()
             var nextId = System.currentTimeMillis()
             for ((i, uri) in uris.withIndex()) {
                 if (uris.size > 1) activity.runOnUiThread { progress.setMessage("Читаю таблицу ${i + 1} из ${uris.size}…") }
@@ -60,10 +63,11 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
                     result.unread.isNotEmpty() -> problems.add("$name: листы другого образца: ${result.unread.joinToString("; ")}.")
                     result.routes.isEmpty() -> problems.add("$name: нет заполненных поездок.")
                 }
+                result?.manual?.let { manual += it }
                 nextId += result?.routes?.size ?: 0
                 routes += RouteWorkbookReader.byKey(result?.routes ?: emptyList())
             }
-            Found(RouteWorkbookReader.byKey(joined(routes.values.toList())), problems)
+            Found(RouteWorkbookReader.byKey(joined(routes.values.toList())), problems, manual)
         }, finished = { progress.dismiss() }) { confirm(it) }
     }
 
@@ -107,14 +111,17 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
             return
         }
         val dialog = AlertDialog.Builder(activity).setTitle("Загрузить из Excel").setMessage(text.joinToString("\n\n")).setNegativeButton("Отмена", null)
-        if (replaced.isEmpty()) dialog.setPositiveButton("Загрузить") { _, _ -> save(added) } else {
-            dialog.setPositiveButton("Заменить") { _, _ -> save(added + replaced) }
-            if (added.isNotEmpty()) dialog.setNeutralButton("Только новые (${added.size})") { _, _ -> save(added) }
+        if (replaced.isEmpty()) dialog.setPositiveButton("Загрузить") { _, _ -> save(added, found.manual) } else {
+            dialog.setPositiveButton("Заменить") { _, _ -> save(added + replaced, found.manual) }
+            if (added.isNotEmpty()) dialog.setNeutralButton("Только новые (${added.size})") { _, _ -> save(added, found.manual) }
         }
         dialog.show()
     }
 
-    private fun save(routes: List<RouteEntry>) = inBackground({ RoutesStore.saveAll(activity, routes) }) {
+    private fun save(routes: List<RouteEntry>, manual: Map<String, Map<HourKind, Int>>) = inBackground({
+        RoutesStore.saveAll(activity, routes)
+        for ((month, hours) in manual) MonthHoursStore.addMissing(activity, month, hours)
+    }) {
         onLoaded(routes)
         message("Загружено поездок: ${routes.size}.")
     }
@@ -174,7 +181,8 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
             folder.deleteRecursively()
             folder.mkdirs()
             File(folder, "Маршруты $month.xlsx").also { file -> file.outputStream().use { 
-                RouteWorkbook.write(template, routes.map { route -> MonthSplit.piece(route, month) }, it, unfinished = routes.filterNot { route -> MonthSplit.endsIn(route, month) }.map { route -> route.id }.toSet())
+                RouteWorkbook.write(template, routes.map { route -> MonthSplit.piece(route, month) }, it, unfinished = routes.filterNot { route -> MonthSplit.endsIn(route, month) }.map { route -> route.id }.toSet(),
+                    manual = MonthHoursStore.load(activity, month))
             } }
         }, done = then)
     }

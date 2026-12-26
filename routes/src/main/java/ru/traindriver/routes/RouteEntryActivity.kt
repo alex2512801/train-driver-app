@@ -59,7 +59,8 @@ class RouteEntryActivity : AppCompatActivity() {
             R.id.reTabRestrictionsButton to RouteRestrictionsActivity::class.java,
             R.id.reTabCalcButton to RouteCalcActivity::class.java,
             R.id.reTabPrintButton to RoutePrintActivity::class.java,
-            R.id.reTabEmmButton to RouteEmmActivity::class.java
+            R.id.reTabEmmButton to RouteEmmActivity::class.java,
+            R.id.reTabHoursButton to RouteHoursActivity::class.java, R.id.reTabRestButton to RouteRestActivity::class.java
         )
     }
 

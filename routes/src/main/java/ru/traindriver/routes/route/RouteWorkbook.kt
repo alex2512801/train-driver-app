@@ -28,16 +28,22 @@ object RouteWorkbook {
     fun tripSheets(template: XlsxTemplate): Int =
         if (listOf("Итог", "Данные").all { it in template.sheets }) generateSequence(1) { it + 1 }.takeWhile { "$it" in template.sheets }.count() else 0
 
-    /** [unfinished] — id переходных поездок, которые закончатся уже в следующем месяце. */
-    fun write(templateFile: File, routes: List<RouteEntry>, out: OutputStream, unfinished: Set<Long> = emptySet()) {
+    /** [manual] — вписанные за месяц часы; в таблице они складываются по листам, поэтому целиком на первом.
+     *  [unfinished] — id переходных поездок, которые закончатся уже в следующем месяце. */
+    fun write(templateFile: File, routes: List<RouteEntry>, out: OutputStream, unfinished: Set<Long> = emptySet(), manual: Map<HourKind, Int> = emptyMap()) {
         val template = XlsxTemplate(templateFile)
         val count = tripSheets(template)
         require(routes.size <= count) { "В таблице $count листов, а поездок ${routes.size}" }
         val sorted = routes.sortedWith(compareBy({ MoscowTime.format("yyyyMMdd").format(it.dateMillis) }, { it.yavka.ifBlank { "99" } }, { it.id }))
         val used = sorted.size.coerceAtLeast(1)
-        val changes = (1..used).associate { "$it" to sorted.getOrNull(it - 1).let { e -> cells(e, finished = e?.id !in unfinished) } }
+        val changes = (1..used).associate { "$it" to sorted.getOrNull(it - 1).let { e -> cells(e, finished = e?.id !in unfinished) + if (it == 1) manualCells(manual) else emptyMap() } }
         template.write(out, changes, recalculated = setOf("Итог"), removed = (used + 1..count).map { "$it" }.toSet())
     }
+
+    private fun manualCells(manual: Map<HourKind, Int>): Map<String, CellValue> =
+        manual.filterKeys { it.cell != null }.map { (kind, minutes) -> kind.cell!! to CellValue.Number(minutes / DAY_MINUTES) }.toMap()
+
+    private const val DAY_MINUTES = 24 * 60.0
 
     private fun documentNote(name: String, d: IssuedDocument): String =
         listOf(name, MoscowTime.format("dd.MM.yyyy").format(d.dateMillis), d.time, d.station, documentDetails(d)).filter { it.isNotBlank() }.joinToString(" ")
@@ -186,6 +192,7 @@ object RouteWorkbook {
         val cells = linkedMapOf<String, CellValue>()
         fun clear(vararg names: String) = names.forEach { cells[it] = CellValue.Empty }
         fun clear(columns: List<String>, rows: IntRange) = rows.forEach { row -> columns.forEach { cells["$it$row"] = CellValue.Empty } }
+        clear(*HourKind.values().mapNotNull { it.cell }.toTypedArray())
         clear(listOf("B"), 1..12)
         clear("B14", "C4", "C8", "C10", "C11", "C12", "C13")
         clear(listOf("E"), 1..7)
