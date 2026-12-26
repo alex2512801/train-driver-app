@@ -56,7 +56,7 @@ class RouteRestActivity : AppCompatActivity() {
         val summary = MonthSummary(MonthScreen.routes(this, null), month, EnergyNormTable.load(this))
         val container = findViewById<LinearLayout>(R.id.msContainer)
         container.removeAllViews()
-        val legs = summary.legs.filter { it.endsHere }.reversed()
+        val legs = summary.legs.filter { it.endsHere }
         if (legs.isEmpty()) container.addView(label("В этом месяце поездок нет", R.color.text_label, 16f))
         else container.addSection(EmmReport.Section("ПОЕЗДКИ МЕСЯЦА", legs.map { RestReport.card(it) }), WIDE)
         container.addView(label("Время московское. В обороте: $TURNAROUND_NOTE Дома: $HOME_NOTE", R.color.text_label, 13f), margins(top = 10))

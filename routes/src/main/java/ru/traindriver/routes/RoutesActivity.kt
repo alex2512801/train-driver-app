@@ -114,7 +114,7 @@ class RoutesActivity : AppCompatActivity() {
         container.addView(monthButton("Отдых", "rest $month") { startActivity(Intent(this, RouteRestActivity::class.java).putExtra(RouteRestActivity.EXTRA_MONTH, month)) })
         container.addView(monthButton("Выгрузить месяц в Excel", "excel $month") { excel.start(month, routes) })
         container.addView(monthButton("Дописать в мой файл", "append $month") { excel.startAppending(month, routes) })
-        for (route in routes.sortedWith(compareByDescending<RouteEntry> { day(it) }.thenByDescending { it.yavka })) {
+        for (route in routes.sortedWith(compareBy({ day(it) }, { it.yavka.ifBlank { it.passengerTrips.firstOrNull()?.yavka ?: "" }.ifBlank { "99" } }, { it.id }))) {
             val row = listRow(
                 "${dateFormat.format(route.dateMillis)} — ${route.summary()}" + (route.workMinutes()?.let { "\nРабочее время: ${WorkTime.format(it)}" } ?: "") +
                     (MonthSplit.label(route)?.let { "\nПереходная: $it" } ?: "")
