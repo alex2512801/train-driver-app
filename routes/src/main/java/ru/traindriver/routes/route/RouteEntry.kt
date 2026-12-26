@@ -83,10 +83,14 @@ data class Stop(
     val sideTrack: Boolean = false,
     /** Столбец "Примечания": по какому пути ехали или стояли, кто ДСП и т.п. */
     val note: String = "",
-    /** "Вне маршрута": отметка машиниста для себя, в распечатку не идёт. */
+    /** "Вне маршрута" — фактическое время; в распечатку идёт, только если машинист это отметил. */
     val offRouteArrival: String = "",
-    val offRouteDeparture: String = ""
+    val offRouteDeparture: String = "",
+    val printOffRoute: Boolean = false
 ) {
+    /** Остановка с тем временем, которое нужно в распечатке. */
+    fun printed(): Stop = if (!printOffRoute) this else copy(arrival = offRouteArrival.ifBlank { arrival }, departure = offRouteDeparture.ifBlank { departure })
+
     /** Стоянка; null, если нет прибытия или отправления (первая и последняя станции). */
     fun idleMinutes(): Int? = WorkTime.between(arrival, departure)
 }
@@ -473,7 +477,8 @@ data class RouteEntry(
             val data = train.trainData()
             if (data.isNotEmpty()) lines.add((if (i == 0) "Поезд: " else "Изменение состава, ${changePlace(i)}: ") + data)
         }
-        addParts(firstDeparture()?.let { "Отпр.: ${printTime(it)}" }, lastArrival()?.let { "Приб.: ${printTime(it)}" })
+        val printed = copy(stops = stops.map { it.printed() })
+        addParts(printed.firstDeparture()?.let { "Отпр.: ${printTime(it)}" }, printed.lastArrival()?.let { "Приб.: ${printTime(it)}" })
         if (certificatePassed) {
             val last = trains.last()
             lines.add("Справку об обеспечении поезда №${last.trainNumber} тормозами с фактическим")
@@ -501,7 +506,7 @@ data class RouteEntry(
     /** Следование для распечатки — как ячейка AG13 маршрутного листа; манёвры стоят на своём
      *  месте среди остановок. */
     fun stopsLog(): String {
-        val blocks = stops.map { printStop(it) }.toMutableList()
+        val blocks = stops.map { printStop(it.printed()) }.toMutableList()
         for (m in maneuvers.reversed()) blocks.add(maneuverPosition(m), printManeuver(m))
         return blocks.filter { it.isNotBlank() }.joinToString("\n")
     }
@@ -577,7 +582,11 @@ data class RouteEntry(
             val same = old.trainChanges.getOrNull(i)?.takeIf { change.brakeShoeRows == null && it.place == change.place && old.compositions()[i + 1].axles == compositions()[i + 1].axles }
             if (same == null) change else change.copy(brakeShoeRows = same.brakeShoeRows, densityFact2 = same.densityFact2, densityFact4 = same.densityFact4)
         }
+        // Отметки "в распечатку" в таблице тоже нет.
+        fun offRoute(s: Stop) = listOf(s.place, s.offRouteArrival, s.offRouteDeparture)
+        val marked = old.stops.filter { it.printOffRoute }.map { offRoute(it) }
         return copy(
+            stops = stops.map { if (offRoute(it) in marked) it.copy(printOffRoute = true) else it },
             trainChanges = changes, brakeCertificates = merge(brakeCertificates, old.brakeCertificates), warningForms = merge(warningForms, old.warningForms),
             reports = merge(reports, old.reports), otherDocuments = merge(otherDocuments, old.otherDocuments)
         )
@@ -747,6 +756,7 @@ object RoutesStore {
         put("note", s.note)
         put("offRouteArrival", s.offRouteArrival)
         put("offRouteDeparture", s.offRouteDeparture)
+        put("printOffRoute", s.printOffRoute)
     }
 
     private fun stopFromJson(o: JSONObject): Stop = Stop(
@@ -757,7 +767,8 @@ object RoutesStore {
         sideTrack = o.optBoolean("sideTrack"),
         note = o.optString("note"),
         offRouteArrival = o.optString("offRouteArrival"),
-        offRouteDeparture = o.optString("offRouteDeparture")
+        offRouteDeparture = o.optString("offRouteDeparture"),
+        printOffRoute = o.optBoolean("printOffRoute")
     )
 
     private fun locomotiveToJson(l: TractionLocomotive): JSONObject = JSONObject().apply {

@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -35,13 +36,15 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         val offRoute: View,
         val offRouteArrival: TimeField,
         val offRouteDeparture: TimeField,
+        val printOffRoute: CheckBox,
         var sideTrack: Boolean
     ) {
         fun stop() = Stop(
             place = place.text.toString().trim(), arrival = arrival.value, departure = departure.value,
             warning = warning.text.toString(),
             sideTrack = sideTrack, note = note.text.toString().trim(),
-            offRouteArrival = offRouteArrival.value, offRouteDeparture = offRouteDeparture.value
+            offRouteArrival = offRouteArrival.value, offRouteDeparture = offRouteDeparture.value,
+            printOffRoute = printOffRoute.isChecked
         )
     }
 
@@ -87,11 +90,13 @@ class RouteJourneyActivity : KeypadEntryActivity() {
             root.findViewById(R.id.stopOffRouteRow),
             TimeField(root, R.id.stopOffArrivalHour, R.id.stopOffArrivalMinute).apply { value = saved.offRouteArrival },
             TimeField(root, R.id.stopOffDepartureHour, R.id.stopOffDepartureMinute).apply { value = saved.offRouteDeparture },
+            root.findViewById<CheckBox>(R.id.stopPrintOffRoute).apply { isChecked = saved.printOffRoute },
             saved.sideTrack
         )
         val offRouteButton = root.findViewById<Button>(R.id.stopOffRouteButton)
         fun showOffRoute(show: Boolean) {
             row.offRoute.visibility = if (show) View.VISIBLE else View.GONE
+            row.printOffRoute.visibility = row.offRoute.visibility
             offRouteButton.visibility = if (show) View.GONE else View.VISIBLE
         }
         showOffRoute(saved.offRouteArrival.isNotBlank() || saved.offRouteDeparture.isNotBlank())

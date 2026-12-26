@@ -123,7 +123,7 @@
         android:maxLines="1"
         android:layout_marginTop="4dp" />
 
-    <!-- Отметка для себя: в распечатку не идёт. -->
+    <!-- Фактическое время; в распечатку идёт, только если стоит галочка. -->
     <Button android:id="@+id/stopOffRouteButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:layout_marginTop="4dp" android:text="+ Вне маршрута" />
     <LinearLayout
         android:id="@+id/stopOffRouteRow"
@@ -142,5 +142,17 @@
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="@color/text_main" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
         <EditText android:id="@+id/stopOffDepartureMinute" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
     </LinearLayout>
+    <!-- Отметку восстанавливает RouteJourneyActivity: id у всех остановок одинаковые. -->
+    <CheckBox
+        android:id="@+id/stopPrintOffRoute"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="44dp"
+        android:saveEnabled="false"
+        android:text="В распечатку — это время"
+        android:textColor="@color/text_main"
+        android:textSize="15sp"
+        android:buttonTint="@color/accent"
+        android:visibility="gone" />
 
 </LinearLayout>

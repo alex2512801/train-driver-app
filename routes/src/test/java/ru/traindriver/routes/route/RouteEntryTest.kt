@@ -272,4 +272,21 @@ class RouteEntryTest {
         assertEquals(listOf(photo, IssuedDocument(day, "09:00", "Шилка")), merged.brakeCertificates)
         assertEquals(listOf(report), merged.reports)
     }
+
+    @Test
+    fun actualTimeIsPrintedWhenMarked() {
+        val first = Stop("Чита 1", "", "14:24", offRouteDeparture = "14:40")
+        val middle = Stop("Дарасун", "16:00", "16:10", offRouteArrival = "16:05")
+        val last = Stop("Карымская", "17:30", "", offRouteArrival = "17:50")
+        val plain = RouteEntry(id = 1, dateMillis = 0, fromStation = "Чита 1", toStation = "Карымская", stops = listOf(first, middle, last))
+        val marked = plain.copy(stops = listOf(first.copy(printOffRoute = true), middle, last.copy(printOffRoute = true)))
+        assertTrue("Отпр.: 14:24; Приб.: 17:30" in plain.printoutHeader("", "", ""))
+        assertTrue("Отпр.: 14:40; Приб.: 17:50" in marked.printoutHeader("", "", ""))
+        assertEquals("ст. Чита 1\n14:40\nст. Дарасун\n16:00 - 16:10 (0:10)\nст. Карымская\n17:50", marked.stopsLog())
+        assertEquals("16:05", middle.copy(printOffRoute = true).printed().arrival)
+        assertEquals("16:10", middle.copy(printOffRoute = true).printed().departure)
+        // Расчёты — по времени маршрута.
+        assertEquals("14:24", marked.firstDeparture())
+        assertEquals(marked.stops, plain.keepingFilesOf(marked).stops)
+    }
 }
