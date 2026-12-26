@@ -34,11 +34,11 @@
         android:gravity="center_vertical"
         android:layout_marginTop="4dp">
         <Button android:id="@+id/tlFromButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="→" android:textColor="#CCCCCC" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="→" android:textColor="@color/text_label" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" />
         <Button android:id="@+id/tlToButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
     </LinearLayout>
 
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Локомотивы" android:textColor="#5AAADC" android:textSize="10sp" android:layout_marginTop="6dp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Локомотивы" android:textColor="@color/accent" android:textSize="10sp" android:layout_marginTop="6dp" />
     <LinearLayout android:id="@+id/tlLocomotivesContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
     <Button android:id="@+id/tlAddLocomotiveButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:layout_marginTop="4dp" android:text="+ локомотив" />
 

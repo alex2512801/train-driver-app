@@ -11,7 +11,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@color/screen"
     android:orientation="vertical">
 
     <TextView
@@ -19,7 +19,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Маршруты"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/text_main"
         android:textStyle="bold"
         android:fontFamily="monospace"
         android:textSize="22sp"
@@ -41,7 +41,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Пока нет ни одного маршрута"
-        android:textColor="#888888"
+        android:textColor="@color/text_dim"
         android:fontFamily="monospace"
         android:textSize="14sp"
         android:gravity="center"

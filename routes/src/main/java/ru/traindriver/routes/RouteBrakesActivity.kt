@@ -105,7 +105,7 @@ class RouteBrakesActivity : KeypadEntryActivity() {
             mismatch > 0 -> "Откл. вагоны?!"
             else -> "Лишние"
         }
-        check.setTextColor(if (mismatch == 0.0) OK_COLOR else WARNING_COLOR)
+        check.setTextColor(if (mismatch == 0.0) getColor(R.color.good) else getColor(R.color.warning))
         val difference = when {
             mismatch == null -> "Впишите количество осей в разделе 1"
             mismatch > 0 -> "Не хватает осей: ${trimNum(mismatch)} (вагонов ${trimNum(mismatch / 4)})"
@@ -134,7 +134,7 @@ class RouteBrakesActivity : KeypadEntryActivity() {
         val enough = brakedAxles >= minimum
         warning.text = if (enough) "В справке включено ${trimNum(brakedAxles)} — хватает"
             else "В справке включено ${trimNum(brakedAxles)} — МАЛО, нужно ещё ${trimNum(minimum - brakedAxles)}"
-        warning.setTextColor(if (enough) OK_COLOR else ERROR_COLOR)
+        warning.setTextColor(if (enough) getColor(R.color.good) else getColor(R.color.bad))
     }
 
     private fun refreshRequired(entry: RouteEntry) {
@@ -144,7 +144,7 @@ class RouteBrakesActivity : KeypadEntryActivity() {
         if (forces.isEmpty()) {
             container.addView(TextView(this).apply {
                 text = "Впишите вес брутто и оси в разделе 1"
-                setTextColor(PLAIN_COLOR)
+                setTextColor(getColor(R.color.text_label))
             })
             return
         }
@@ -163,8 +163,8 @@ class RouteBrakesActivity : KeypadEntryActivity() {
     private fun requiredCell(value: String, marked: Boolean) = TextView(this, null, 0, R.style.BrakeTableCell).apply {
         text = value
         if (marked) {
-            setBackgroundColor(MARK_COLOR)
-            setTextColor(WHITE_COLOR)
+            setBackgroundColor(getColor(R.color.mark))
+            setTextColor(getColor(R.color.on_mark))
         }
     }
 
@@ -197,11 +197,5 @@ class RouteBrakesActivity : KeypadEntryActivity() {
     private companion object {
         /** Пустых строк в таблице маршрутного листа. */
         const val EMPTY_ROWS = 6
-        const val PLAIN_COLOR = 0xFFCCCCCC.toInt()
-        const val WHITE_COLOR = 0xFFFFFFFF.toInt()
-        const val MARK_COLOR = 0xFF2E7D4F.toInt()
-        const val OK_COLOR = 0xFF6BCB8B.toInt()
-        const val ERROR_COLOR = 0xFFFF6B6B.toInt()
-        const val WARNING_COLOR = 0xFFFFC857.toInt()
     }
 }

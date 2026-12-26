@@ -30,6 +30,11 @@ class RoutesLauncherActivity : AppCompatActivity() {
         findViewById<Button>(R.id.rlRoutesButton).setOnClickListener {
             startActivity(Intent(this, RoutesActivity::class.java))
         }
+        val light = AppTheme.isLight(this)
+        findViewById<Button>(R.id.rlThemeButton).apply {
+            text = if (light) "☾  Тёмная тема" else "☀  Светлая тема"
+            setOnClickListener { AppTheme.set(applicationContext, !light) }
+        }
     }
 
     private fun openNewRoute() {

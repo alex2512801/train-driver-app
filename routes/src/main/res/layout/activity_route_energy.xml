@@ -5,19 +5,19 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#000000">
+    android:background="@color/screen">
 
     <TextView
         android:id="@+id/reeHeaderText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#333333"
+        android:background="@color/line"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
         android:text="2. Электроэнергия"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/text_main"
         android:textSize="16sp"
         android:textStyle="bold" />
 
@@ -29,8 +29,8 @@
         android:paddingStart="12dp"
         android:paddingEnd="12dp">
         <TextView android:layout_width="72dp" android:layout_height="wrap_content" android:text="" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Принято" android:textColor="#CCCCCC" android:textSize="11sp" android:gravity="center" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Сдано" android:textColor="#CCCCCC" android:textSize="11sp" android:gravity="center" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Принято" android:textColor="@color/text_label" android:textSize="11sp" android:gravity="center" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Сдано" android:textColor="@color/text_label" android:textSize="11sp" android:gravity="center" />
     </LinearLayout>
 
     <ScrollView
@@ -54,7 +54,7 @@
             <Button android:id="@+id/reeAddRegenButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="6dp" android:text="+ Добавить счётчик" />
 
             <Button android:id="@+id/reeDecimalsButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="6dp" android:text="Последние две цифры — сотые" />
-            <TextView android:id="@+id/reeTotalText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:layout_marginTop="6dp" />
+            <TextView android:id="@+id/reeTotalText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_main" android:textSize="14sp" android:layout_marginTop="6dp" />
 
         </LinearLayout>
     </ScrollView>

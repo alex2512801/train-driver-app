@@ -29,13 +29,6 @@ class RouteSummaryActivity : AppCompatActivity() {
         private const val PADDING_DP = 6
         private const val HEADER_LINES = 2
         private const val MAX_TITLE_DP = 96
-        private const val BORDER = 0xFF444444.toInt()
-        private const val HEADER_BACK = 0xFF26323A.toInt()
-        private const val EVEN_BACK = 0xFF000000.toInt()
-        private const val ODD_BACK = 0xFF161616.toInt()
-        private const val WHITE = 0xFFFFFFFF.toInt()
-        private const val GOOD = 0xFF6BCB8B.toInt()
-        private const val BAD = 0xFFFF6B6B.toInt()
     }
 
     private val paint by lazy {
@@ -68,9 +61,9 @@ class RouteSummaryActivity : AppCompatActivity() {
         val names = summary.legs.mapIndexed { i, leg -> "${i + 1}.  ${day.format(leg.shown.dateMillis)}" }
         val nameWidth = width(names + "Всего")
         val left = findViewById<LinearLayout>(R.id.rsNames)
-        findViewById<LinearLayout>(R.id.rsCorner).addView(cell("Число", nameWidth, lineHeight + padding + titleHeight, HEADER_BACK))
+        findViewById<LinearLayout>(R.id.rsCorner).addView(cell("Число", nameWidth, lineHeight + padding + titleHeight, getColor(R.color.summary_header)))
         names.forEachIndexed { i, name -> left.addView(cell(name, nameWidth, rowHeight, back(i))) }
-        left.addView(cell("Всего", nameWidth, rowHeight, HEADER_BACK))
+        left.addView(cell("Всего", nameWidth, rowHeight, getColor(R.color.summary_header)))
 
         val header = findViewById<LinearLayout>(R.id.rsHeader)
         val body = findViewById<LinearLayout>(R.id.rsBody)
@@ -87,10 +80,10 @@ class RouteSummaryActivity : AppCompatActivity() {
             val block = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             val titles = LinearLayout(this).apply { isBaselineAligned = false }
             if (group[0].group.isEmpty()) {
-                titles.addView(cell(group[0].title, widths[0], lineHeight + padding + titleHeight, HEADER_BACK, lines = HEADER_LINES + 1))
+                titles.addView(cell(group[0].title, widths[0], lineHeight + padding + titleHeight, getColor(R.color.summary_header), lines = HEADER_LINES + 1))
             } else {
-                block.addView(cell(group[0].group, widths.sum(), lineHeight + padding, HEADER_BACK))
-                group.forEachIndexed { k, column -> titles.addView(cell(column.title, widths[k], titleHeight, HEADER_BACK, lines = HEADER_LINES)) }
+                block.addView(cell(group[0].group, widths.sum(), lineHeight + padding, getColor(R.color.summary_header)))
+                group.forEachIndexed { k, column -> titles.addView(cell(column.title, widths[k], titleHeight, getColor(R.color.summary_header), lines = HEADER_LINES)) }
             }
             block.addView(titles)
             header.addView(block)
@@ -102,12 +95,12 @@ class RouteSummaryActivity : AppCompatActivity() {
 
     private fun columnView(column: MonthSummary.Column, width: Int) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        fun color(text: String) = if (column.title != MonthSummary.SAVING || text.isEmpty()) WHITE else if (text.first() in "-−") BAD else GOOD
+        fun color(text: String) = if (column.title != MonthSummary.SAVING || text.isEmpty()) getColor(R.color.text_main) else if (text.first() in "-−") getColor(R.color.bad) else getColor(R.color.good)
         column.cells.forEachIndexed { row, text -> addView(cell(text, width, rowHeight, back(row), color(text))) }
-        addView(cell(column.total, width, rowHeight, HEADER_BACK, color(column.total)))
+        addView(cell(column.total, width, rowHeight, getColor(R.color.summary_header), color(column.total)))
     }
 
-    private fun back(row: Int) = if (row % 2 == 0) EVEN_BACK else ODD_BACK
+    private fun back(row: Int) = if (row % 2 == 0) getColor(R.color.screen) else getColor(R.color.summary_odd)
 
     private fun width(texts: List<String>): Int = ceil(texts.maxOf { paint.measureText(it) }).toInt() + 2 * padding + 2
 
@@ -118,17 +111,17 @@ class RouteSummaryActivity : AppCompatActivity() {
         return if (title.contains(' ')) max(longestWord, minOf(perLine, (MAX_TITLE_DP * density).toInt())) else longestWord
     }
 
-    private fun cell(content: String, width: Int, height: Int, back: Int, color: Int = WHITE, lines: Int = 1) = TextView(this).apply {
+    private fun cell(content: String, width: Int, height: Int, back: Int, color: Int = getColor(R.color.text_main), lines: Int = 1) = TextView(this).apply {
         text = content
         setTextColor(color)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SP)
-        if (back == HEADER_BACK) typeface = Typeface.DEFAULT_BOLD
+        if (back == getColor(R.color.summary_header)) typeface = Typeface.DEFAULT_BOLD
         gravity = Gravity.CENTER
         maxLines = lines
         includeFontPadding = false
         background = android.graphics.drawable.GradientDrawable().apply {
             setColor(back)
-            setStroke(1, BORDER)
+            setStroke(1, getColor(R.color.summary_line))
         }
         layoutParams = LinearLayout.LayoutParams(width, height)
     }

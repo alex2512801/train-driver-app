@@ -45,7 +45,6 @@ class RouteEntryActivity : AppCompatActivity() {
         private const val MIN_TEXT_DP = 11
         private const val MAX_TWO_LINES_DP = 56
         private const val NUMBER_SAMPLE = "14.  "
-        private const val NUMBER_COLOR = 0xFF5AAADC.toInt()
         private val SECTIONS = listOf(
             R.id.reTabPriemkaButton to RoutePriemkaActivity::class.java,
             R.id.reTabEnergyButton to RouteEnergyActivity::class.java,
@@ -117,7 +116,7 @@ class RouteEntryActivity : AppCompatActivity() {
             button.text = SpannableString("$number\t$title").apply {
                 setSpan(LeadingMarginSpan.Standard(0, indent()), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 setSpan(TabStopSpan.Standard(indent()), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(ForegroundColorSpan(NUMBER_COLOR), 0, number.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(ForegroundColorSpan(getColor(R.color.accent)), 0, number.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
     }

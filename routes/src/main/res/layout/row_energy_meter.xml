@@ -20,7 +20,7 @@
             android:id="@+id/meterLabel"
             android:layout_width="72dp"
             android:layout_height="wrap_content"
-            android:textColor="#CCCCCC"
+            android:textColor="@color/text_label"
             android:textSize="13sp" />
 
         <EditText

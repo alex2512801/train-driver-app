@@ -196,7 +196,7 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
         deactivate()
         active = spec
         startOver = view.text.isNotEmpty()
-        view.setBackgroundColor(ACTIVE_COLOR)
+        view.setBackgroundColor(getColor(R.color.field_active))
         showPanel()
     }
 
@@ -291,6 +291,5 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
     private companion object {
         const val MAX_HOUR = 23
         const val MAX_MINUTE = 59
-        const val ACTIVE_COLOR = 0xFF2B6A8F.toInt()
     }
 }

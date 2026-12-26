@@ -8,22 +8,22 @@
     android:padding="8dp"
     android:layout_marginBottom="8dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Станция" android:textColor="#CCCCCC" android:textSize="13sp" android:layout_marginEnd="8dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Станция" android:textColor="@color/text_label" android:textSize="13sp" android:layout_marginEnd="8dp" />
         <Button android:id="@+id/manStationButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
         <Button android:id="@+id/manRemoveButton" style="@style/HeaderToggleButton" android:layout_marginStart="6dp" android:text="✕" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Начало" android:textColor="#CCCCCC" android:textSize="13sp" android:layout_marginStart="0dp" android:layout_marginEnd="6dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Начало" android:textColor="@color/text_label" android:textSize="13sp" android:layout_marginStart="0dp" android:layout_marginEnd="6dp" />
         <EditText android:id="@+id/manStartHour" style="@style/RestrictionDigitBox" android:layout_width="46dp" android:textSize="16sp" android:inputType="number" android:maxLength="2" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="@color/text_main" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
         <EditText android:id="@+id/manStartMinute" style="@style/RestrictionDigitBox" android:layout_width="46dp" android:textSize="16sp" android:inputType="number" android:maxLength="2" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Оконч." android:textColor="#CCCCCC" android:textSize="13sp" android:layout_marginStart="12dp" android:layout_marginEnd="6dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Оконч." android:textColor="@color/text_label" android:textSize="13sp" android:layout_marginStart="12dp" android:layout_marginEnd="6dp" />
         <EditText android:id="@+id/manEndHour" style="@style/RestrictionDigitBox" android:layout_width="46dp" android:textSize="16sp" android:inputType="number" android:maxLength="2" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="@color/text_main" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
         <EditText android:id="@+id/manEndMinute" style="@style/RestrictionDigitBox" android:layout_width="46dp" android:textSize="16sp" android:inputType="number" android:maxLength="2" />
     </LinearLayout>
-    <TextView android:id="@+id/manTotalText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="15sp" android:layout_marginTop="6dp" android:layout_marginBottom="8dp" />
-    <TextView android:id="@+id/manRouteText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:layout_marginBottom="8dp" android:visibility="gone" />
+    <TextView android:id="@+id/manTotalText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_label" android:textSize="15sp" android:layout_marginTop="6dp" android:layout_marginBottom="8dp" />
+    <TextView android:id="@+id/manRouteText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_main" android:textSize="16sp" android:textStyle="bold" android:layout_marginBottom="8dp" android:visibility="gone" />
     <LinearLayout android:id="@+id/manMovesContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
     <Button android:id="@+id/manAddMoveButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="+ Добавить полурейс" />
 </LinearLayout>

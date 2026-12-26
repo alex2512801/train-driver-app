@@ -9,19 +9,19 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#000000">
+    android:background="@color/screen">
 
     <TextView
         android:id="@+id/rjHeaderText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#333333"
+        android:background="@color/line"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
         android:text="4. Информация о следовании"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/text_main"
         android:textSize="16sp"
         android:textStyle="bold" />
 

@@ -59,7 +59,7 @@ class LetterKeyboard(context: Context, private val onDigits: (() -> Unit)?, priv
 
     init {
         orientation = VERTICAL
-        setBackgroundColor(BACK)
+        setBackgroundColor(context.getColor(R.color.keyboard_back))
         setPadding(0, dp(3), 0, dp(3))
         build()
     }
@@ -75,7 +75,7 @@ class LetterKeyboard(context: Context, private val onDigits: (() -> Unit)?, priv
         for ((view, letter) in letters) view.text = label(if (big) letter.uppercase() else letter, LONG[letter]?.let { if (big) it.uppercase() else it })
         shift?.apply {
             text = if (locked) "⇪" else "⇧"
-            setTextColor(if (big) ACCENT else WHITE)
+            setTextColor(if (big) context.getColor(R.color.accent) else context.getColor(R.color.text_main))
         }
         showHints()
     }
@@ -180,13 +180,13 @@ class LetterKeyboard(context: Context, private val onDigits: (() -> Unit)?, priv
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
         textSize = size
-        setTextColor(WHITE)
+        setTextColor(context.getColor(R.color.text_main))
         // Отступы внутри клавиши: в промежутке между буквами нажатие тоже срабатывает.
         val shape = GradientDrawable().apply {
             cornerRadius = dp(6).toFloat()
-            setColor(if (special) SPECIAL else KEY)
+            setColor(if (special) context.getColor(R.color.key_special) else context.getColor(R.color.key))
         }
-        background = InsetDrawable(RippleDrawable(ColorStateList.valueOf(PRESSED), shape, null), dp(2), dp(3), dp(2), dp(3))
+        background = InsetDrawable(RippleDrawable(ColorStateList.valueOf(context.getColor(R.color.key_pressed)), shape, null), dp(2), dp(3), dp(2), dp(3))
         setPadding(0, 0, 0, 0)
         layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight)
         isFocusable = false
@@ -202,7 +202,7 @@ class LetterKeyboard(context: Context, private val onDigits: (() -> Unit)?, priv
             val style = Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
             setSpan(RelativeSizeSpan(0.5f), letter.length, length, style)
             setSpan(SuperscriptSpan(), letter.length, length, style)
-            setSpan(ForegroundColorSpan(HINT), letter.length, length, style)
+            setSpan(ForegroundColorSpan(context.getColor(R.color.key_hint)), letter.length, length, style)
         }
     }
 
@@ -251,13 +251,6 @@ class LetterKeyboard(context: Context, private val onDigits: (() -> Unit)?, priv
         const val ROW_DP = 50
         const val HINT_DP = 42
         const val ERASE_REPEAT_MS = 60L
-        const val BACK = 0xFF101012.toInt()
-        const val KEY = 0xFF3B3B40.toInt()
-        const val SPECIAL = 0xFF242428.toInt()
-        const val PRESSED = 0xFF7A7A82.toInt()
-        const val WHITE = 0xFFFFFFFF.toInt()
-        const val HINT = 0xFFAAAAAA.toInt()
-        const val ACCENT = 0xFF5AAADC.toInt()
     }
 }
 

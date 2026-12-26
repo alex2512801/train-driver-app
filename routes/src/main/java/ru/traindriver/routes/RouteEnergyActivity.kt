@@ -113,9 +113,9 @@ class RouteEnergyActivity : KeypadEntryActivity() {
         row.note.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
         row.note.setTextColor(
             when {
-                meter.isWrong -> 0xFFFF6B6B.toInt()
-                row.traction && meter.difference == 0L -> 0xFFFFC857.toInt()
-                else -> 0xFF999999.toInt()
+                meter.isWrong -> getColor(R.color.bad)
+                row.traction && meter.difference == 0L -> getColor(R.color.warning)
+                else -> getColor(R.color.text_dim)
             }
         )
     }

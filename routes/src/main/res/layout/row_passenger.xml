@@ -13,25 +13,25 @@
         <Button android:id="@+id/paRemoveButton" style="@style/HeaderToggleButton" android:text="✕" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
-        <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="№ МЭК" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="№ МЭК" android:textColor="@color/text_label" android:textSize="13sp" />
         <EditText android:id="@+id/paRouteNumber" style="@style/RestrictionDigitBox" android:layout_width="120dp" android:textSize="16sp" android:inputType="number" android:maxLength="10" />
     </LinearLayout>
     <LinearLayout android:id="@+id/paCrewTimes" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
-        <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Поезд / УАЗ" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Поезд / УАЗ" android:textColor="@color/text_label" android:textSize="13sp" />
         <Button android:id="@+id/paVehicleButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
     </LinearLayout>
     <LinearLayout android:id="@+id/paTrainNumberBlock" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
-        <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="№ поезда" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="№ поезда" android:textColor="@color/text_label" android:textSize="13sp" />
         <EditText android:id="@+id/paTrainNumber" style="@style/RestrictionDigitBox" android:layout_width="90dp" android:textSize="16sp" android:inputType="number" android:maxLength="5" />
     </LinearLayout>
     <LinearLayout android:id="@+id/paTripTimes" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
-        <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Откуда" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Откуда" android:textColor="@color/text_label" android:textSize="13sp" />
         <Button android:id="@+id/paFromButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="0dp">
-        <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Куда" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Куда" android:textColor="@color/text_label" android:textSize="13sp" />
         <Button android:id="@+id/paToButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
     </LinearLayout>
 </LinearLayout>

@@ -7,7 +7,7 @@
     android:minHeight="38dp"
     android:orientation="horizontal">
     <EditText android:id="@+id/bsCoefficient" style="@style/BrakeTableCell" android:layout_width="60dp" android:digits="0123456789.," android:inputType="numberDecimal" android:maxLength="5" />
-    <EditText android:id="@+id/bsAxles" style="@style/BrakeTableCell" android:layout_width="56dp" android:textColor="#FFFFFF" android:textStyle="bold" android:inputType="number" android:maxLength="3" />
+    <EditText android:id="@+id/bsAxles" style="@style/BrakeTableCell" android:layout_width="56dp" android:textColor="@color/text_main" android:textStyle="bold" android:inputType="number" android:maxLength="3" />
     <TextView android:id="@+id/bsForce" style="@style/BrakeTableCell" android:layout_width="66dp" android:text="" />
     <TextView android:id="@+id/bsWagons" style="@style/BrakeTableCell" android:layout_width="60dp" android:text="" />
     <EditText android:id="@+id/bsLabel" style="@style/BrakeTableCell" android:layout_width="0dp" android:layout_weight="1" android:gravity="start|center_vertical" android:textSize="11sp" android:inputType="textCapSentences|textMultiLine" />

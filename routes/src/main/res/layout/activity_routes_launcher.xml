@@ -7,7 +7,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@color/screen"
     android:orientation="vertical"
     android:gravity="center">
 
@@ -15,7 +15,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/app_name"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/text_main"
         android:textStyle="bold"
         android:fontFamily="monospace"
         android:textSize="36sp"
@@ -23,6 +23,7 @@
 
     <LinearLayout
         android:layout_width="280dp"
+        android:baselineAligned="false"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
         <Button
@@ -38,5 +39,10 @@
             android:layout_marginStart="4dp"
             android:text="Маршруты" />
     </LinearLayout>
+
+    <Button
+        android:id="@+id/rlThemeButton"
+        style="@style/HeaderToggleButton"
+        android:layout_marginTop="28dp" />
 
 </LinearLayout>

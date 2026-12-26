@@ -18,8 +18,8 @@
         android:background="@drawable/bg_header_toggle"
         android:padding="8dp"
         android:hint="ДНЦ Иванов"
-        android:textColorHint="#555555"
-        android:textColor="#FFFFFF"
+        android:textColorHint="@color/hint"
+        android:textColor="@color/text_main"
         android:textSize="15sp"
         android:inputType="textCapWords"
         android:maxLines="1" />

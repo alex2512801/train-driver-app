@@ -4,19 +4,19 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#000000">
+    android:background="@color/screen">
 
     <TextView
         android:id="@+id/rsHeaderText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#333333"
+        android:background="@color/line"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
         android:text="Итог"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/text_main"
         android:textSize="16sp"
         android:textStyle="bold" />
 
@@ -34,7 +34,7 @@
             </HorizontalScrollView>
         </LinearLayout>
     </ScrollView>
-    <TextView android:id="@+id/rsNoteText" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="10dp" android:textColor="#BBBBBB" android:textSize="13sp" />
+    <TextView android:id="@+id/rsNoteText" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="10dp" android:textColor="@color/text_label" android:textSize="13sp" />
 
     <LinearLayout
         android:layout_width="match_parent"

@@ -1,7 +1,10 @@
 <resources>
-    <!-- Всегда тёмная: фон экранов чёрный, а в светлой теме телефона текст выпадающих списков
-         ("Серия" и др.) становился чёрным на чёрном. -->
-    <style name="Theme.RoutesApp" parent="Theme.MaterialComponents.NoActionBar" />
+    <!-- Светлая или тёмная — по выбору на стартовом экране, см. AppTheme. Все цвета берутся из
+         colors.xml: свой цвет, вписанный прямо в экран, в одной из тем был бы не виден. -->
+    <style name="Theme.RoutesApp" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/screen</item>
+        <item name="colorPrimary">@color/primary</item>
+    </style>
 
     <!-- Тот же набор стилей, что в приложении "Ведение поезда" (app/src/main/res/values/themes.xml)
          — чёрный фон, тонкая белая рамка на кнопках (bg_header_toggle), белый моноширинный
@@ -17,7 +20,7 @@
         <item name="android:paddingEnd">8dp</item>
         <item name="android:paddingTop">5dp</item>
         <item name="android:paddingBottom">5dp</item>
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColor">@color/text_main</item>
         <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">monospace</item>
         <item name="android:textSize">14sp</item>
@@ -27,7 +30,7 @@
     <style name="RouteSectionLabel">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">#5AAADC</item>
+        <item name="android:textColor">@color/accent</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:layout_marginBottom">4dp</item>
@@ -37,7 +40,7 @@
         <item name="android:layout_width">320dp</item>
         <item name="android:layout_height">64dp</item>
         <item name="android:background">@drawable/bg_header_toggle</item>
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColor">@color/text_main</item>
         <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">monospace</item>
         <item name="android:textSize">18sp</item>
@@ -48,7 +51,7 @@
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">64dp</item>
         <item name="android:background">@drawable/bg_header_toggle</item>
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColor">@color/text_main</item>
         <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">monospace</item>
         <item name="android:textSize">16sp</item>
@@ -73,7 +76,7 @@
         <item name="android:background">@drawable/bg_header_toggle</item>
         <item name="android:paddingStart">10dp</item>
         <item name="android:paddingEnd">10dp</item>
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColor">@color/text_main</item>
         <item name="android:fontFamily">monospace</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textAllCaps">false</item>
@@ -86,7 +89,7 @@
         <item name="android:layout_margin">3dp</item>
         <item name="android:minHeight">46dp</item>
         <item name="android:background">@drawable/bg_header_toggle</item>
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColor">@color/text_main</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">20sp</item>
     </style>
@@ -100,8 +103,8 @@
         <item name="android:background">@drawable/bg_header_toggle</item>
         <item name="android:paddingTop">6dp</item>
         <item name="android:paddingBottom">6dp</item>
-        <item name="android:textColor">#FFFFFF</item>
-        <item name="android:textColorHint">#555555</item>
+        <item name="android:textColor">@color/text_main</item>
+        <item name="android:textColorHint">@color/hint</item>
     </style>
 
     <!-- Клетка таблиц справки ВУ-45. -->
@@ -110,8 +113,8 @@
         <item name="android:background">@drawable/bg_table_cell</item>
         <item name="android:gravity">center</item>
         <item name="android:padding">3dp</item>
-        <item name="android:textColor">#CCCCCC</item>
-        <item name="android:textColorHint">#555555</item>
+        <item name="android:textColor">@color/text_label</item>
+        <item name="android:textColorHint">@color/hint</item>
         <item name="android:textSize">15sp</item>
     </style>
 

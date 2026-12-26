@@ -27,8 +27,8 @@
             android:background="@drawable/bg_header_toggle"
             android:padding="8dp"
             android:hint="километр или станция"
-            android:textColorHint="#555555"
-            android:textColor="#FFFFFF"
+            android:textColorHint="@color/hint"
+            android:textColor="@color/text_main"
             android:textSize="16sp"
             android:fontFamily="monospace"
             android:inputType="textCapWords"
@@ -46,7 +46,7 @@
         android:id="@+id/stopStationText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#CCCCCC"
+        android:textColor="@color/text_label"
         android:textSize="14sp"
         android:layout_marginTop="4dp"
         android:visibility="gone" />
@@ -57,14 +57,14 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:layout_marginTop="4dp">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Приб." android:textColor="#CCCCCC" android:textSize="12sp" android:layout_marginEnd="4dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Приб." android:textColor="@color/text_label" android:textSize="12sp" android:layout_marginEnd="4dp" />
         <EditText android:id="@+id/stopArrivalHour" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="@color/text_main" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
         <EditText android:id="@+id/stopArrivalMinute" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Отпр." android:textColor="#CCCCCC" android:textSize="12sp" android:layout_marginStart="12dp" android:layout_marginEnd="4dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Отпр." android:textColor="@color/text_label" android:textSize="12sp" android:layout_marginStart="12dp" android:layout_marginEnd="4dp" />
         <EditText android:id="@+id/stopDepartureHour" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="@color/text_main" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
         <EditText android:id="@+id/stopDepartureMinute" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
     </LinearLayout>
 
@@ -79,7 +79,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#CCCCCC"
+            android:textColor="@color/text_label"
             android:textSize="14sp"
             android:text="Простой: —" />
         <Button android:id="@+id/stopSideTrackButton" style="@style/HeaderToggleButton" android:text="Боковой: нет" />
@@ -100,8 +100,8 @@
             android:background="@drawable/bg_header_toggle"
             android:padding="8dp"
             android:hint="путь, примечание"
-            android:textColorHint="#777777"
-            android:textColor="#FFFFFF"
+            android:textColorHint="@color/hint_strong"
+            android:textColor="@color/text_main"
             android:textSize="15sp"
             android:inputType="text"
             android:maxLines="1" />
@@ -115,8 +115,8 @@
         android:layout_height="wrap_content"
         android:background="@null"
         android:hint="предупреждение"
-        android:textColorHint="#555555"
-        android:textColor="#FFFFFF"
+        android:textColorHint="@color/hint"
+        android:textColor="@color/text_main"
         android:textSize="12sp"
         android:fontFamily="monospace"
         android:inputType="text"
@@ -133,13 +133,13 @@
         android:gravity="center_vertical"
         android:layout_marginTop="4dp"
         android:visibility="gone">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Вне маршрута: приб." android:textColor="#CCCCCC" android:textSize="12sp" android:layout_marginStart="0dp" android:layout_marginEnd="4dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Вне маршрута: приб." android:textColor="@color/text_label" android:textSize="12sp" android:layout_marginStart="0dp" android:layout_marginEnd="4dp" />
         <EditText android:id="@+id/stopOffArrivalHour" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="@color/text_main" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
         <EditText android:id="@+id/stopOffArrivalMinute" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="отпр." android:textColor="#CCCCCC" android:textSize="12sp" android:layout_marginStart="8dp" android:layout_marginEnd="4dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="отпр." android:textColor="@color/text_label" android:textSize="12sp" android:layout_marginStart="8dp" android:layout_marginEnd="4dp" />
         <EditText android:id="@+id/stopOffDepartureHour" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="@color/text_main" android:textStyle="bold" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" />
         <EditText android:id="@+id/stopOffDepartureMinute" style="@style/RestrictionDigitBox" android:layout_width="40dp" android:textSize="14sp" android:inputType="number" android:maxLength="2" />
     </LinearLayout>
 

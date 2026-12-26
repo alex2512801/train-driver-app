@@ -126,7 +126,7 @@ class RoutesActivity : AppCompatActivity() {
 
     private fun listRow(content: String) = TextView(this).apply {
         text = content
-        setTextColor(0xFFFFFFFF.toInt())
+        setTextColor(getColor(R.color.text_main))
         typeface = android.graphics.Typeface.MONOSPACE
         textSize = 15f
         setPadding(12, 14, 12, 14)
@@ -148,7 +148,7 @@ class RoutesActivity : AppCompatActivity() {
         val lines = TripReport.month(folder, routes, EnergyNormTable.load(this))
         return TextView(this).apply {
             text = lines.joinToString("\n")
-            setTextColor(0xFF5AAADC.toInt())
+            setTextColor(getColor(R.color.accent))
             typeface = android.graphics.Typeface.MONOSPACE
             textSize = 14f
             setPadding(12, 24, 12, 14)

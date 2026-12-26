@@ -40,7 +40,7 @@
             android:text="✕" />
     </LinearLayout>
 
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="За чьей подписью" android:textColor="#CCCCCC" android:textSize="13sp" android:layout_marginTop="6dp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="За чьей подписью" android:textColor="@color/text_label" android:textSize="13sp" android:layout_marginTop="6dp" />
     <LinearLayout android:id="@+id/orderConfirmersContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
     <Button android:id="@+id/orderAddConfirmerButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:layout_marginTop="4dp" android:text="+ ещё подпись" />
 

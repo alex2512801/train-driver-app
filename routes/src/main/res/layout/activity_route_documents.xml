@@ -4,19 +4,19 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#000000">
+    android:background="@color/screen">
 
     <TextView
         android:id="@+id/rdHeaderText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#333333"
+        android:background="@color/line"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
         android:text="9. Документы в расшифровку"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/text_main"
         android:textSize="16sp"
         android:textStyle="bold" />
 
@@ -30,12 +30,12 @@
             android:orientation="vertical"
             android:padding="12dp">
 
-            <TextView android:id="@+id/rdEmptyText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Документов пока нет" android:textColor="#CCCCCC" android:textSize="15sp" android:layout_marginBottom="8dp" />
+            <TextView android:id="@+id/rdEmptyText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Документов пока нет" android:textColor="@color/text_label" android:textSize="15sp" android:layout_marginBottom="8dp" />
             <LinearLayout android:id="@+id/rdDocuments" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
             <Button android:id="@+id/rdAddButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:minHeight="52dp" android:text="+ Добавить документ" />
             <!-- Примечание прежних версий: видно, только если оно уже было записано. -->
             <TextView android:id="@+id/rdNoteLabel" style="@style/RouteSectionLabel" android:text="ПРИМЕЧАНИЕ" android:layout_marginTop="16dp" />
-            <EditText android:id="@+id/rdNoteInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_header_toggle" android:padding="8dp" android:textColor="#FFFFFF" android:textSize="15sp" android:inputType="textMultiLine|textCapSentences" />
+            <EditText android:id="@+id/rdNoteInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_header_toggle" android:padding="8dp" android:textColor="@color/text_main" android:textSize="15sp" android:inputType="textMultiLine|textCapSentences" />
 
         </LinearLayout>
     </ScrollView>

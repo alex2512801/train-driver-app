@@ -14,38 +14,39 @@
     </LinearLayout>
     <Button android:id="@+id/docDictateFieldsButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="" android:layout_marginBottom="6dp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
-        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="Дата" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="Дата" android:textColor="@color/text_label" android:textSize="13sp" />
         <Button android:id="@+id/docDatePrev" style="@style/HeaderToggleButton" android:layout_width="44dp" android:text="◀" />
         <Button android:id="@+id/docDateButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:text="" />
         <Button android:id="@+id/docDateNext" style="@style/HeaderToggleButton" android:layout_width="44dp" android:text="▶" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
-        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="Время" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="Время" android:textColor="@color/text_label" android:textSize="13sp" />
         <EditText android:id="@+id/docHour" style="@style/RestrictionDigitBox" android:layout_width="50dp" android:textSize="18sp" android:inputType="number" android:maxLength="2" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:textColor="@color/text_main" android:textSize="18sp" android:textStyle="bold" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" />
         <EditText android:id="@+id/docMinute" style="@style/RestrictionDigitBox" android:layout_width="50dp" android:textSize="18sp" android:inputType="number" android:maxLength="2" />
         <Button android:id="@+id/docNowButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="12dp" android:text="Сейчас" />
     </LinearLayout>
     <LinearLayout android:id="@+id/docStationRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
-        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="Станция" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="Станция" android:textColor="@color/text_label" android:textSize="13sp" />
         <Button android:id="@+id/docStationButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" android:text="" />
     </LinearLayout>
     <!-- Данные поезда из раздела 1; номер, вес и оси можно поправить для этого документа. -->
-    <TextView android:id="@+id/docLocoText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="15sp" android:layout_marginBottom="6dp" />
+    <TextView android:id="@+id/docLocoText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_label" android:textSize="15sp" android:layout_marginBottom="6dp" />
     <LinearLayout android:id="@+id/docTrainRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
-        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="№ поезда" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="№ поезда" android:textColor="@color/text_label" android:textSize="13sp" />
         <EditText android:id="@+id/docTrain" style="@style/RestrictionDigitBox" android:layout_width="0dp" android:layout_weight="1" android:textSize="18sp" android:inputType="number" android:maxLength="4" />
     </LinearLayout>
     <LinearLayout android:id="@+id/docLoadRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
-        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="Вес, т" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <TextView android:layout_width="80dp" android:layout_height="wrap_content" android:text="Вес, т" android:textColor="@color/text_label" android:textSize="13sp" />
         <EditText android:id="@+id/docWeight" style="@style/RestrictionDigitBox" android:layout_width="0dp" android:layout_weight="1" android:textSize="18sp" android:inputType="number" android:maxLength="5" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Осей" android:layout_marginStart="12dp" android:layout_marginEnd="8dp" android:textColor="#CCCCCC" android:textSize="13sp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Осей" android:layout_marginStart="12dp" android:layout_marginEnd="8dp" android:textColor="@color/text_label" android:textSize="13sp" />
         <EditText android:id="@+id/docAxles" style="@style/RestrictionDigitBox" android:layout_width="0dp" android:layout_weight="1" android:textSize="18sp" android:inputType="number" android:maxLength="3" />
     </LinearLayout>
-    <EditText android:id="@+id/docText" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_header_toggle" android:padding="8dp" android:minLines="2" android:gravity="top" android:hint="Комментарий" android:textColorHint="#777777" android:textColor="#FFFFFF" android:textSize="15sp" android:inputType="textMultiLine|textCapSentences" android:layout_marginBottom="6dp" />
+    <EditText android:id="@+id/docText" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_header_toggle" android:padding="8dp" android:minLines="2" android:gravity="top" android:hint="Комментарий" android:textColorHint="@color/hint_strong" android:textColor="@color/text_main" android:textSize="15sp" android:inputType="textMultiLine|textCapSentences" android:layout_marginBottom="6dp" />
     <Button android:id="@+id/docDictateButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="Продиктовать комментарий" android:layout_marginBottom="10dp" />
-    <TextView android:id="@+id/docFilesText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="13sp" android:layout_marginBottom="6dp" />
+    <TextView android:id="@+id/docFilesText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_label" android:textSize="13sp" android:layout_marginBottom="6dp" />
     <LinearLayout android:id="@+id/docFiles" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp" />
+    <Button android:id="@+id/docScanHereButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="Сканировать документ" android:layout_marginBottom="6dp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="0dp">
         <Button android:id="@+id/docScanButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1.4" android:text="CamScanner" />
         <Button android:id="@+id/docPhotoButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:text="Снять" />

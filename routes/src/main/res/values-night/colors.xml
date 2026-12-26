@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Тёмная тема. Те же цвета для светлой — в values/colors.xml. -->
+<resources>
+    <color name="screen">#000000</color>
+    <color name="text_main">#FFFFFF</color>
+    <color name="text_label">#CCCCCC</color>
+    <color name="text_dim">#999999</color>
+    <color name="hint">#555555</color>
+    <color name="hint_strong">#777777</color>
+    <color name="line">#333333</color>
+    <color name="accent">#5AAADC</color>
+    <color name="bad">#FF6B6B</color>
+    <color name="good">#6BCB8B</color>
+    <color name="warning">#FFC857</color>
+    <color name="missing">#8A7A50</color>
+    <!-- Рамки кнопок и надписи в окнах с вопросами. -->
+    <color name="primary">#BB86FC</color>
+    <color name="frame">#52FFFFFF</color>
+    <color name="table_line">#666666</color>
+    <color name="field_active">#2B6A8F</color>
+    <color name="mark">#2E7D4F</color>
+    <color name="on_mark">#FFFFFF</color>
+    <color name="keyboard_back">#101012</color>
+    <color name="key">#3B3B40</color>
+    <color name="key_special">#242428</color>
+    <color name="key_pressed">#7A7A82</color>
+    <color name="key_hint">#AAAAAA</color>
+    <color name="summary_line">#444444</color>
+    <color name="summary_header">#26323A</color>
+    <color name="summary_odd">#161616</color>
+</resources>

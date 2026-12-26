@@ -4,19 +4,19 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#000000">
+    android:background="@color/screen">
 
     <TextView
         android:id="@+id/rmHeaderText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#333333"
+        android:background="@color/line"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
         android:text="7. Маневровая работа"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/text_main"
         android:textSize="16sp"
         android:textStyle="bold" />
 
@@ -33,7 +33,7 @@
             <TextView style="@style/RouteSectionLabel" android:text="МАНЁВРЫ" />
             <LinearLayout android:id="@+id/rmContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
             <Button android:id="@+id/rmAddButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="+ Добавить станцию" />
-            <TextView android:id="@+id/rmTotalText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="16sp" android:layout_marginTop="10dp" />
+            <TextView android:id="@+id/rmTotalText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_main" android:textSize="16sp" android:layout_marginTop="10dp" />
 
         </LinearLayout>
     </ScrollView>

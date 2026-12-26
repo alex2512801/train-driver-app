@@ -17,8 +17,12 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import ru.traindriver.routes.route.IssuedDocument
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.MoscowTime
@@ -85,10 +89,17 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
     private var target: Row? = null
     /** Снимок, который сейчас делает камера: имя уже стоит в документе. */
     private var photo: String? = null
+    /** Когда открыли CamScanner; 0 — скана оттуда не ждём. */
+    private var scannerOpened = 0L
 
     private val camera = registerForActivityResult(ActivityResultContracts.TakePicture()) { photoTaken() }
     private val picker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         takeTarget()?.let { if (uris.isNotEmpty()) addFiles(it, uris) }
+    }
+    private val photoAccess = registerForActivityResult(ActivityResultContracts.RequestPermission()) { startScanner() }
+    private val scanner = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        val pages = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages.orEmpty().map { it.imageUri }
+        takeTarget()?.let { if (pages.isNotEmpty()) addFiles(it, pages) }
     }
     private val voice = VoiceInput(this)
 
@@ -105,6 +116,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         draft.otherDocuments.forEach { addRow(Kind.OTHER, it) }
         rowsChanged()
         photo = savedInstanceState?.getString(KEY_PHOTO)
+        scannerOpened = savedInstanceState?.getLong(KEY_SCANNER) ?: 0
         savedInstanceState?.getIntArray(KEY_TARGET)?.let { (kind, index) -> target = rows.filter { it.kind.ordinal == kind }.getOrNull(index) }
 
         val note = findViewById<EditText>(R.id.rdNoteInput).apply { setText(draft.dokDecoding) }
@@ -124,6 +136,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(KEY_PHOTO, photo)
+        outState.putLong(KEY_SCANNER, scannerOpened)
         target?.let { outState.putIntArray(KEY_TARGET, intArrayOf(it.kind.ordinal, filled(it.kind).indexOf(it))) }
     }
 
@@ -173,10 +186,12 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         }
         onClick(R.id.docDictateButton) { dictateComment(row) }
         onClick(R.id.docDictateFieldsButton) { dictateFields(row) }
+        onClick(R.id.docScanHereButton) { scanHere(row) }
         onClick(R.id.docScanButton) { openScanner(row) }
         onClick(R.id.docPhotoButton) { takePhoto(row) }
         onClick(R.id.docFileButton) {
             target = row
+            scannerOpened = 0
             launch(picker, arrayOf("image/*", "application/pdf"), "На телефоне нет программы для выбора файлов.")
         }
         onClick(R.id.docRemoveButton) {
@@ -245,23 +260,77 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
             .show()
     }
 
-    /** CamScanner открывается сам, а готовый скан возвращается через "Поделиться" → "Маршруты". */
+    /** Сканер прямо в программе: сам находит края листа и сразу возвращает готовые страницы. */
+    private fun scanHere(row: Row) {
+        target = row
+        scannerOpened = 0
+        val options = GmsDocumentScannerOptions.Builder()
+            .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+            .setGalleryImportAllowed(true)
+            .setPageLimit(DocumentFiles.MAX_COUNT - shownFiles(row).size)
+            .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
+            .build()
+        GmsDocumentScanning.getClient(options).getStartScanIntent(this)
+            .addOnSuccessListener { scanner.launch(IntentSenderRequest.Builder(it).build()) }
+            .addOnFailureListener {
+                target = null
+                if (!isDestroyed) message("Сканер не открылся: ${it.message ?: it}.\n\nПервый раз ему нужен интернет. Пока можно снять через CamScanner или «Снять».")
+            }
+    }
+
+    /** CamScanner открывается сам, а скан забираем из галереи, см. [ScannerGallery]. Если он туда не
+     *  сохраняет, остаётся "Поделиться" → "Маршруты". */
     private fun openScanner(row: Row) {
-        val scanner = packageManager.getLaunchIntentForPackage(SCANNER)
-        if (scanner == null) {
+        if (packageManager.getLaunchIntentForPackage(ScannerGallery.PACKAGE) == null) {
             message("CamScanner на телефоне не найден. Скан из любой другой программы можно передать сюда через «Поделиться» → «Маршруты».")
             return
         }
         target = row
-        startActivity(scanner)
-        Toast.makeText(this, "Готовый скан: «Поделиться» → «Маршруты»", Toast.LENGTH_LONG).show()
+        val asked = getPreferences(MODE_PRIVATE)
+        if (ScannerGallery.isAllowed(this) || asked.getBoolean(KEY_ASKED, false)) return startScanner()
+        AlertDialog.Builder(this)
+            .setMessage("Чтобы снимок из CamScanner сам появлялся в документе, разрешите доступ ко всем фото. Программа берёт только новые снимки CamScanner.")
+            .setPositiveButton("Дальше") { _, _ ->
+                asked.edit().putBoolean(KEY_ASKED, true).apply()
+                photoAccess.launch(ScannerGallery.PERMISSION)
+            }
+            .setNegativeButton("Без этого") { _, _ -> startScanner() }
+            .setOnCancelListener { target = null }
+            .show()
+    }
+
+    private fun startScanner() {
+        val intent = packageManager.getLaunchIntentForPackage(ScannerGallery.PACKAGE) ?: return
+        scannerOpened = System.currentTimeMillis()
+        startActivity(intent)
+        Toast.makeText(this, if (ScannerGallery.isAllowed(this)) "Сохраните скан в галерею и вернитесь сюда" else "Готовый скан: «Поделиться» → «Маршруты»", Toast.LENGTH_LONG).show()
+    }
+
+    /** Вернулись из CamScanner: забрать снятое. Галерея узнаёт о снимке не сразу, поэтому две попытки. */
+    private fun takeScans(lastTry: Boolean = false) {
+        val row = target ?: return
+        val opened = scannerOpened
+        if (opened == 0L || !ScannerGallery.isAllowed(this)) return
+        thread {
+            val scans = runCatching { ScannerGallery.since(applicationContext, opened) }.getOrDefault(emptyList())
+            runOnUiThread {
+                if (isDestroyed || scannerOpened != opened || target !== row) return@runOnUiThread
+                if (scans.isNotEmpty()) {
+                    scannerOpened = 0
+                    target = null
+                    addFiles(row, scans)
+                } else if (!lastTry) row.root.postDelayed({ takeScans(lastTry = true) }, GALLERY_DELAY_MS)
+                else Toast.makeText(this, "Нового скана в галерее нет. Можно передать его через «Поделиться» → «Маршруты»", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     override fun onResume() {
         super.onResume()
         val names = SharedFiles.take()
         // Без снимков из "Поделиться" строку не трогать: её ещё ждут камера или выбор файла.
-        if (names.isEmpty()) return
+        if (names.isEmpty()) return takeScans()
+        scannerOpened = 0
         val row = takeTarget() ?: return askDocument(names)
         attach(row, names)
         Toast.makeText(this, "Приложено: ${title(row)}", Toast.LENGTH_SHORT).show()
@@ -366,7 +435,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         val files = shownFiles(row)
         val full = files.size >= DocumentFiles.MAX_COUNT
         row.root.findViewById<TextView>(R.id.docFilesText).text = "Вложения: ${files.size} из ${DocumentFiles.MAX_COUNT}"
-        for (id in listOf(R.id.docScanButton, R.id.docPhotoButton, R.id.docFileButton)) row.root.findViewById<Button>(id).apply {
+        for (id in listOf(R.id.docScanHereButton, R.id.docScanButton, R.id.docPhotoButton, R.id.docFileButton)) row.root.findViewById<Button>(id).apply {
             isEnabled = !full
             alpha = if (full) 0.4f else 1f
         }
@@ -379,7 +448,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
                 TextView(this).apply {
                     text = "PDF"
                     gravity = Gravity.CENTER
-                    setTextColor(0xFFFFFFFF.toInt())
+                    setTextColor(getColor(R.color.text_main))
                 }
             } else {
                 ImageView(this).apply {
@@ -448,9 +517,11 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         /** Экран есть в памяти: снимки из "Поделиться" можно отдать прямо ему. */
         var isOpen = false
             private set
-        private const val SCANNER = "com.intsig.camscanner"
         private const val TOO_MANY = "Лишние файлы не добавлены: в документ можно вложить не больше ${DocumentFiles.MAX_COUNT}."
         private const val KEY_PHOTO = "photo"
+        private const val KEY_SCANNER = "scanner"
+        private const val KEY_ASKED = "photo_access_asked"
+        private const val GALLERY_DELAY_MS = 1_500L
         private const val KEY_TARGET = "target"
         private const val THUMBNAIL_DP = 60
     }

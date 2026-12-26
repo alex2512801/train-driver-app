@@ -9,15 +9,15 @@
     android:layout_marginBottom="8dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginEnd="10dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Всего, км" android:textColor="#CCCCCC" android:textSize="12sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Всего, км" android:textColor="@color/text_label" android:textSize="12sp" />
             <EditText android:id="@+id/apTotalKm" style="@style/RestrictionDigitBox" android:layout_width="84dp" android:textSize="18sp" android:inputType="number" android:maxLength="4" />
         </LinearLayout>
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginEnd="10dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="В автовед., км" android:textColor="#CCCCCC" android:textSize="12sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="В автовед., км" android:textColor="@color/text_label" android:textSize="12sp" />
             <EditText android:id="@+id/apAutopilotKm" style="@style/RestrictionDigitBox" android:layout_width="84dp" android:textSize="18sp" android:inputType="number" android:maxLength="4" />
         </LinearLayout>
-        <TextView android:id="@+id/apPercentText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_gravity="center_vertical" android:textColor="#FFFFFF" android:textSize="18sp" />
+        <TextView android:id="@+id/apPercentText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_gravity="center_vertical" android:textColor="@color/text_main" android:textSize="18sp" />
         <Button android:id="@+id/apRemoveButton" style="@style/HeaderToggleButton" android:layout_gravity="center_vertical" android:text="✕" />
     </LinearLayout>
-    <TextView android:id="@+id/apErrorText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="В автоведении больше, чем всего — проверьте" android:textColor="#FF6B6B" android:textSize="13sp" android:layout_marginTop="4dp" android:visibility="gone" />
+    <TextView android:id="@+id/apErrorText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="В автоведении больше, чем всего — проверьте" android:textColor="@color/bad" android:textSize="13sp" android:layout_marginTop="4dp" android:visibility="gone" />
 </LinearLayout>

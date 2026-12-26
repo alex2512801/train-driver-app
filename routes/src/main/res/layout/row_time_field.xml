@@ -15,7 +15,7 @@
         android:id="@+id/timeFieldLabel"
         android:layout_width="140dp"
         android:layout_height="wrap_content"
-        android:textColor="#CCCCCC"
+        android:textColor="@color/text_label"
         android:textSize="13sp" />
 
     <EditText
@@ -31,7 +31,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text=":"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/text_main"
         android:textSize="18sp"
         android:textStyle="bold"
         android:layout_marginStart="4dp"
