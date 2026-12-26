@@ -69,6 +69,12 @@ class RouteEnergyActivity : KeypadEntryActivity() {
         bindKeypad((ordered.map { it.prinyato } + ordered.map { it.sdano }).map { InputSpec(it, MAX_DIGITS) })
     }
 
+    /** У счётчиков одного электровоза показания одной длины, сначала сверяемся с парным. */
+    override fun expectedLength(field: EditText): Int? {
+        val pair = rows.find { it.prinyato === field || it.sdano === field }?.let { if (it.prinyato === field) it.sdano else it.prinyato }
+        return pair?.text?.length?.takeIf { it > 0 }
+    }
+
     private fun withMeters(entry: RouteEntry) = entry.copy(
         tractionMeters = RoutesStore.trimMeters(meters(traction = true)), regenMeters = RoutesStore.trimMeters(meters(traction = false)),
         tractionMetersOk = tractionOk, regenMetersOk = regenOk, metersInHundredths = hundredths

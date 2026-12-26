@@ -40,6 +40,7 @@
         <Button android:id="@+id/keypadBackspace" style="@style/RestrictionKeypadButton" android:text="Стереть" android:textSize="13sp" />
         <Button android:id="@+id/keypadComma" style="@style/RestrictionKeypadButton" android:text="," android:visibility="gone" />
         <Button android:id="@+id/keypadLetters" style="@style/RestrictionKeypadButton" android:text="АБВ" android:textSize="13sp" android:visibility="gone" />
+        <Button android:id="@+id/keypadVoice" style="@style/RestrictionKeypadButton" android:text="🎤 Голос" android:textSize="13sp" />
         <Button android:id="@+id/keypadClear" style="@style/RestrictionKeypadButton" android:text="Очистить" android:textSize="13sp" />
     </LinearLayout>
 

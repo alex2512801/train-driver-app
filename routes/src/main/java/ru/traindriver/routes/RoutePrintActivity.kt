@@ -52,7 +52,7 @@ class RoutePrintActivity : KeypadEntryActivity() {
             findViewById<TextView>(R.id.printStopsText).text = draft.stopsLog()
         }
         refreshPrintout()
-        for (input in listOf(badgeInput, columnInput)) useKeypadFor(input)
+        for (input in listOf(badgeInput, columnInput)) useKeypadFor(input, numbers = true)
         bindKeypad(emptyList())
 
         val watcher = object : TextWatcher {

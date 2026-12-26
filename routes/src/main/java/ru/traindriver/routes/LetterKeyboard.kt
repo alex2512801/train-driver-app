@@ -21,12 +21,13 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import ru.traindriver.routes.route.VoiceKind
 
 /** Своя буквенная клавиатура: раскладка как у Samsung, сверху ряд цифр. "ё" и "ъ" — долгим
  *  нажатием на "е" и "ь". [onDigits] — вернуться к цифровой панели (null — кнопки "123" нет),
- *  [onEnter] — клавиша ввода в однострочном поле. */
+ *  [onEnter] — клавиша ввода в однострочном поле, [onVoice] — диктовка в поле [target] (null — кнопки нет). */
 @SuppressLint("ViewConstructor")
-class LetterKeyboard(context: Context, private val onDigits: (() -> Unit)?, private val onEnter: () -> Unit) : LinearLayout(context) {
+class LetterKeyboard(context: Context, private val onDigits: (() -> Unit)?, private val onVoice: ((EditText) -> Unit)?, private val onEnter: () -> Unit) : LinearLayout(context) {
 
     /** Поле, в которое сейчас печатают. */
     var target: EditText? = null
@@ -114,7 +115,8 @@ class LetterKeyboard(context: Context, private val onDigits: (() -> Unit)?, priv
                 build()
             }
             sign(",")
-            key("пробел", 4.6f, size = 14f) { type(" ") }.tag = " "
+            key("пробел", if (onVoice != null) 3.4f else 4.6f, size = 14f) { type(" ") }.tag = " "
+            if (onVoice != null) key("🎤", 1.2f, special = true, size = 18f) { target?.let(onVoice) }.contentDescription = "Голос"
             sign(".")
             sign("-")
             key("⏎", 1.4f, special = true) { if (isMultiline()) type("\n") else onEnter() }.contentDescription = "Ввод"
@@ -256,8 +258,9 @@ class LetterKeyboard(context: Context, private val onDigits: (() -> Unit)?, priv
 
 /** Показать окно со своей клавиатурой под [content]; телефонная в этом окне не появляется.
  *  Содержимое окна — [content], в нём стоит [field]. */
-fun AlertDialog.showWithLetters(content: LinearLayout, field: EditText, onEnter: () -> Unit) {
-    val keyboard = LetterKeyboard(context, onDigits = null, onEnter = onEnter)
+fun AlertDialog.showWithLetters(content: LinearLayout, field: EditText, kind: VoiceKind = field.voiceKind(), onEnter: () -> Unit) {
+    val voice = context.findVoice()
+    val keyboard = LetterKeyboard(context, onDigits = null, onVoice = voice?.let { { target -> it.fill(target, kind) } }, onEnter = onEnter)
     content.addView(keyboard, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
     window?.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
     show()

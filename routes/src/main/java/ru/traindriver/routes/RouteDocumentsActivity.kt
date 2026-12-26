@@ -28,6 +28,7 @@ import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
+import ru.traindriver.routes.route.VoiceKind
 import ru.traindriver.routes.route.VoicePhrase
 import java.util.Calendar
 import kotlin.concurrent.thread
@@ -101,7 +102,6 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         val pages = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages.orEmpty().map { it.imageUri }
         takeTarget()?.let { if (pages.isNotEmpty()) addFiles(it, pages) }
     }
-    private val voice = VoiceInput(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -226,9 +226,9 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         }
     }
 
-    private fun dictateComment(row: Row) = voice.listen("Говорите комментарий", "Слушаю… Когда закончите, нажмите «Готово».") { said ->
-        val before = row.text.text.toString().trim()
-        row.text.setText(listOf(before, if (before.isEmpty()) said.replaceFirstChar { it.uppercase() } else said).filter { it.isNotEmpty() }.joinToString(" "))
+    private fun dictateComment(row: Row) = row.text.let {
+        it.setSelection(it.text.length)
+        voice.fill(it, VoiceKind.TEXT)
     }
 
     private fun dictateFields(row: Row) {
@@ -365,15 +365,9 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         return title(row) + (if (files.size > 1) " (${files.indexOf(name) + 1})" else "") + DocumentFiles.extension(name)
     }
 
-    override fun onStop() {
-        super.onStop()
-        voice.stop()
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         isOpen = false
-        if (isFinishing) thread { VoiceModel.close() }
     }
 
     private fun takePhoto(row: Row) {

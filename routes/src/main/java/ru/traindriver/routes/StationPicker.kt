@@ -13,6 +13,7 @@ import android.widget.ListView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
 import ru.traindriver.routes.route.LineStations
+import ru.traindriver.routes.route.VoiceKind
 
 /** Выбор станции: полный список, а если начать писать — остаются только подходящие. Станцию
  *  не из списка можно вписать, вместо станции можно набрать километр. [allowEntrySignal] — ещё и "вх. станция" (стоянка у входного). */
@@ -52,7 +53,7 @@ object StationPicker {
             onPicked(if (allowEntrySignal && entrySignal.isChecked && name.toIntOrNull() == null) "вх. $name" else name)
         }
         list.setOnItemClickListener { _, _, position, _ -> pick(position) }
-        dialog.showWithLetters(content, filter) { if (filter.text.isNotBlank()) pick(0) }
+        dialog.showWithLetters(content, filter, VoiceKind.STATION) { if (filter.text.isNotBlank()) pick(0) }
     }
 
     private const val OWN_PREFIX = "Вписать: "

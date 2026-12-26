@@ -9,9 +9,14 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import ru.traindriver.routes.LetterKeyboard
 import ru.traindriver.routes.R
+import ru.traindriver.routes.VoiceHost
+import ru.traindriver.routes.VoiceInput
+import ru.traindriver.routes.fill
+import ru.traindriver.routes.voiceKind
 
 /**
  * Клавиатуры только свои: у числовых полей — цифровая панель, у текстовых — [LetterKeyboard], между
@@ -28,7 +33,7 @@ import ru.traindriver.routes.R
  * а не статичный флаг, и наследник вызывает [refreshKeypadTargets] каждый раз, когда видимость
  * полей меняется.
  */
-abstract class KeypadEntryActivity : AppCompatActivity() {
+abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
 
     /** [decimal] — в числе бывает запятая. [maxValue] — цифра, с которой число стало бы больше, не вводится (часы 23, минуты 59). */
     data class InputSpec(
@@ -39,6 +44,7 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
         val isVisible: () -> Boolean = { true }
     )
 
+    override val voice = VoiceInput(this)
     private var collectForm: ((RouteEntry) -> RouteEntry)? = null
 
     /** Как перенести поля экрана в черновик. Вызывается на каждом onPause — «Готово», «Назад»,
@@ -64,9 +70,10 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
     private var startOver = false
     private val digitsFirst = mutableSetOf<View>()
     private val stationFields = mutableSetOf<View>()
+    private val numberFields = mutableSetOf<View>()
     private var lettersOn = false
     private var panelClosed = false
-    private val letters by lazy { LetterKeyboard(this, onDigits = ::showDigits, onEnter = { closePanel() }) }
+    private val letters by lazy { LetterKeyboard(this, onDigits = ::showDigits, onVoice = ::dictateText, onEnter = { closePanel() }) }
     private val closeLetters = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = closePanel()
     }
@@ -96,8 +103,9 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
 
     /** Поле, где чаще набирают цифры, но бывают и буквы (километр или станция, путь): открывается
      *  цифровая панель, буквы — по "АБВ". Остальные текстовые поля сразу открывают буквы.
-     *  [stations] — предлагать над буквами подходящие станции. */
-    protected fun useKeypadFor(field: EditText, stations: Boolean = false) {
+     *  [stations] — предлагать над буквами подходящие станции, [numbers] — голосом сюда диктуют число. */
+    protected fun useKeypadFor(field: EditText, stations: Boolean = false, numbers: Boolean = false) {
+        if (numbers) numberFields.add(field)
         digitsFirst.add(field)
         if (stations) stationFields.add(field)
     }
@@ -167,6 +175,7 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.keypadComma).setOnClickListener { appendComma() }
         findViewById<Button>(R.id.keypadLetters).setOnClickListener { showLetters(true) }
+        findViewById<Button>(R.id.keypadVoice).setOnClickListener { dictate() }
         findViewById<Button>(R.id.keypadUp).setOnClickListener { moveBy(-1) }
         findViewById<Button>(R.id.keypadDown).setOnClickListener { moveBy(1) }
         findViewById<Button>(R.id.keypadBackspace).setOnClickListener { backspace() }
@@ -218,11 +227,74 @@ abstract class KeypadEntryActivity : AppCompatActivity() {
         val text = KeypadInput.append(spec.view.text.toString(), digit, spec.maxLength, spec.maxValue, startOver) ?: return
         startOver = false
         spec.view.setText(text)
-        if (text.length < spec.maxLength) return
+        if (text.length >= spec.maxLength) moveOn(spec)
+    }
+
+    private fun moveOn(spec: InputSpec) {
         val inputs = currentInputs()
         val next = inputs.getOrNull(inputs.indexOfFirst { it.view === spec.view } + 1) ?: return
         // В уже заполненную соседнюю строку сами не переходим, чтобы лишняя цифра её не затёрла.
         if (next.view === minuteOf(spec)?.view || next.view.text.isEmpty()) moveTo(next)
+    }
+
+    /** Сколько цифр ждать в этом поле, если это понятно по соседним: тогда диктовка закончится сама. */
+    protected open fun expectedLength(field: EditText): Int? = null
+
+    private fun dictate() {
+        val spec = active ?: return focusedTextField()?.let { dictateText(it) } ?: Unit
+        val field = spec.view
+        val hour = if (minuteOf(spec) != null) spec else hourOf(spec)
+        if (hour != null) {
+            voice.listen(
+                "Скажите время", "Например: двенадцать сорок", words = VoiceNumber.WORDS,
+                isComplete = { VoiceNumber.time(it)?.second != null },
+                show = { said -> VoiceNumber.time(said)?.let { "${it.first}:${it.second ?: ""}" } ?: said }
+            ) { said ->
+                val time = VoiceNumber.time(said)
+                val minute = minuteOf(hour)
+                if (time == null || minute == null) return@listen notUnderstood(said)
+                hour.view.setText(time.first)
+                minute.view.setText(time.second ?: "")
+                if (time.second == null) moveTo(minute) else moveTo(minute).also { moveOn(minute) }
+            }
+            return
+        }
+        val length = expectedLength(field) ?: spec.maxLength
+        fun digits(said: String) = VoiceNumber.digits(said, spec.decimal)
+        voice.listen(
+            "Скажите число", "Можно по одной цифре: «девять, ноль, два…», можно целиком", words = VoiceNumber.WORDS,
+            isComplete = { !spec.decimal && digits(it).length >= length }, show = ::digits
+        ) { said ->
+            val digits = digits(said)
+            when {
+                digits.isEmpty() -> notUnderstood(said)
+                digits.length > spec.maxLength -> notUnderstood(digits, "Слишком много цифр")
+                else -> {
+                    field.setText(digits)
+                    startOver = false
+                    moveOn(spec)
+                }
+            }
+        }
+    }
+
+    /** В поле, где бывают и буквы, и цифры, диктуют одинаково с обеих клавиатур. */
+    private fun dictateText(field: EditText) {
+        val kind = when (field) {
+            in stationFields -> VoiceKind.STATION
+            in numberFields -> VoiceKind.NUMBER
+            else -> field.voiceKind()
+        }
+        voice.fill(field, kind)
+    }
+
+    private fun notUnderstood(said: String, what: String = "Не понял") {
+        AlertDialog.Builder(this).setMessage("$what: «$said». Поле не изменилось, попробуйте ещё раз.").setPositiveButton("Понятно", null).show()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        voice.stop()
     }
 
     private fun appendComma() {

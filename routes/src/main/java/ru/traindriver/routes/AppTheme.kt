@@ -5,6 +5,7 @@ import android.app.UiModeManager
 import android.content.Context
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
+import kotlin.concurrent.thread
 
 /** Светлая или тёмная тема; выбирается на стартовом экране и не зависит от темы телефона. */
 object AppTheme {
@@ -30,6 +31,12 @@ object AppTheme {
 }
 
 class RoutesApplication : Application() {
+    /** Программу свернули: словарь диктовки занимает много памяти, при следующей диктовке откроется снова. */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN) thread { VoiceModel.close() }
+    }
+
     override fun onCreate() {
         super.onCreate()
         AppTheme.apply(this)

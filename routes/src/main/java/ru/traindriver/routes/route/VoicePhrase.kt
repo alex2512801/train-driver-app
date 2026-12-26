@@ -31,6 +31,7 @@ class VoicePhrase private constructor(val dateMillis: Long?, val time: String?, 
         private val HOUR = Regex("час|часа|часов")
         private const val SURE_DISTANCE = 0.25
         private const val SURE_MARGIN = 0.1
+        private const val SIMILAR_DISTANCE = 0.45
 
         /** [tripMillis] — дата поездки: год не называют, берётся ближайший к ней. */
         fun parse(text: String, tripMillis: Long, nowMillis: Long): VoicePhrase {
@@ -127,7 +128,18 @@ class VoicePhrase private constructor(val dateMillis: Long?, val time: String?, 
             MoscowTime.withDate(tripMillis, it[java.util.Calendar.YEAR], it[java.util.Calendar.MONTH], it[java.util.Calendar.DAY_OF_MONTH])
         }
 
-        private fun station(heard: String): Station {
+        /** Из [names] те, что звучат похоже на услышанное, самые похожие первыми. */
+        fun similar(heard: String, names: Collection<String>): List<String> {
+            val key = sound(heard)
+            // Инициалы обычно не называют: сравнивается и вся запись, и одна фамилия.
+            return names.associateWith { minOf(distance(key, sound(it)), distance(key, sound(it.trim().substringBefore(' ')))) }
+                .filterValues { it <= SIMILAR_DISTANCE }.entries.sortedBy { it.value }.take(3).map { it.key }
+        }
+
+        /** Цифры в названии ("Чита 1") могут быть и словами. */
+        internal fun station(said: String): Station {
+            val heard = items(said.lowercase().replace('ё', 'е').split(' ').filter { it.isNotEmpty() }).joinToString(" ") { it.number?.toString() ?: it.source }
+
             val key = sound(heard)
             val ranked = LineStations.NAMES.map { it to distance(key, sound(spoken(it))) }.sortedBy { it.second }
             val sure = ranked[0].second < SURE_DISTANCE && ranked[1].second - ranked[0].second >= SURE_MARGIN
