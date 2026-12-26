@@ -21,8 +21,8 @@ object RouteWorkbookReader {
     )
 
     private const val MANEUVER_MARK = "ман."
-    /** Столбцы "Данные поезда при изменении в пути следования": своих полей в программе нет. */
-    internal val TRAIN_CHANGES = listOf("N" to "поезд №", "O" to "нетто ", "P" to "брутто ", "Q" to "осей ", "R" to "усл. дл. ")
+    /** Столбцы "Данные поезда при изменении в пути следования": № поезда, нетто, брутто, осей, усл. дл. */
+    internal val TRAIN_CHANGES = listOf("N", "O", "P", "Q", "R")
     internal val SETTINGS = setOf("P8", "X31", "E16", "H25", "H27") + HourKind.values().mapNotNull { it.cell }
     private val ASSISTANT = Regex("^(.*?)\\s*таб\\.?\\s*№?\\s*(\\d+)$")
     private val WARM = Regex("^t=\\+(\\d+)°C$")
@@ -134,6 +134,8 @@ object RouteWorkbookReader {
         }
 
         val stops = mutableListOf<Stop>()
+        val changes = mutableListOf<TrainChange>()
+        val original = listOf("E4", "E5", "F5", "E6", "E7").map { text(it) }
         val maneuvers = mutableListOf<Maneuver>()
         var maneuverOpen = false
         for (row in RouteWorkbook.STOPS) {
@@ -144,8 +146,10 @@ object RouteWorkbookReader {
                 sideTrack = text("K$row").equals("да", ignoreCase = true), note = ownNote,
                 offRouteArrival = time("L$row"), offRouteDeparture = time("M$row")
             )
-            val changes = TRAIN_CHANGES.mapNotNull { (column, name) -> text("$column$row").ifEmpty { null }?.let { name + it } }
-            if (changes.isNotEmpty()) notes.add("изменение поезда, ${LineStations.label(stop.place)}: ${changes.joinToString(", ")}")
+            val train = TRAIN_CHANGES.map { column -> text("$column$row").takeIf { it != RouteWorkbook.NO_NUMBER } ?: "" }
+            // В первой строке стоит состав, с которым поехали.
+            if (train.any { it.isNotEmpty() } && !(row == RouteWorkbook.STOPS.first && train == original))
+                changes.add(TrainChange(stop.place, train[0], train[1], train[2], train[3], train[4]))
             if (note.startsWith(MANEUVER_MARK, ignoreCase = true)) {
                 val maneuver = Maneuver(stop.arrival, stop.departure, stop.place, moves(note.drop(MANEUVER_MARK.length)))
                 val last = maneuvers.lastOrNull()
@@ -184,7 +188,7 @@ object RouteWorkbookReader {
             brakeTests = listOf("Y", "AA", "AC").map { BrakeTest(text("${it}34"), text("${it}35"), text("${it}36")) }.filter { it != BrakeTest() },
             brakeCertificates = documents("AB", "AD"), warningForms = documents("AC", "AE"),
             speedRestrictions = RouteWorkbook.RESTRICTIONS.map { SpeedRestriction(text("S$it"), text("U$it")) }.filter { it != SpeedRestriction() },
-            stops = stops, maneuvers = maneuvers
+            stops = stops, maneuvers = maneuvers, trainChanges = changes
         )
         // Половина переходной поездки в первом месяце не окончена, где бы ни была станция прибытия.
         val atHome = mapOf("да" to true, "нет" to false)[text("P8").lowercase()]

@@ -21,6 +21,9 @@ import ru.traindriver.routes.route.PersonName
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.RouteWorkbook
+import ru.traindriver.routes.route.TrainChange
+import ru.traindriver.routes.route.compositions
+import ru.traindriver.routes.route.differenceFrom
 
 /**
  * Раздел 1 "Общие данные": явка и сдача, направление, приборы, помощник, электровоз с поездом,
@@ -107,6 +110,15 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         findViewById<Button>(R.id.rpAddAutopilotButton).setOnClickListener {
             addAutopilotRow(AutopilotTrip())
             rebindKeypad()
+        }
+        draft.trainChanges.forEach { addTrainChange(it) }
+        for (field in listOf(trainNumber, netto, brutto, axlesInput, condLengthInput)) field.doAfterTextChanged { refreshTrainChanges() }
+        firstTrain = { it.copy(trainNumber = trainNumber.text.toString(), nettoT = netto.text.toString(), bruttoT = brutto.text.toString(), axles = axlesInput.text.toString(), condLength = condLengthInput.text.toString()) }
+        refreshTrainChanges()
+        findViewById<Button>(R.id.rpAddTrainChangeButton).setOnClickListener {
+            addTrainChange(TrainChange())
+            rebindKeypad()
+            refreshTrainChanges()
         }
         val temperature = input(R.id.rpTemperatureInput, draft.temperatureC.trimStart('-', '+'))
         var belowZero = draft.temperatureC.isBlank() || draft.temperatureC.startsWith("-")
@@ -196,6 +208,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
                 certificatePassed = certificatePassed,
                 atHome = atHome,
                 autopilotTrips = autopilotTrips(),
+                trainChanges = trainChanges(),
                 temperatureC = temperature.text.toString().let { if (belowZero && it.any { digit -> digit != '0' }) "-$it" else it }
             )
         }
@@ -227,7 +240,67 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
 
     private lateinit var temperatureSpec: InputSpec
 
-    private fun rebindKeypad() = bindKeypad(fixedSpecs + autopilotRows.flatMap { listOf(InputSpec(it.total, 4), InputSpec(it.autopilot, 4)) } + temperatureSpec)
+    private fun rebindKeypad() = bindKeypad(fixedSpecs + trainChangeRows.flatMap { it.specs() } + autopilotRows.flatMap { listOf(InputSpec(it.total, 4), InputSpec(it.autopilot, 4)) } + temperatureSpec)
+
+    private class TrainChangeRow(private val saved: TrainChange, val root: View, onChange: () -> Unit) {
+        private fun input(id: Int, value: String) = root.findViewById<EditText>(id).apply { setText(value) }
+        private val station = StationButton(root.findViewById(R.id.tcStation), "Где изменился состав", saved.place) { onChange() }
+        private val train = input(R.id.tcTrain, saved.trainNumber)
+        private val netto = input(R.id.tcNetto, saved.nettoT)
+        private val brutto = input(R.id.tcBrutto, saved.bruttoT)
+        private val axles = input(R.id.tcAxles, saved.axles)
+        private val length = input(R.id.tcLength, saved.condLength)
+        val difference: TextView = root.findViewById(R.id.tcDifference)
+
+        init {
+            for (field in listOf(train, netto, brutto, axles, length)) field.doAfterTextChanged { onChange() }
+        }
+
+        fun specs() = listOf(InputSpec(train, 5), InputSpec(netto, 5), InputSpec(brutto, 5), InputSpec(axles, 3), InputSpec(length, 3))
+
+        /** Справка ВУ-45 на этот состав заполняется в своём разделе и здесь не теряется. */
+        fun change() = saved.copy(
+            place = station.value, trainNumber = train.text.toString(), nettoT = netto.text.toString(), bruttoT = brutto.text.toString(),
+            axles = axles.text.toString(), condLength = length.text.toString()
+        )
+    }
+
+    private val trainChangeRows = mutableListOf<TrainChangeRow>()
+    /** Поезд с тем, что сейчас вписано выше. */
+    private var firstTrain: (RouteEntry) -> RouteEntry = { it }
+
+    private fun addTrainChange(saved: TrainChange) {
+        val container = findViewById<LinearLayout>(R.id.rpTrainChangeContainer)
+        val root = LayoutInflater.from(this).inflate(R.layout.row_train_change, container, false)
+        container.addView(root)
+        val row = TrainChangeRow(saved, root) { refreshTrainChanges() }
+        root.findViewById<Button>(R.id.tcRemove).setOnClickListener {
+            fun remove() {
+                container.removeView(root)
+                trainChangeRows.remove(row)
+                rebindKeypad()
+                refreshTrainChanges()
+            }
+            if (row.change() == TrainChange()) remove()
+            else AlertDialog.Builder(this).setMessage("Удалить изменение состава? Справка ВУ-45 на этот состав тоже удалится.")
+                .setPositiveButton("Удалить") { _, _ -> remove() }.setNegativeButton("Отмена", null).show()
+        }
+        trainChangeRows.add(row)
+    }
+
+    private fun trainChanges() = trainChangeRows.map { it.change() }.filter { it != TrainChange() }
+
+    private fun refreshTrainChanges() {
+        val trains = firstTrain(draft).copy(trainChanges = trainChangeRows.map { it.change() }).compositions()
+        trainChangeRows.forEachIndexed { i, row ->
+            val change = row.change()
+            row.difference.text = when {
+                change == TrainChange() -> "Выберите станцию и впишите новые данные"
+                change.place.isBlank() -> "Выберите станцию: без неё норму не посчитать"
+                else -> trains[i + 1].differenceFrom(trains[i]).ifEmpty { "Пока всё как было" }.replaceFirstChar { it.uppercase() }
+            }
+        }
+    }
 
     private fun autopilotTrips() = autopilotRows.map { it.trip() }.filter { it != AutopilotTrip() }
 

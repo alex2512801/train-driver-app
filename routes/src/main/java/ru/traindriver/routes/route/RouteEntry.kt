@@ -292,6 +292,8 @@ data class RouteEntry(
     val brakeShoeRows: List<BrakeShoeRow> = BrakeShoeCategories.DEFAULT,
     val densityFact2: String = "",
     val densityFact4: String = "",
+    /** Изменения состава в пути, по порядку следования. */
+    val trainChanges: List<TrainChange> = emptyList(),
     val brakeTests: List<BrakeTest> = emptyList(),
     /** Процент, вписанный руками в прежних версиях; теперь он считается по [autopilotTrips]. */
     val autopilotPercent: String = "",
@@ -466,25 +468,35 @@ data class RouteEntry(
             part(cassetteNumber, "КР/МП №$cassetteNumber"), part(cardNumber, "ЭК К:$cardNumber")
         )
         addParts(safetySystem()?.let { "Приб. безоп.: $it" }, part(usavpNumber, "УСАВП № $usavpNumber"))
-        val train = listOfNotNull(
-            part(trainNumber, "№$trainNumber"), part(bruttoT, "вес нт/бр: ${nettoT.ifBlank { "0" }}/$bruttoT"),
-            part(axles, "осей $axles"), part(condLength, "усл. дл. $condLength")
-        )
-        if (train.isNotEmpty()) lines.add("Поезд: " + train.joinToString("; "))
+        val trains = compositions()
+        trains.forEachIndexed { i, train ->
+            val data = train.trainData()
+            if (data.isNotEmpty()) lines.add((if (i == 0) "Поезд: " else "Изменение состава, ${changePlace(i)}: ") + data)
+        }
         addParts(firstDeparture()?.let { "Отпр.: ${printTime(it)}" }, lastArrival()?.let { "Приб.: ${printTime(it)}" })
         if (certificatePassed) {
-            lines.add("Справку об обеспечении поезда №$trainNumber тормозами с фактическим")
-            lines.add("нажатием ${trimPrintNum(brakeShoeTotals().totalForce)} передал ${receiverLabel()}")
+            val last = trains.last()
+            lines.add("Справку об обеспечении поезда №${last.trainNumber} тормозами с фактическим")
+            lines.add("нажатием ${trimPrintNum(last.brakeShoeTotals().totalForce)} передал ${receiverLabel()}")
         }
-        val plain = brakeCalc(mountain = false)
-        val mountain = brakeCalc(mountain = true)
-        if (plain != null && mountain != null) lines.add("Расчет ТБ $plain; $mountain")
+        trains.forEachIndexed { i, train ->
+            val plain = train.brakeCalc(mountain = false)
+            val mountain = train.brakeCalc(mountain = true)
+            if (plain != null && mountain != null) lines.add("Расчет ТБ " + (if (i == 0) "" else "после изменения, ${changePlace(i)}: ") + "$plain; $mountain")
+        }
         val tests = brakeTests.filter { it.km.isNotBlank() }
         if (tests.isNotEmpty()) lines.add("П/торм. " + tests.joinToString(", ") { "${it.km} км ${it.pk} пк V=${it.speed}" } + ";")
         if (assistantDriver.isNotBlank()) lines.add("ТЧПМ $assistantDriver" + (part(assistantBadge, "  таб. №$assistantBadge") ?: ""))
         lines.add("ТЧМ $driverName; таб. №$driverBadge; колонна №$driverColumn; подпись _______")
         return lines.joinToString("\n")
     }
+
+    private fun trainData(): String = listOfNotNull(
+        "№$trainNumber".takeIf { trainNumber.isNotBlank() }, "вес нт/бр: ${nettoT.ifBlank { "0" }}/$bruttoT".takeIf { bruttoT.isNotBlank() },
+        "осей $axles".takeIf { axles.isNotBlank() }, "усл. дл. $condLength".takeIf { condLength.isNotBlank() }
+    ).joinToString("; ")
+
+    private fun changePlace(index: Int): String = trainChanges[index - 1].place.let { if (it.toIntOrNull() != null) "$it км" else "ст. $it" }
 
     /** Следование для распечатки — как ячейка AG13 маршрутного листа; манёвры стоят на своём
      *  месте среди остановок. */
@@ -560,8 +572,13 @@ data class RouteEntry(
             val left = before.filter { it.files.isNotEmpty() }.toMutableList()
             return new.map { d -> left.firstOrNull { key(it) == key(d) }?.also { left.remove(it) } ?: d } + left
         }
+        // Осей справки на изменённый состав в таблице нет, только итог.
+        val changes = trainChanges.mapIndexed { i, change ->
+            val same = old.trainChanges.getOrNull(i)?.takeIf { change.brakeShoeRows == null && it.place == change.place && old.compositions()[i + 1].axles == compositions()[i + 1].axles }
+            if (same == null) change else change.copy(brakeShoeRows = same.brakeShoeRows, densityFact2 = same.densityFact2, densityFact4 = same.densityFact4)
+        }
         return copy(
-            brakeCertificates = merge(brakeCertificates, old.brakeCertificates), warningForms = merge(warningForms, old.warningForms),
+            trainChanges = changes, brakeCertificates = merge(brakeCertificates, old.brakeCertificates), warningForms = merge(warningForms, old.warningForms),
             reports = merge(reports, old.reports), otherDocuments = merge(otherDocuments, old.otherDocuments)
         )
     }
@@ -796,6 +813,24 @@ object RoutesStore {
     private fun brakeShoeRowFromJson(o: JSONObject): BrakeShoeRow =
         BrakeShoeRow(o.optString("label"), o.optString("coefficient"), o.optString("axles"))
 
+    private fun trainChangeToJson(c: TrainChange): JSONObject = JSONObject().apply {
+        put("place", c.place)
+        put("trainNumber", c.trainNumber)
+        put("nettoT", c.nettoT)
+        put("bruttoT", c.bruttoT)
+        put("axles", c.axles)
+        put("condLength", c.condLength)
+        c.brakeShoeRows?.let { rows -> put("brakeShoeRows", JSONArray().apply { for (row in rows) put(brakeShoeRowToJson(row)) }) }
+        put("densityFact2", c.densityFact2)
+        put("densityFact4", c.densityFact4)
+    }
+
+    private fun trainChangeFromJson(o: JSONObject) = TrainChange(
+        o.optString("place"), o.optString("trainNumber"), o.optString("nettoT"), o.optString("bruttoT"), o.optString("axles"), o.optString("condLength"),
+        o.optJSONArray("brakeShoeRows")?.let { array -> List(array.length()) { brakeShoeRowFromJson(array.getJSONObject(it)) } },
+        o.optString("densityFact2"), o.optString("densityFact4")
+    )
+
     private fun brakeTestToJson(b: BrakeTest): JSONObject = JSONObject().apply {
         put("km", b.km)
         put("pk", b.pk)
@@ -880,6 +915,7 @@ object RoutesStore {
         put("brakeShoeRows", brakeShoeArray)
         put("densityFact2", e.densityFact2)
         put("densityFact4", e.densityFact4)
+        put("trainChanges", JSONArray().apply { for (change in e.trainChanges) put(trainChangeToJson(change)) })
         val brakeTestsArray = JSONArray()
         for (b in e.brakeTests) brakeTestsArray.put(brakeTestToJson(b))
         put("brakeTests", brakeTestsArray)
@@ -972,6 +1008,7 @@ object RoutesStore {
             },
             densityFact2 = o.optString("densityFact2"),
             densityFact4 = o.optString("densityFact4"),
+            trainChanges = o.optJSONArray("trainChanges").let { array -> List(array?.length() ?: 0) { trainChangeFromJson(array!!.getJSONObject(it)) } },
             brakeTests = run {
                 val array = o.optJSONArray("brakeTests") ?: JSONArray()
                 buildList(array.length()) { for (i in 0 until array.length()) add(brakeTestFromJson(array.getJSONObject(i))) }

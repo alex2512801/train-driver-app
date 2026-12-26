@@ -153,6 +153,7 @@ object EnergyNorm {
         val to = entry.endKm() ?: return "не указано, куда ехали (или у станции неизвестен километр)"
         val km = abs(from - to)
         val maneuverHours = entry.maneuverMinutes() / 60.0
+        if (entry.trainChanges.isNotEmpty()) return fillChangedParts(entry, table, withRegen, parts)
         if (entry.isReserveForNorm()) {
             parts.add("резервом: $km км × ${number(RESERVE_PER_KM, 3)}" to km * RESERVE_PER_KM)
             parts.add("манёвры ${WorkTime.format(entry.maneuverMinutes())}" to maneuverHours * PER_MANEUVER_HOUR)
@@ -162,10 +163,7 @@ object EnergyNorm {
         if (!table.hasSeries(entry.locoSeries)) return "для серии ${entry.locoSeries} в таблице норм ничего нет"
         val brutto = entry.bruttoT.toIntOrNull()?.takeIf { it > 0 } ?: return "не указан вес брутто"
         val axles = entry.axles.toIntOrNull()?.takeIf { it > 0 } ?: return "не указано число осей"
-        if (from == to) return "«откуда» и «куда» совпадают"
-        val branch = entry.lineBranch()
-        if (max(from, to) > LineStations.KM_KARYMSKAYA && branch == null) return "не выбрана ветка после Карымской: Юг или Восток"
-        val section = EnergySection.find(from, to, branch) ?: return "такого участка в таблице норм нет"
+        val section = section(entry, from, to).let { it.first ?: return it.second }
         val load = round(brutto.toDouble() / axles)
         val rtLabel = if (withRegen) "с РТ" else "без РТ"
         val coefficient = table.coefficient(entry.locoSeries, load, section, withRegen)
@@ -175,15 +173,56 @@ object EnergyNorm {
             "${EnergySection.NAMES[section - 1]}, $load т на ось, $rtLabel: ${number(coefficient)} × $km км × $brutto т" to
                 coefficient * km * brutto / 1_000_000
         )
+        addExtras(entry, parts)
+        return null
+    }
+
+    /** Номер участка в таблице норм или почему его нет. */
+    private fun section(entry: RouteEntry, from: Int, to: Int): Pair<Int?, String?> {
+        if (from == to) return null to "«откуда» и «куда» совпадают"
+        val branch = entry.lineBranch()
+        if (max(from, to) > LineStations.KM_KARYMSKAYA && branch == null) return null to "не выбрана ветка после Карымской: Юг или Восток"
+        return EnergySection.find(from, to, branch)?.let { it to null } ?: (null to "такого участка в таблице норм нет")
+    }
+
+    /** Состав в пути менялся: как и в маршрутном листе, расход считается по отрезкам — у каждого свой вес
+     *  и своя нагрузка на ось, а участок таблицы норм один на всю поездку. */
+    private fun fillChangedParts(entry: RouteEntry, table: EnergyNormTable, withRegen: Boolean, parts: MutableList<Pair<String, Double>>): String? {
+        if (entry.startKm() == entry.endKm()) return "«откуда» и «куда» совпадают"
+        val stretches = entry.trainStretches() ?: return "проверьте станции изменения состава: они должны быть по ходу поезда, между «откуда» и «куда»"
+        val places = listOf(if (entry.byStations) entry.fromStation else entry.fromKm) + entry.trainChanges.map { it.place } + (if (entry.byStations) entry.toStation else entry.toKm)
+        val rtLabel = if (withRegen) "с РТ" else "без РТ"
+        stretches.forEachIndexed { i, stretch ->
+            val name = "${LineStations.label(places[i])} - ${LineStations.label(places[i + 1])}"
+            val train = stretch.train
+            if (train.isReserveForNorm()) {
+                parts.add("$name, резервом: ${stretch.km} км × ${number(RESERVE_PER_KM, 3)}" to stretch.km * RESERVE_PER_KM)
+                return@forEachIndexed
+            }
+            if (entry.locoSeries.isBlank()) return "не выбрана серия электровоза"
+            if (!table.hasSeries(entry.locoSeries)) return "для серии ${entry.locoSeries} в таблице норм ничего нет"
+            val brutto = train.bruttoT.toIntOrNull()?.takeIf { it > 0 } ?: return "не указан вес брутто"
+            val axles = train.axles.toIntOrNull()?.takeIf { it > 0 } ?: return "не указано число осей"
+            val section = section(entry, stretches.first().fromKm, stretches.last().toKm).let { it.first ?: return it.second }
+            val load = round(brutto.toDouble() / axles)
+            val coefficient = table.coefficient(entry.locoSeries, load, section, withRegen)
+                ?: return "в таблице норм нет значения: ${EnergySection.NAMES[section - 1]}, $load т на ось, $rtLabel"
+            parts.add("$name (участок ${EnergySection.NAMES[section - 1]}), $load т на ось, $rtLabel: ${number(coefficient)} × ${stretch.km} км × $brutto т" to
+                coefficient * stretch.km * brutto / 1_000_000)
+        }
+        addExtras(entry, parts)
+        return null
+    }
+
+    private fun addExtras(entry: RouteEntry, parts: MutableList<Pair<String, Double>>) {
         val restrictions = entry.speedRestrictions.count { it.place.isNotBlank() }
         val side = entry.stops.count { it.sideTrack }
         parts.add("ограничения скорости: $restrictions" to restrictions * PER_RESTRICTION)
         parts.add("приём на боковой: $side" to side * PER_RESTRICTION)
-        parts.add("манёвры ${WorkTime.format(entry.maneuverMinutes())}" to maneuverHours * PER_MANEUVER_HOUR)
+        parts.add("манёвры ${WorkTime.format(entry.maneuverMinutes())}" to entry.maneuverMinutes() / 60.0 * PER_MANEUVER_HOUR)
         val starts = entry.stops.count { it.idleMinutes() != null }
-        parts.add("взятие с места: $starts" to starts * round(brutto / 1000.0) * PER_START_AND_1000_T)
+        parts.add("взятие с места: $starts" to starts * round((entry.bruttoT.toIntOrNull() ?: 0) / 1000.0) * PER_START_AND_1000_T)
         parts.add("простой ${WorkTime.format(entry.idleMinutes())}" to entry.idleMinutes() / 60.0 * PER_IDLE_HOUR)
-        return null
     }
 
     /** "Экономия 2,50" / "Пережог 1,20"; null, если сравнить нечего. */

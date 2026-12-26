@@ -57,7 +57,7 @@ class OldWorkbookTest {
                     PassengerTrip("", "12:00", "", RouteEntry.VEHICLE_TRAIN, "2681", "", "", "Карымская", "Чита 1")
                 ),
                 tractionLegs = listOf(TractionLeg(TractionLeg.KIND_DOUBLE, "Чита 1", "Карымская", listOf(TractionLocomotive("ВЛ85", "209"), TractionLocomotive("ЭП1", "7")))),
-                notes = "изменение поезда, Карымская: осей 8\nпр. #6 на след. пассажиром", densityFact2 = "120",
+                trainChanges = listOf(TrainChange("Карымская", axles = "8")), notes = "пр. #6 на след. пассажиром", densityFact2 = "120",
                 brakeShoeRows = BrakeShoeCategories.DEFAULT.mapIndexed { i, r -> r.copy(axles = mapOf(0 to "12", 4 to "260")[i] ?: "") } + BrakeShoeRow("", "9.25", "4"),
                 stops = listOf(Stop("Чита 1", "", "08:41", note = "55 путь, отпр. (7:10)"), Stop("6112", "09:00", "12:00"), Stop("Карымская", "13:00", "")),
                 maneuvers = listOf(

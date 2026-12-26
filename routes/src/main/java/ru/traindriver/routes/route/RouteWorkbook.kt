@@ -17,6 +17,13 @@ object RouteWorkbook {
     internal const val SECOND_TRACTION = "2-я тяга"
     internal const val CAR = "УАЗ"
     internal const val WARNING_MARK = "предупр.:"
+    /** Свободное место под справкой ВУ-45: нажатие после изменений состава, столбцы W, X, Y. */
+    private val CHANGE_FORCES = 25..29
+    internal val CHANGE_FORCE_CELLS = CHANGE_FORCES.flatMap { row -> listOf("W$row", "X$row", "Y$row") }
+    /** Ячейка с заголовком этого места: по нему видно, что изменения состава на лист вписала программа. */
+    internal const val CHANGE_FORCE_TITLE = "W25"
+    /** У поезда нет номера, а таблица видит изменение состава только по номеру. */
+    internal const val NO_NUMBER = "—"
     const val HOME = "Чита 1"
 
     fun assistant(e: RouteEntry): String =
@@ -50,13 +57,15 @@ object RouteWorkbook {
     /** Пометка листа: какая поездка на нём и что программа в него записала. По ней видно, менялась ли
      *  поездка в программе с тех пор, даже если на листе правили в Excel. */
     internal fun mark(e: RouteEntry, finished: Boolean): String {
-        val text = cells(e, finished).entries.joinToString("\n") { (cell, value) ->
-            cell + "=" + when (value) {
-                is CellValue.Number -> "${value.value}"
-                is CellValue.Text -> value.value
-                CellValue.Empty -> ""
-            }
+        fun plain(value: CellValue): String = when (value) {
+            is CellValue.Number -> "${value.value}"
+            is CellValue.Text -> value.value
+            is CellValue.Formula -> value.value
+            is CellValue.Styled -> plain(value.value)
+            CellValue.Empty -> ""
         }
+        val text = cells(e, finished).filterNot { (cell, value) -> cell in CHANGE_FORCE_CELLS && plain(value).isEmpty() }
+            .entries.joinToString("\n") { (cell, value) -> "$cell=${plain(value)}" }
         return "${e.id}:" + MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).take(8).joinToString("") { "%02x".format(it) }
     }
 
@@ -178,13 +187,35 @@ object RouteWorkbook {
         fill(e.maneuvers.filter { it.start.isNotBlank() || it.end.isNotBlank() }, 3, { "манёвры ${it.station} ${it.start}-${it.end}" }) { i, m ->
             time("L${25 + i}", m.start); time("M${25 + i}", m.end)
         }
-        fill(e.journeyRows(), STOPS.last - STOPS.first + 1, { "${it.place} ${it.arrival}-${it.departure} ${it.note}" }) { i, stop ->
+        fill(e.journeyWithChanges(), STOPS.last - STOPS.first + 1, { (stop) -> "${stop.place} ${stop.arrival}-${stop.departure} ${stop.note}" }) { i, (stop, train) ->
             val row = STOPS.first + i
+            if (train != null) {
+                text("N$row", train.trainNumber.ifBlank { NO_NUMBER })
+                text("O$row", train.nettoT); text("P$row", train.bruttoT); text("Q$row", train.axles); text("R$row", train.condLength)
+            }
             text("A$row", stop.place.trim())
             time("B$row", stop.arrival); time("C$row", stop.departure)
             text("G$row", (stop.note.trim() + if (stop.warning.isBlank()) "" else " $WARNING_MARK ${stop.warning.trim()}").trim())
             time("L$row", stop.offRouteArrival); time("M$row", stop.offRouteDeparture)
             if (stop.sideTrack) text("K$row", "да")
+        }
+
+        if (e.trainChanges.isNotEmpty()) {
+            for (row in STOPS) {
+                put("BL$row", CellValue.Formula(kilometreFormula(row)))
+                put("BQ$row", CellValue.Formula(coefficientFormula(row)))
+            }
+            fun framed(cell: String, value: CellValue) = put(cell, CellValue.Styled(value, "U24"))
+            framed(CHANGE_FORCE_TITLE, CellValue.Text("Изменение")); framed("X25", CellValue.Text("Потребн.")); framed("Y25", CellValue.Text("Фактич."))
+            fill(e.compositions().drop(1).zip(e.trainChanges), CHANGE_FORCES.count() - 1, { (train, change) ->
+                "нажатие после изменения, ${change.place}: " + (forces(train)?.let { "потребное ${it.first}, фактическое ${it.second}" } ?: "нет")
+            }) { i, (train, change) ->
+                val row = CHANGE_FORCES.first + 1 + i
+                val forces = forces(train)
+                framed("W$row", textOrNumber(change.place))
+                framed("X$row", forces?.let { CellValue.Number(it.first) } ?: CellValue.Empty)
+                framed("Y$row", forces?.let { CellValue.Number(it.second) } ?: CellValue.Empty)
+            }
         }
 
         // После загрузки из Excel то же самое уже может стоять в примечаниях.
@@ -206,6 +237,24 @@ object RouteWorkbook {
             if (rest.isNotEmpty()) put("I${freeRows.last()}", CellValue.Text(rest.joinToString("; ")))
         }
         return cells
+    }
+
+    /** Потребное и фактическое нажатие для справки; null — справку на этот состав ещё не заполнили. */
+    private fun forces(train: RouteEntry): Pair<Double, Double>? {
+        val required = train.certificateForce()?.takeIf { train.certificateFits() } ?: return null
+        fun rounded(value: Double) = Math.round(value * 100) / 100.0
+        return rounded(required.force) to rounded(train.brakeShoeTotals().totalForce)
+    }
+
+    /** Норму по участкам в таблице считают столбцы BK-BS, но список станций (AU:AV) и нормы (DF:FD), на которые
+     *  они ссылаются, на листах пустые, и поезд в норму не попадал. Те же данные есть на листах "Данные" и
+     *  "Нормы эл. эн.", и остальная таблица берёт их оттуда — так же, как эти две формулы. */
+    private fun kilometreFormula(row: Int) = "IFERROR(IF(A$row=\"\",\"\",IF(ISNUMBER(A$row),A$row,VLOOKUP(A$row,Данные!\$AL\$2:\$AM\$56,2,0))),\"\")"
+
+    private fun coefficientFormula(row: Int): String {
+        val series = listOf("ВЛ85" to "\$A\$60:\$BK\$80", "ВЛ80р (1)" to "\$A\$87:\$CA\$107", "ВЛ80р (1,5)" to "\$A\$114:\$CA\$134", "2ЭС5К" to "\$A\$33:\$CA\$53", "3ЭС5К" to "\$A\$6:\$CA\$26")
+        val column = "MATCH(IF(\$D\$25>0,\$CC\$3*2-1,\$CC\$3*2),'Нормы эл. эн.'!\$B\$4:\$CA\$4,0)"
+        return "IF(OR(BO$row=\"\",BN$row=\"\"),\"\"," + series.joinToString("") { (name, range) -> "IF(BO$row=\"$name\",VLOOKUP(BN$row,'Нормы эл. эн.'!$range,$column,FALSE)," } + "\"\"" + ")".repeat(series.size + 1)
     }
 
     internal fun blankCells(): MutableMap<String, CellValue> {
@@ -230,6 +279,7 @@ object RouteWorkbook {
         clear(listOf("L", "M"), 25..27)
         clear(listOf("A", "B", "C", "G", "K", "L", "M", "N", "O", "P", "Q", "R"), STOPS)
         clear(listOf("S", "U"), RESTRICTIONS)
+        CHANGE_FORCE_CELLS.forEach { cells[it] = CellValue.Styled(CellValue.Empty, "Z25") }
         cells["P8"] = CellValue.Text("нет")
         cells["X31"] = CellValue.Text("Нет")
         return cells

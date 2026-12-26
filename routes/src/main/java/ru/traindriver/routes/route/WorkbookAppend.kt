@@ -25,6 +25,8 @@ class WorkbookAppend(file: File, private val month: String, routes: List<RouteEn
     val missingSheets: List<String>
     /** Часы, которые впишутся на лист 1: в файле их ещё нет. */
     val newHours: Map<HourKind, Int>
+    /** Листы, где изменения состава вписала программа, а не машинист. */
+    private val ownChanges: Set<String>
     /** В файле стоит другое: лист -> не меняется, но сказать надо. */
     val otherHours: Set<HourKind>
 
@@ -32,8 +34,8 @@ class WorkbookAppend(file: File, private val month: String, routes: List<RouteEn
         if (RouteWorkbook.tripSheets(workbook) == 0) throw NotSuitable("Это не маршрутный лист: в файле нет листов «1», «Итог», «Данные».")
         val names = workbook.sheets.keys.filter { it.toIntOrNull() != null }.sortedBy { it.toInt() }
         RouteWorkbookReader.otherLayout(workbook, names.first()).let { if (it.isNotEmpty()) throw NotSuitable("Таблица другого образца, не совпали подписи: ${it.joinToString(", ")}.") }
-        val inputs = RouteWorkbook.blankCells().keys
-        val cells = workbook.read(names, inputs + RouteWorkbookReader.SETTINGS)
+        val cells = workbook.read(names, RouteWorkbook.blankCells().keys + RouteWorkbookReader.SETTINGS)
+        ownChanges = cells.filterValues { RouteWorkbook.CHANGE_FORCE_TITLE in it }.keys
         val used = cells.filterValues { sheet -> sheet.keys.any { it !in RouteWorkbookReader.SETTINGS } }.keys
         val inFile = used.mapNotNull { name -> RouteWorkbookReader.date(cells.getValue(name)["B2"])?.let { name to RouteWorkbookReader.entry(cells.getValue(name), 0, it) } }.toMap()
         if (inFile.isNotEmpty() && inFile.values.none { MonthSplit.part(it, month) != null })
@@ -73,6 +75,7 @@ class WorkbookAppend(file: File, private val month: String, routes: List<RouteEn
         otherHours = own.filter { (kind, minutes) -> written[kind] != 0 && written[kind] != minutes }.keys
     }
 
+    /** Листы, где изменения состава вписала программа, а не машинист. */
     val nothingToDo get() = added.isEmpty() && changed.isEmpty() && newHours.isEmpty()
 
     /** [template] — откуда взять недостающие листы. [replaceChanged] — заменить и листы [changed]. */
@@ -85,10 +88,14 @@ class WorkbookAppend(file: File, private val month: String, routes: List<RouteEn
             SheetCopier(workbook, source)
         }
         val sheets = missingSheets.associateWith { copier!!.sheet(it) }
-        // Отвлечения и прочие часы, "вагоны" и изменения состава в пути вписывают на листы руками:
-        // своих полей у поездки для них нет, и замена их не трогает.
-        val byHand = HourKind.values().mapNotNull { it.cell }.toSet() + "T13" + RouteWorkbook.STOPS.flatMap { row -> RouteWorkbookReader.TRAIN_CHANGES.map { (column, _) -> "$column$row" } }
-        val changes = items.associate { it.sheet to RouteWorkbook.cells(it.route, it.finished).filterKeys { cell -> it.sheet in sheets || cell !in byHand } }.toMutableMap()
+        // Отвлечения и прочие часы и "вагоны" вписывают на листы руками: своих полей у поездки для них
+        // нет, и замена их не трогает. Изменения состава — тоже, если в программе их у поездки нет.
+        val byHand = HourKind.values().mapNotNull { it.cell }.toSet() + "T13"
+        val trains = RouteWorkbook.STOPS.flatMap { row -> RouteWorkbookReader.TRAIN_CHANGES.map { "$it$row" } }.toSet()
+        val changes = items.associate { item ->
+            val kept = if (item.route.trainChanges.isEmpty() && item.sheet !in ownChanges) byHand + trains else byHand
+            item.sheet to RouteWorkbook.cells(item.route, item.finished).filterKeys { cell -> item.sheet in sheets || cell !in kept }
+        }.toMutableMap()
         if (newHours.isNotEmpty()) changes["1"] = changes["1"].orEmpty() + RouteWorkbook.manualCells(newHours)
         workbook.write(out, changes, recalculated = workbook.sheets.keys.filter { it == "Итог" || it.toIntOrNull() != null }.toSet(),
             added = sheets, styles = copier?.styles(), marked = items.associate { it.sheet to RouteWorkbook.mark(it.route, it.finished) })
@@ -98,7 +105,12 @@ class WorkbookAppend(file: File, private val month: String, routes: List<RouteEn
     private fun same(item: Item, sheet: Map<String, CellValue>): Boolean {
         val own = RouteWorkbook.cells(item.route, item.finished).filterValues { it != CellValue.Empty }
         fun read(cells: Map<String, CellValue>) = RouteWorkbookReader.entry(cells, 0, item.route.dateMillis)
-        return day(item.route) == RouteWorkbookReader.date(sheet["B2"])?.let { day(it) } && read(own) == read(sheet)
+        return day(item.route) == RouteWorkbookReader.date(sheet["B2"])?.let { day(it) } && read(own) == read(sheet) && forces(own) == forces(sheet)
+    }
+
+    /** Нажатие после изменений состава: в поездку оно с листа не читается. */
+    private fun forces(cells: Map<String, CellValue>) = RouteWorkbook.CHANGE_FORCE_CELLS.map { cell ->
+        cells[cell].let { if (it is CellValue.Styled) it.value else it }.takeIf { it != CellValue.Empty }
     }
 
     private fun startOf(e: RouteEntry): Long = MonthSplit.intervals(e).minOfOrNull { it.start } ?: ((day(e) * 24 * 60) + (WorkTime.toMinutes(e.yavka) ?: 0))

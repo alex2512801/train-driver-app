@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Изменение состава в пути (RoutePriemkaActivity): станция и новые данные поезда. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_header_toggle"
+    android:padding="8dp"
+    android:layout_marginBottom="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+        <TextView android:layout_width="70dp" android:layout_height="wrap_content" android:text="Станция" android:textColor="@color/text_label" android:textSize="13sp" />
+        <Button android:id="@+id/tcStation" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="8dp" />
+        <Button android:id="@+id/tcRemove" style="@style/HeaderToggleButton" android:text="✕" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="6dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="№ поезда" android:textColor="@color/text_label" android:textSize="12sp" />
+            <EditText android:id="@+id/tcTrain" style="@style/RestrictionDigitBox" android:layout_width="match_parent" android:textSize="16sp" android:inputType="number" android:maxLength="5" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Нетто, т" android:textColor="@color/text_label" android:textSize="12sp" />
+            <EditText android:id="@+id/tcNetto" style="@style/RestrictionDigitBox" android:layout_width="match_parent" android:textSize="16sp" android:inputType="number" android:maxLength="5" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Брутто, т" android:textColor="@color/text_label" android:textSize="12sp" />
+            <EditText android:id="@+id/tcBrutto" style="@style/RestrictionDigitBox" android:layout_width="match_parent" android:textSize="16sp" android:inputType="number" android:maxLength="5" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Осей" android:textColor="@color/text_label" android:textSize="12sp" />
+            <EditText android:id="@+id/tcAxles" style="@style/RestrictionDigitBox" android:layout_width="match_parent" android:textSize="16sp" android:inputType="number" android:maxLength="3" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Усл. длина" android:textColor="@color/text_label" android:textSize="12sp" />
+            <EditText android:id="@+id/tcLength" style="@style/RestrictionDigitBox" android:layout_width="match_parent" android:textSize="16sp" android:inputType="number" android:maxLength="3" />
+        </LinearLayout>
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+    </LinearLayout>
+    <TextView android:id="@+id/tcDifference" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_main" android:textSize="15sp" android:layout_marginTop="6dp" />
+</LinearLayout>

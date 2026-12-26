@@ -147,6 +147,10 @@
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Восток или юг" android:textColor="@color/text_label" android:textSize="13sp" />
                 <Button android:id="@+id/rpBranchButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
             </LinearLayout>
+            <TextView style="@style/RouteSectionLabel" android:text="ИЗМЕНЕНИЕ СОСТАВА В ПУТИ" android:layout_marginTop="10dp" />
+            <TextView android:id="@+id/rpTrainChangeHint" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Впишите, каким поезд стал. Что не изменилось, можно не писать." android:textColor="@color/text_label" android:textSize="13sp" android:layout_marginBottom="6dp" />
+            <LinearLayout android:id="@+id/rpTrainChangeContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <Button android:id="@+id/rpAddTrainChangeButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="+ Изменение состава в пути" />
             <TextView style="@style/RouteSectionLabel" android:text="СДАЛ" android:layout_marginTop="10dp" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Приписка / прогр." android:textColor="@color/text_label" android:textSize="13sp" />

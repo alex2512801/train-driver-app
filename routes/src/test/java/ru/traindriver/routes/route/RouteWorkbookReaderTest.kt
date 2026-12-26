@@ -74,7 +74,8 @@ class RouteWorkbookReaderTest {
         assertEquals(listOf("100", "228562", "12:40", "Чита 1", "Хилок", "БИЛ-УТ", ""), listOf("${e.id}", e.routeNumber, e.yavka, e.fromStation, e.toStation, e.safetyDeviceType, e.safetyDeviceNumber))
         assertEquals("01.09.2026 12:00", MoscowTime.format("dd.MM.yyyy HH:mm").format(e.dateMillis))
         assertEquals(listOf(Stop("Яблоновая")), e.stops)
-        assertEquals("изменение поезда, Яблоновая: поезд №99", e.notes)
+        assertEquals(listOf(TrainChange("Яблоновая", trainNumber = "99")), e.trainChanges)
+        assertEquals("", e.notes)
         assertNull(RouteWorkbookReader.read(table(mapOf("Лист1" to rows)), 100))
         val other = RouteWorkbookReader.read(table(mapOf("1" to rows.replace("Вне маршрута", "Простой"), "Итог" to "", "Данные" to "")), 100)!!
         assertEquals(listOf("L28"), other.otherLayout)

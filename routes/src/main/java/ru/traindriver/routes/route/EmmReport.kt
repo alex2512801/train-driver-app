@@ -24,10 +24,13 @@ object EmmReport {
                 Line("Железная дорога", railway(e.depotAssignment)).takeIf { it.value.isNotBlank() }
             )))))
             // В ЭММ это обычно подставляется само, здесь — чтобы сверить.
-            sections.add(Section("ПОЕЗД (ДЛЯ ПРОВЕРКИ)", listOf(Card("", listOf(
-                Line("Номер поезда", e.trainNumber), Line("Вес нетто", e.nettoT), Line("Вес брутто", e.bruttoT),
-                Line("Оси", e.axles), Line("Условная длина", e.condLength)
-            )))))
+            sections.add(Section("ПОЕЗД (ДЛЯ ПРОВЕРКИ)", e.compositions().mapIndexed { i, train ->
+                val title = if (e.trainChanges.isEmpty()) "" else if (i == 0) "Отправились" else "После изменения: ${LineStations.label(e.trainChanges[i - 1].place).ifBlank { "станция не указана" }}"
+                Card(title, listOf(
+                    Line("Номер поезда", train.trainNumber), Line("Вес нетто", train.nettoT), Line("Вес брутто", train.bruttoT),
+                    Line("Оси", train.axles), Line("Условная длина", train.condLength)
+                ))
+            }))
             sections.add(Section("ЭЛЕКТРОЭНЕРГИЯ", meters(e)))
         }
         if (e.passengerTrips.isNotEmpty()) sections.add(Section("ЕЗДА ПАССАЖИРОМ", passenger(e)))

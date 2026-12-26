@@ -11,6 +11,10 @@ sealed class CellValue {
     data class Number(val value: Double) : CellValue()
     data class Text(val value: String) : CellValue()
     object Empty : CellValue()
+    /** Формула взамен той, что в ячейке: остальные формулы не меняются. */
+    data class Formula(val value: String) : CellValue()
+    /** [value] с оформлением, как у ячейки [model] этого же листа. */
+    data class Styled(val value: CellValue, val model: String) : CellValue()
 }
 
 /** Копия таблицы .xlsx с новыми значениями в ячейках: оформление, списки и формулы остаются
@@ -210,6 +214,10 @@ class XlsxTemplate(private val file: File) {
         }
 
         internal fun fillSheet(xml: String, changes: Map<String, CellValue>): String {
+            val models = changes.values.mapNotNull { (it as? CellValue.Styled)?.model }.toSet()
+            val styles = if (models.isEmpty()) emptyMap() else CELL.findAll(xml).map { "<c ${it.groupValues[1]}>" }
+                .filter { attribute(it, "r") in models }.associate { attribute(it, "r") to attribute(it, "s") }
+            fun attributes(value: CellValue, own: String) = styles[(value as? CellValue.Styled)?.model]?.takeIf { it.isNotEmpty() }?.let { "s=\"$it\"" } ?: own
             val byRow = changes.entries.groupBy { rowOf(it.key) }
             return ROW.replace(xml) { match ->
                 val row = attribute("<row ${match.groupValues[1]}>", "r").toInt()
@@ -218,12 +226,13 @@ class XlsxTemplate(private val file: File) {
                     val name = attribute("<c ${cell.groupValues[1]}>", "r")
                     val value = left.remove(name)
                     name to when {
+                        "<f" in cell.groupValues[2] && value is CellValue.Formula -> cellXml(name, cell.groupValues[1], content(value), null)
                         "<f" in cell.groupValues[2] -> cellXml(name, cell.groupValues[1], CACHED.replace(cell.groupValues[2], ""), null)
-                        value != null -> cellXml(name, cell.groupValues[1], content(value), type(value))
+                        value != null -> cellXml(name, attributes(value, cell.groupValues[1]), content(value), type(value))
                         else -> cell.value
                     }
                 }.toMutableList()
-                left.filterValues { it != CellValue.Empty }.forEach { (name, value) -> cells.add(name to cellXml(name, "", content(value), type(value))) }
+                left.filterValues { it != CellValue.Empty }.forEach { (name, value) -> cells.add(name to cellXml(name, attributes(value, ""), content(value), type(value))) }
                 cells.sortBy { columnOf(it.first) }
                 "<row${match.groupValues[1]}>${cells.joinToString("") { it.second }}</row>"
             }
@@ -235,11 +244,17 @@ class XlsxTemplate(private val file: File) {
                 (if (content.isEmpty()) "/>" else ">$content</c>")
         }
 
-        private fun type(value: CellValue): String? = if (value is CellValue.Text) "inlineStr" else null
+        private fun type(value: CellValue): String? = when (value) {
+            is CellValue.Text -> "inlineStr"
+            is CellValue.Styled -> type(value.value)
+            else -> null
+        }
 
         private fun content(value: CellValue): String = when (value) {
             is CellValue.Number -> "<v>${value.value.let { if (it == Math.rint(it)) it.toLong().toString() else it.toString() }}</v>"
             is CellValue.Text -> "<is><t xml:space=\"preserve\">${escape(value.value)}</t></is>"
+            is CellValue.Formula -> "<f>${escape(value.value)}</f>"
+            is CellValue.Styled -> content(value.value)
             CellValue.Empty -> ""
         }
 

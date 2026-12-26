@@ -13,9 +13,12 @@ import ru.traindriver.routes.route.BrakeShoeRow
 import ru.traindriver.routes.route.DensityTable
 import ru.traindriver.routes.route.EnergyNorm
 import ru.traindriver.routes.route.KeypadEntryActivity
+import ru.traindriver.routes.route.LineStations
 import ru.traindriver.routes.route.LocomotiveTable
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
+import ru.traindriver.routes.route.compositions
+import ru.traindriver.routes.route.differenceFrom
 
 /** Раздел 8 "Справка ВУ-45": таблица нажатия колодок (вводятся только оси), требуемое нажатие,
  *  плотность, ручные оси и расчёт ТБ. Вес, оси и серия берутся из раздела 1. */
@@ -26,38 +29,100 @@ class RouteBrakesActivity : KeypadEntryActivity() {
     }
 
     private val rows = mutableListOf<ShoeRow>()
+    /** Поезд, чья справка показана, см. [compositions]. */
     private lateinit var draft: RouteEntry
+    private var train = 0
+    private var shownShoes: List<BrakeShoeRow> = emptyList()
     private lateinit var fact2: EditText
     private lateinit var fact4: EditText
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_route_brakes)
-        draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
+        val saved = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
+        fact2 = findViewById(R.id.rbDensityFact2)
+        fact4 = findViewById(R.id.rbDensityFact4)
+        fact2.doAfterTextChanged { refreshDensity() }
+        fact4.doAfterTextChanged { refreshDensity() }
+        show(saved, 0)
+        findViewById<Button>(R.id.rbDoneButton).setOnClickListener { finish() }
+        autosave { collect(it) }
+    }
 
-        val fixed = BrakeShoeCategories.DEFAULT
+    /** Введённое на экране — в справку показанного состава; остальные не меняются. */
+    private fun collect(entry: RouteEntry): RouteEntry {
+        val density2 = fact2.text.toString()
+        val density4 = fact4.text.toString()
+        val shoes = shoes()
+        if (train == 0) return entry.copy(brakeShoeRows = shoes, densityFact2 = density2, densityFact4 = density4)
+        return entry.copy(trainChanges = entry.trainChanges.mapIndexed { i, change ->
+            if (i != train - 1) return@mapIndexed change
+            // Пока оси те же, что скопированы, справка так и остаётся копией прежней.
+            val own = if (change.brakeShoeRows == null && shoes == shownShoes) null else shoes
+            change.copy(brakeShoeRows = own, densityFact2 = density2, densityFact4 = density4)
+        })
+    }
+
+    /** Показывает справку на состав [index]: 0 — с каким поехали, дальше — после каждого изменения. */
+    private fun show(entry: RouteEntry, index: Int) {
+        train = index
+        val trains = entry.compositions()
+        draft = trains[index]
+        rows.clear()
+        findViewById<LinearLayout>(R.id.rbShoeContainer).removeAllViews()
         val own = draft.brakeShoeRows.toMutableList()
-        for (row in fixed) {
+        for (row in BrakeShoeCategories.DEFAULT) {
             val saved = own.firstOrNull { it.label == row.label && it.coefficient == row.coefficient }
             own.remove(saved)
             addRow(saved ?: row, editable = false)
         }
         own.forEach { addRow(it, editable = true) }
         repeat(EMPTY_ROWS - own.size) { addRow(BrakeShoeRow(), editable = true) }
-
-        fact2 = findViewById<EditText>(R.id.rbDensityFact2).apply { setText(draft.densityFact2) }
-        fact4 = findViewById<EditText>(R.id.rbDensityFact4).apply { setText(draft.densityFact4) }
-        fact2.doAfterTextChanged { refreshDensity() }
-        fact4.doAfterTextChanged { refreshDensity() }
+        shownShoes = shoes()
+        fact2.setText(draft.densityFact2)
+        fact4.setText(draft.densityFact4)
         refreshShoes()
         refreshDensity()
         refreshFromTrain()
-
+        showTrains(entry, trains)
         bindKeypad(rows.flatMap { listOf(InputSpec(it.coefficient, 4, decimal = true) { it.coefficient.isEnabled }, InputSpec(it.axles, 3)) } + InputSpec(fact2, 4) + InputSpec(fact4, 4))
-        findViewById<Button>(R.id.rbDoneButton).setOnClickListener { finish() }
-        autosave { current ->
-            current.copy(brakeShoeRows = shoes(), densityFact2 = fact2.text.toString(), densityFact4 = fact4.text.toString())
+    }
+
+    /** Вкладки составов: "Карымская | Дарасун". Если состав не менялся, их нет. */
+    private fun showTrains(entry: RouteEntry, trains: List<RouteEntry>) {
+        val changed = trains.size > 1
+        findViewById<View>(R.id.rbTrainTabs).visibility = if (changed) View.VISIBLE else View.GONE
+        val info = findViewById<TextView>(R.id.rbTrainText)
+        info.visibility = if (changed) View.VISIBLE else View.GONE
+        if (!changed) return
+        val start = LineStations.label(if (entry.byStations) entry.fromStation else entry.fromKm).ifBlank { "Отправление" }
+        val tabs = findViewById<LinearLayout>(R.id.rbTrainTabsRow)
+        tabs.removeAllViews()
+        (listOf(start) + entry.trainChanges.mapIndexed { i, change -> LineStations.label(change.place).ifBlank { "Изменение ${i + 1}" } }).forEachIndexed { i, name ->
+            tabs.addView(Button(this, null, 0, R.style.HeaderToggleButton).apply {
+                text = name
+                isAllCaps = false
+                tag = "train $i"
+                if (i == train) {
+                    setBackgroundColor(getColor(R.color.mark))
+                    setTextColor(getColor(R.color.on_mark))
+                }
+                setOnClickListener {
+                    if (i == train) return@setOnClickListener
+                    val current = RouteDraftStore.draft ?: return@setOnClickListener
+                    val kept = collect(current)
+                    RouteDraftStore.update(this@RouteBrakesActivity, kept)
+                    show(kept, i)
+                }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(42)).apply { marginEnd = dp(8) })
         }
+        val difference = if (train == 0) "" else draft.differenceFrom(trains[train - 1])
+        val copied = train > 0 && entry.trainChanges[train - 1].brakeShoeRows == null
+        info.text = listOf(
+            "Брутто ${draft.bruttoT.ifBlank { "—" }} т, осей ${draft.axles.ifBlank { "—" }}",
+            if (difference.isEmpty()) "" else "Изменилось: $difference",
+            if (copied) "Оси скопированы из прежней справки — исправьте те, что изменились." else ""
+        ).filter { it.isNotEmpty() }.joinToString("\n")
     }
 
     private fun shoes(): List<BrakeShoeRow> = rows.map { it.shoe() }.filter { it != BrakeShoeRow() }
