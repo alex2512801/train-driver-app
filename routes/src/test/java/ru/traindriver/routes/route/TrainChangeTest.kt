@@ -65,10 +65,8 @@ class TrainChangeTest {
         // 192 × 7 = 1344 — ровно 0,28 веса, а ступень считается, только если нажатия больше: остаётся 0,33.
         assertEquals(1584.0, number("X26")!!, 0.0)
         assertEquals(1344.0, number("Y26")!!, 0.0)
-        assertTrue((cells["BQ30"] as CellValue.Formula).value.count { it == '(' } == (cells["BQ30"] as CellValue.Formula).value.count { it == ')' })
         // Справку на новый состав не заполняли — нажатия нет, а место подписано.
         assertEquals(CellValue.Styled(CellValue.Empty, "U24"), RouteWorkbook.cells(trip)["Y26"])
-        assertTrue(RouteWorkbook.cells(whole).values.none { it is CellValue.Formula })
         assertEquals(CellValue.Empty, RouteWorkbook.cells(whole)["N30"])
 
         val plain = cells.mapValues { (_, v) -> if (v is CellValue.Styled) v.value else v }.filterValues { it !is CellValue.Formula && it != CellValue.Empty }

@@ -7,8 +7,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Поездки сентября 2026 из маршрутного листа. Норма в самом листе другая: его формула берёт
- *  соседний столбец таблицы норм (вместо "без РТ" — "РТ", вместо "РТ" — соседний участок). */
+/** Поездки сентября 2026 из маршрутного листа. Норма в самом листе была другая: его формула
+ *  брала соседний столбец таблицы норм, теперь её исправляет [NormRepair]. */
 class EnergyNormTest {
 
     private val table = EnergyNormTable.parse(File("src/main/assets/energy_norms.csv").readText())

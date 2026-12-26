@@ -40,6 +40,17 @@
             android:text="Маршруты" />
     </LinearLayout>
 
+    <LinearLayout
+        android:layout_width="280dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp">
+        <Button
+            android:id="@+id/rlDatabaseButton"
+            style="@style/MenuButtonHalf"
+            android:layout_weight="1"
+            android:text="База данных" />
+    </LinearLayout>
+
     <Button
         android:id="@+id/rlThemeButton"
         style="@style/HeaderToggleButton"

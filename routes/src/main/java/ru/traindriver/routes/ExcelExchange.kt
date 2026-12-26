@@ -17,6 +17,8 @@ import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.RouteWorkbook
 import ru.traindriver.routes.route.RouteWorkbookReader
 import ru.traindriver.routes.route.RoutesStore
+import ru.traindriver.routes.route.EnergyNormTable
+import ru.traindriver.routes.route.NormSheet
 import ru.traindriver.routes.route.WorkTime
 import ru.traindriver.routes.route.WorkbookAppend
 import ru.traindriver.routes.route.XlsxTemplate
@@ -205,7 +207,7 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
                 throw IOException("файл не открывается. Возможно, его удалили или перенесли — выберите его заново", e)
             }
             val append = try {
-                WorkbookAppend(file, month, routes, MonthHoursStore.load(activity, month))
+                WorkbookAppend(file, month, routes, MonthHoursStore.load(activity, month), EnergyNormTable.load(activity))
             } catch (e: ZipException) {
                 throw IOException(NOT_A_TABLE, e)
             }
@@ -225,6 +227,8 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
         if (append.changed.isNotEmpty()) text.add("В файле и в программе записаны по-разному:\n${list(append.changed)}\nЕсли заменить, на этих листах будет то, что в программе, а ваши правки в полях поездки пропадут.")
         if (append.late.isNotEmpty()) text.add("Не впишутся: ${append.late.joinToString(", ") { day.format(it.dateMillis) }}. Они раньше последней поездки в файле, а таблица считает часы и отдых по порядку листов. Чтобы они встали на место, загрузите файл в программу и выгрузите месяц заново.")
         if (append.otherHours.isNotEmpty()) text.add("Не изменятся, хотя в программе другие: ${append.otherHours.joinToString(", ") { it.title.lowercase() }}.")
+        if (append.wrongNorm) text.add("На всех листах исправится формула нормы электроэнергии: сейчас она берёт цифру из соседнего столбца. Норма, экономия и итоги пересчитаются.")
+        if (append.newNorms) text.add("На лист «${NormSheet.NAME}» впишутся нормы из «Базы данных».")
         if (append.nothingToDo) {
             message((listOf("Дописывать нечего: в файле «${nameOf(uri)}» уже всё есть.".takeIf { append.late.isEmpty() }) + text).filterNotNull().joinToString("\n\n"))
             return
@@ -233,10 +237,10 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
             askForTemplate(again)
             return
         }
-        text.add("Остальные листы не изменятся. Если файл открыт в Excel, сначала закройте его.")
+        text.add((if (append.wrongNorm || append.newNorms) "Больше на других листах ничего не изменится." else "Остальные листы не изменятся.") + " Если файл открыт в Excel, сначала закройте его.")
         val dialog = AlertDialog.Builder(activity).setTitle("«${nameOf(uri)}»").setMessage(text.joinToString("\n\n")).setNegativeButton("Отмена", null)
         val hasNew = append.added.isNotEmpty() || append.newHours.isNotEmpty()
-        if (hasNew) dialog.setPositiveButton(if (append.changed.isEmpty()) "Дописать" else "Только новые") { _, _ -> append(uri, file, append, false) }
+        if (hasNew || append.wrongNorm || append.newNorms) dialog.setPositiveButton(if (!hasNew) "Обновить нормы" else if (append.changed.isEmpty()) "Дописать" else "Только новые") { _, _ -> append(uri, file, append, false) }
         if (append.changed.isNotEmpty()) dialog.setNeutralButton(if (hasNew) "Новые и заменить" else "Заменить") { _, _ -> append(uri, file, append, true) }
         dialog.show()
     }
@@ -254,8 +258,10 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
             file.copyTo(backup, overwrite = true)
             overwrite(uri, ready)
         }) {
+            val fixed = if (append.wrongNorm) "Формула нормы исправлена на всех листах. " else ""
+            val norms = if (append.newNorms) "Нормы на листе «${NormSheet.NAME}» обновлены. " else ""
             val count = append.added.size + if (replace) append.changed.size else 0
-            AlertDialog.Builder(activity).setMessage("Готово. " + (if (count > 0) "Записано поездок: $count. " else "") + "Файл: «${nameOf(uri)}».")
+            AlertDialog.Builder(activity).setMessage("Готово. " + (if (count > 0) "Записано поездок: $count. " else "") + fixed + norms + "Файл: «${nameOf(uri)}».")
                 .setPositiveButton("Понятно", null)
                 .setNeutralButton("Вернуть как было") { _, _ -> inBackground({ overwrite(uri, backup) }) { message("Файл снова такой, каким был.") } }
                 .show()
@@ -334,7 +340,7 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
             folder.mkdirs()
             File(folder, "Маршруты $month.xlsx").also { file -> file.outputStream().use { 
                 RouteWorkbook.write(template, routes.map { route -> MonthSplit.piece(route, month) }, it, unfinished = routes.filterNot { route -> MonthSplit.endsIn(route, month) }.map { route -> route.id }.toSet(),
-                    manual = MonthHoursStore.load(activity, month))
+                    manual = MonthHoursStore.load(activity, month), norms = EnergyNormTable.load(activity).takeIf { norms -> norms.hasNewer }?.on(month))
             } }
         }, done = then)
     }

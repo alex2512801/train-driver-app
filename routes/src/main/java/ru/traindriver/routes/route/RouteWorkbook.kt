@@ -40,18 +40,20 @@ object RouteWorkbook {
         if (listOf("Итог", "Данные").all { it in template.sheets }) generateSequence(1) { it + 1 }.takeWhile { "$it" in template.sheets }.count() else 0
 
     /** [manual] — вписанные за месяц часы; в таблице они складываются по листам, поэтому целиком на первом.
-     *  [unfinished] — id переходных поездок, которые закончатся уже в следующем месяце. */
-    fun write(templateFile: File, routes: List<RouteEntry>, out: OutputStream, unfinished: Set<Long> = emptySet(), manual: Map<HourKind, Int> = emptyMap()) {
+     *  [unfinished] — id переходных поездок, которые закончатся уже в следующем месяце. [norms] — нормы этого
+     *  месяца, если их надо вписать взамен тех, что в таблице. */
+    fun write(templateFile: File, routes: List<RouteEntry>, out: OutputStream, unfinished: Set<Long> = emptySet(), manual: Map<HourKind, Int> = emptyMap(), norms: EnergyNormTable? = null) {
         val template = XlsxTemplate(templateFile)
         val count = tripSheets(template)
         require(routes.size <= count) { "В таблице $count листов, а поездок ${routes.size}" }
         val sorted = routes.sortedWith(compareBy({ MoscowTime.format("yyyyMMdd").format(it.dateMillis) }, { it.yavka.ifBlank { "99" } }, { it.id }))
         val used = sorted.size.coerceAtLeast(1)
         val changes = (1..used).associate { "$it" to sorted.getOrNull(it - 1).let { e -> cells(e, finished = e?.id !in unfinished) + if (it == 1) manualCells(manual) else emptyMap() } }
+        val normCells = norms?.let { mapOf(NormSheet.NAME to NormSheet.changes(template, it)) }.orEmpty().filterValues { it.isNotEmpty() }
         val marks = sorted.withIndex().associate { (i, e) -> "${i + 1}" to mark(e, finished = e.id !in unfinished) }
         // Образцом могла стать прежняя выгрузка: её пометки к новым поездкам не относятся.
         val old = template.marks.keys.associateWith { "" }
-        template.write(out, changes, recalculated = setOf("Итог"), removed = (used + 1..count).map { "$it" }.toSet(), marked = old.filterKeys { (it.toIntOrNull() ?: 0) <= used } + marks)
+        template.write(out, changes + normCells, recalculated = setOf("Итог"), removed = (used + 1..count).map { "$it" }.toSet(), marked = old.filterKeys { (it.toIntOrNull() ?: 0) <= used } + marks)
     }
 
     /** Пометка листа: какая поездка на нём и что программа в него записала. По ней видно, менялась ли
@@ -201,10 +203,6 @@ object RouteWorkbook {
         }
 
         if (e.trainChanges.isNotEmpty()) {
-            for (row in STOPS) {
-                put("BL$row", CellValue.Formula(kilometreFormula(row)))
-                put("BQ$row", CellValue.Formula(coefficientFormula(row)))
-            }
             fun framed(cell: String, value: CellValue) = put(cell, CellValue.Styled(value, "U24"))
             framed(CHANGE_FORCE_TITLE, CellValue.Text("Изменение")); framed("X25", CellValue.Text("Потребн.")); framed("Y25", CellValue.Text("Фактич."))
             fill(e.compositions().drop(1).zip(e.trainChanges), CHANGE_FORCES.count() - 1, { (train, change) ->
@@ -244,17 +242,6 @@ object RouteWorkbook {
         val required = train.certificateForce()?.takeIf { train.certificateFits() } ?: return null
         fun rounded(value: Double) = Math.round(value * 100) / 100.0
         return rounded(required.force) to rounded(train.brakeShoeTotals().totalForce)
-    }
-
-    /** Норму по участкам в таблице считают столбцы BK-BS, но список станций (AU:AV) и нормы (DF:FD), на которые
-     *  они ссылаются, на листах пустые, и поезд в норму не попадал. Те же данные есть на листах "Данные" и
-     *  "Нормы эл. эн.", и остальная таблица берёт их оттуда — так же, как эти две формулы. */
-    private fun kilometreFormula(row: Int) = "IFERROR(IF(A$row=\"\",\"\",IF(ISNUMBER(A$row),A$row,VLOOKUP(A$row,Данные!\$AL\$2:\$AM\$56,2,0))),\"\")"
-
-    private fun coefficientFormula(row: Int): String {
-        val series = listOf("ВЛ85" to "\$A\$60:\$BK\$80", "ВЛ80р (1)" to "\$A\$87:\$CA\$107", "ВЛ80р (1,5)" to "\$A\$114:\$CA\$134", "2ЭС5К" to "\$A\$33:\$CA\$53", "3ЭС5К" to "\$A\$6:\$CA\$26")
-        val column = "MATCH(IF(\$D\$25>0,\$CC\$3*2-1,\$CC\$3*2),'Нормы эл. эн.'!\$B\$4:\$CA\$4,0)"
-        return "IF(OR(BO$row=\"\",BN$row=\"\"),\"\"," + series.joinToString("") { (name, range) -> "IF(BO$row=\"$name\",VLOOKUP(BN$row,'Нормы эл. эн.'!$range,$column,FALSE)," } + "\"\"" + ")".repeat(series.size + 1)
     }
 
     internal fun blankCells(): MutableMap<String, CellValue> {

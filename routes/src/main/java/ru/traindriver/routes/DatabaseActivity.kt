@@ -1,0 +1,201 @@
+package ru.traindriver.routes
+
+import android.net.Uri
+import android.os.Bundle
+import android.provider.OpenableColumns
+import android.view.ContextThemeWrapper
+import android.widget.Button
+import android.widget.LinearLayout
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import ru.traindriver.routes.route.EmmReport
+import ru.traindriver.routes.route.EnergyNorm
+import ru.traindriver.routes.route.EnergyNormTable
+import ru.traindriver.routes.route.EnergySection
+import ru.traindriver.routes.route.MonthSplit
+import ru.traindriver.routes.route.MoscowTime
+import ru.traindriver.routes.route.NormSheet
+import ru.traindriver.routes.route.NormStore
+import ru.traindriver.routes.route.XlsxTemplate
+import java.io.File
+import java.util.zip.ZipException
+import kotlin.concurrent.thread
+
+/** "База данных": нормы электроэнергии. Когда они меняются, машинист загружает новую таблицу Excel и
+ *  указывает месяц, с которого она действует; прежние поездки считаются по прежним нормам. */
+class DatabaseActivity : AppCompatActivity() {
+    private val container by lazy { findViewById<LinearLayout>(R.id.dbContainer) }
+
+    /** Какую норму показать: месяц ("" — нормы программы), серия и участок. */
+    private var month = ""
+    private var series = EnergyNormTable.SERIES.first()
+    private var section = 1
+
+    private val pick = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) read(uri) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_database)
+        findViewById<Button>(R.id.dbDoneButton).setOnClickListener { finish() }
+        month = savedInstanceState?.getString(MONTH) ?: NormStore.all(this).lastOrNull()?.month ?: ""
+        series = savedInstanceState?.getString(SERIES) ?: series
+        section = savedInstanceState?.getInt(SECTION) ?: section
+        show()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(MONTH, month)
+        outState.putString(SERIES, series)
+        outState.putInt(SECTION, section)
+    }
+
+    private fun show() {
+        val saved = NormStore.all(this)
+        container.removeAllViews()
+        container.addTitle("НОРМЫ ЭЛЕКТРОЭНЕРГИИ")
+        container.addView(label("Поездка считается по нормам, которые действовали в её месяце.", R.color.text_label, 14f), margins(bottom = 6))
+        val cards = listOf(EmmReport.Card("Первые нормы", listOf(EmmReport.Line("Откуда", "из вашего маршрутного листа 2026 года")))) +
+            saved.map { EmmReport.Card("С ${from(it.month)}", listOf(EmmReport.Line("Откуда", it.source))) }
+        cards.forEachIndexed { i, card ->
+            container.addView(container.cardView(card, valueWeight = 3f).apply {
+                saved.getOrNull(i - 1)?.let { own -> setOnClickListener { askDelete(own) } }
+            }, margins(bottom = 6))
+        }
+        if (saved.isNotEmpty()) container.addView(label("Чтобы убрать загруженные нормы, нажмите на них.", R.color.text_label, 13f), margins(bottom = 6))
+        container.addView(button("Загрузить новые нормы из Excel", "load") { explain() }, margins(top = 4))
+
+        container.addTitle("ПОСМОТРЕТЬ НОРМУ")
+        if (saved.none { it.month == month }) month = ""
+        if (saved.isNotEmpty()) container.addView(button(title(month), "month") {
+            val months = listOf("") + saved.map { it.month }
+            choose("Какие нормы", months.map { title(it) }) { month = months[it] }
+        }, margins(bottom = 6))
+        val table = table(month)
+        container.addView(button(series, "series") { choose("Серия", EnergyNormTable.SERIES) { series = EnergyNormTable.SERIES[it] } }, margins(bottom = 6))
+        container.addView(button(EnergySection.NAMES[section - 1], "section") { choose("Участок", EnergySection.NAMES) { section = it + 1 } }, margins(bottom = 6))
+        container.addView(row("т на ось", "с РТ", "без РТ", R.color.text_label))
+        for (load in table.loads(series)) {
+            val (with, without) = listOf(true, false).map { regen -> table.coefficient(series, load, section, regen)?.let { EnergyNorm.number(it) } ?: "—" }
+            container.addView(row("$load", with, without, R.color.text_main))
+        }
+    }
+
+    private fun table(month: String): EnergyNormTable = EnergyNormTable.load(this).let { if (month.isEmpty()) it else it.on(month) }
+
+    private fun title(month: String) = if (month.isEmpty()) "Первые нормы" else "Нормы с ${from(month)}"
+
+    private fun from(month: String) = "1.${month.takeLast(2)}.${month.take(4)}"
+
+    private fun row(one: String, two: String, three: String, color: Int) = LinearLayout(this).apply {
+        setPadding(dp(10), dp(3), dp(10), dp(3))
+        for (text in listOf(one, two, three)) addView(label(text, color, 16f), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+    }
+
+    private fun button(title: String, key: String, action: () -> Unit) = Button(ContextThemeWrapper(this, R.style.HeaderToggleButton), null, 0, R.style.HeaderToggleButton).apply {
+        text = title
+        tag = key
+        setOnClickListener { action() }
+    }
+
+    private fun choose(title: String, names: List<String>, chosen: (Int) -> Unit) {
+        AlertDialog.Builder(this).setTitle(title).setItems(names.toTypedArray()) { _, which ->
+            chosen(which)
+            show()
+        }.setNegativeButton("Отмена", null).show()
+    }
+
+    private fun askDelete(saved: NormStore.Saved) {
+        AlertDialog.Builder(this).setMessage("Убрать нормы с ${from(saved.month)}? Поездки с этого месяца посчитаются по прежним нормам.")
+            .setPositiveButton("Убрать") { _, _ ->
+                NormStore.delete(this, saved.month)
+                show()
+            }
+            .setNegativeButton("Отмена", null).show()
+    }
+
+    private fun explain() {
+        AlertDialog.Builder(this).setTitle("Новые нормы")
+            .setMessage("Нужен файл Excel (.xlsx) с листом «${NormSheet.NAME}» — таким же, как в вашем маршрутном листе. Проще всего взять свой маршрутный лист и вписать новые цифры на этот лист, не меняя порядок участков.\n\nСначала программа покажет, что изменилось, и спросит, с какого месяца считать.")
+            .setPositiveButton("Выбрать файл") { _, _ -> pick.launch(arrayOf(XLSX, "application/octet-stream")) }
+            .setNegativeButton("Отмена", null).show()
+    }
+
+    private fun read(uri: Uri) {
+        val progress = AlertDialog.Builder(this).setMessage("Читаю таблицу…").setCancelable(false).show()
+        thread {
+            val result = runCatching {
+                val file = File(cacheDir, "norms.xlsx")
+                try {
+                    requireNotNull(contentResolver.openInputStream(uri)) { "файл не открывается" }.use { input -> file.outputStream().use { input.copyTo(it) } }
+                    NormSheet.read(XlsxTemplate(file))
+                } finally {
+                    file.delete()
+                }
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                progress.dismiss()
+                result.onSuccess { chooseMonth(it, nameOf(uri)) }.onFailure {
+                    message(when (it) {
+                        is NormSheet.Wrong -> it.message!!
+                        is ZipException, is IllegalArgumentException -> "Это не таблица Excel (.xlsx). Если файл старого вида (.xls), пересохраните его в Excel как .xlsx."
+                        else -> "Не получилось: ${it.message ?: it}"
+                    } + "\n\nНормы в программе не изменились.")
+                }
+            }
+        }
+    }
+
+    private fun chooseMonth(new: EnergyNormTable, source: String) {
+        val now = MoscowTime.format("yyyy-MM").format(System.currentTimeMillis()).split("-").map { it.toInt() }
+        val months = (-12..6).map { now[0] * 12 + now[1] - 1 + it }.map { "%04d-%02d".format(it / 12, it % 12 + 1) }.reversed()
+        AlertDialog.Builder(this).setTitle("С какого месяца действуют?")
+            .setItems(months.map { "${MonthSplit.title(it)} ${it.take(4)}" }.toTypedArray()) { _, which -> confirm(new, months[which], source) }
+            .setNegativeButton("Отмена", null).show()
+    }
+
+    private fun confirm(new: EnergyNormTable, month: String, source: String) {
+        val old = table(month)
+        val differences = new.orElse(old).differences(old)
+        if (differences.isEmpty()) {
+            message("В этом файле нормы такие же, как в программе на этот месяц. Менять нечего.")
+            return
+        }
+        val examples = differences.distinctBy { it.series }.joinToString("\n\n") { d ->
+            fun norm(value: Double?) = value?.let { EnergyNorm.number(it) } ?: "нет"
+            "${d.series}: изменилось цифр ${differences.count { it.series == d.series }}. Например, ${EnergySection.NAMES[d.section - 1]}, ${d.load} т на ось, ${if (d.withRegen) "с РТ" else "без РТ"}: было ${norm(d.old)}, стало ${norm(d.new)}."
+        }
+        val absent = EnergyNormTable.SERIES - new.series
+        val later = NormStore.all(this).filter { it.month > month }
+        val text = listOfNotNull(
+            examples,
+            if (absent.isEmpty()) null else "В файле нет таблиц: ${absent.joinToString(", ")}. Для них останутся прежние нормы.",
+            if (later.isEmpty()) null else "С ${from(later.first().month)} действуют другие, уже загруженные нормы.",
+            "Поездки до этого месяца не пересчитаются."
+        ).joinToString("\n\n")
+        AlertDialog.Builder(this).setTitle("Нормы с ${from(month)}").setMessage(text)
+            .setPositiveButton("Записать") { _, _ ->
+                NormStore.save(this, month, "$source, загружено ${MoscowTime.format("dd.MM.yyyy").format(System.currentTimeMillis())}", new.orElse(old))
+                this.month = month
+                show()
+            }
+            .setNegativeButton("Отмена", null).show()
+    }
+
+    private fun nameOf(uri: Uri): String = runCatching {
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+    }.getOrNull() ?: uri.lastPathSegment ?: "файл"
+
+    private fun message(text: String) {
+        AlertDialog.Builder(this).setMessage(text).setPositiveButton("Понятно", null).show()
+    }
+
+    private companion object {
+        const val XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        const val MONTH = "month"
+        const val SERIES = "series"
+        const val SECTION = "section"
+    }
+}

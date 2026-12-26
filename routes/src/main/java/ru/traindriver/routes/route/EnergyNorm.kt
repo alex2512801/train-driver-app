@@ -6,8 +6,41 @@ import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
-/** Таблица норм (лист "Нормы эл. эн."): серия, нагрузка на ось, участок, с рекуперацией или без. */
-class EnergyNormTable private constructor(private val rows: Map<String, Map<Int, List<Double?>>>) {
+/** Таблица норм (лист "Нормы эл. эн."): серия, нагрузка на ось, участок, с рекуперацией или без.
+ *  [newer] — нормы, которые машинист загрузил сам: с какого месяца ("2027-01") действуют и какие. */
+class EnergyNormTable private constructor(private val rows: Map<String, Map<Int, List<Double?>>>, private val newer: Map<String, EnergyNormTable> = emptyMap()) {
+
+    val hasNewer: Boolean get() = newer.isNotEmpty()
+
+    /** Нормы, которые действуют в этом месяце. */
+    fun on(month: String): EnergyNormTable = newer.filterKeys { it <= month }.maxByOrNull { it.key }?.value ?: this
+
+    fun withNewer(newer: Map<String, EnergyNormTable>) = EnergyNormTable(rows, newer)
+
+    val series: Set<String> get() = rows.keys
+
+    fun loads(series: String): List<Int> = rows[series]?.keys?.sorted().orEmpty()
+
+    /** Эти нормы, а для серий, которых тут нет, — нормы из [old]. */
+    fun orElse(old: EnergyNormTable) = EnergyNormTable(old.rows + rows)
+
+    class Difference(val series: String, val load: Int, val section: Int, val withRegen: Boolean, val old: Double?, val new: Double?)
+
+    /** Чем эти нормы отличаются от [old]. */
+    fun differences(old: EnergyNormTable): List<Difference> = (old.series + series).flatMap { name ->
+        (old.loads(name) + loads(name)).distinct().sorted().flatMap { load ->
+            (0 until EnergySection.NAMES.size * 2).mapNotNull { i ->
+                val (section, regen) = i / 2 + 1 to (i % 2 == 0)
+                val (was, now) = old.coefficient(name, load, section, regen) to coefficient(name, load, section, regen)
+                if (sameNorm(was, now)) null else Difference(name, load, section, regen, was, now)
+            }
+        }
+    }
+
+    /** Обратно в текст, который читает [parse]. */
+    fun toText(): String = rows.entries.joinToString("") { (name, loads) ->
+        "@$name\n" + loads.entries.joinToString("") { (load, norms) -> "$load;${norms.joinToString(";") { it?.toString() ?: "" }}\n" }
+    }
 
     fun coefficient(series: String, axleLoad: Int, section: Int, withRegen: Boolean): Double? =
         rows[tableSeries(series)]?.get(axleLoad)?.getOrNull((section - 1) * 2 + if (withRegen) 0 else 1)
@@ -22,10 +55,21 @@ class EnergyNormTable private constructor(private val rows: Map<String, Map<Int,
     }
 
     companion object {
-        private var loaded: EnergyNormTable? = null
+        /** Серии, у которых есть своя таблица. */
+        val SERIES = listOf("3ЭС5К", "2ЭС5К", "ВЛ85", "ВЛ80р (1)", "ВЛ80р (1,5)")
 
-        fun load(context: Context): EnergyNormTable = loaded
-            ?: parse(context.assets.open("energy_norms.csv").use { it.reader(Charsets.UTF_8).readText() }).also { loaded = it }
+        private var builtIn: EnergyNormTable? = null
+
+        /** Нормы программы вместе с загруженными в "Базе данных". */
+        fun load(context: Context): EnergyNormTable {
+            val own = builtIn ?: parse(context.assets.open("energy_norms.csv").use { it.reader(Charsets.UTF_8).readText() }).also { builtIn = it }
+            return own.withNewer(NormStore.all(context).associate { it.month to it.table })
+        }
+
+        /** Excel хранит 112,84 как 112,83999…: такая разница — не новая норма. */
+        fun sameNorm(one: Double?, other: Double?): Boolean = one == other || (one != null && other != null && abs(one - other) < 0.0005)
+
+        fun of(rows: Map<String, Map<Int, List<Double?>>>) = EnergyNormTable(rows)
 
         fun parse(text: String): EnergyNormTable {
             val rows = mutableMapOf<String, MutableMap<Int, List<Double?>>>()
@@ -131,7 +175,9 @@ object EnergyNorm {
     private const val PER_START_AND_1000_T = 0.1
     private const val RESERVE_PER_KM = 0.075
 
-    fun calculate(entry: RouteEntry, table: EnergyNormTable): EnergyResult {
+    /** Норма берётся та, что действует в месяце поездки. */
+    fun calculate(entry: RouteEntry, norms: EnergyNormTable): EnergyResult {
+        val table = norms.on(MonthSplit.mainMonth(entry))
         val anyWrong = (entry.tractionMeters + entry.regenMeters).any { it.isWrong }
         val traction = sum(entry.tractionMeters, entry.meterDivisor)?.takeIf { !anyWrong }
         // Неисправный счётчик рекуперации не вычитается, и норма берётся "без РТ".

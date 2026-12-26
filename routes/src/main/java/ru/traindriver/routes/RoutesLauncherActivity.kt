@@ -12,9 +12,9 @@ import kotlin.concurrent.thread
 /**
  * Стартовый экран приложения "Маршруты" — машинист попросил разделить его с "Ведением поезда"
  * (GPS/профиль/сигналы) на два отдельных приложения (свой ярлык на экране у каждого), вместо
- * общего хаба на все разделы программы. Тут только две кнопки — "Новый маршрут" и "Маршруты"
+ * общего хаба на все разделы программы. Главные кнопки — "Новый маршрут" и "Маршруты"
  * (были рядом в общем хабе, см. старые коммиты про "по две кнопки в одной строчке" — здесь та
- * же пара, просто теперь это весь стартовый экран, а не часть большего меню).
+ * же пара); под ними "База данных" с нормами электроэнергии.
  */
 class RoutesLauncherActivity : AppCompatActivity() {
 
@@ -30,6 +30,7 @@ class RoutesLauncherActivity : AppCompatActivity() {
         findViewById<Button>(R.id.rlRoutesButton).setOnClickListener {
             startActivity(Intent(this, RoutesActivity::class.java))
         }
+        findViewById<Button>(R.id.rlDatabaseButton).setOnClickListener { startActivity(Intent(this, DatabaseActivity::class.java)) }
         val light = AppTheme.isLight(this)
         findViewById<Button>(R.id.rlThemeButton).apply {
             text = if (light) "☾  Тёмная тема" else "☀  Светлая тема"

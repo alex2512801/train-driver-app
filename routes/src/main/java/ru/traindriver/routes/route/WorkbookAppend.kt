@@ -3,9 +3,9 @@ package ru.traindriver.routes.route
 import java.io.File
 import java.io.OutputStream
 
-/** Дописывает поездки месяца в файл, который машинист ведёт в Excel. Листы, где поездки уже есть, не
- *  меняются — кроме тех, что он сам разрешил заменить. [routes] — поездки программы за [month]. */
-class WorkbookAppend(file: File, private val month: String, routes: List<RouteEntry>, private val manual: Map<HourKind, Int> = emptyMap()) {
+/** Дописывает поездки месяца в файл, который машинист ведёт в Excel. То, что вписано на листы с
+ *  поездками, не меняется — кроме листов, которые он сам разрешил заменить. [routes] — поездки программы за [month]. */
+class WorkbookAppend(file: File, private val month: String, routes: List<RouteEntry>, private val manual: Map<HourKind, Int> = emptyMap(), norms: EnergyNormTable? = null) {
 
     /** Почему в этот файл не дописать. */
     class NotSuitable(message: String) : Exception(message)
@@ -75,8 +75,14 @@ class WorkbookAppend(file: File, private val month: String, routes: List<RouteEn
         otherHours = own.filter { (kind, minutes) -> written[kind] != 0 && written[kind] != minutes }.keys
     }
 
-    /** Листы, где изменения состава вписала программа, а не машинист. */
-    val nothingToDo get() = added.isEmpty() && changed.isEmpty() && newHours.isEmpty()
+    /** На листах поездок формула нормы ещё берёт не тот столбец: при записи исправится на всех сразу. */
+    val wrongNorm: Boolean = workbook.sheets.any { (name, path) -> name.toIntOrNull() != null && NormRepair.isNeeded(workbook.part(path) ?: "") }
+
+    /** Нормы, загруженные в "Базу данных", которых в файле ещё нет. */
+    private val normCells = if (norms?.hasNewer == true) NormSheet.changes(workbook, norms.on(month)) else emptyMap()
+    val newNorms: Boolean get() = normCells.isNotEmpty()
+
+    val nothingToDo get() = !wrongNorm && !newNorms && added.isEmpty() && changed.isEmpty() && newHours.isEmpty()
 
     /** [template] — откуда взять недостающие листы. [replaceChanged] — заменить и листы [changed]. */
     fun write(out: OutputStream, template: File?, replaceChanged: Boolean) {
@@ -97,6 +103,7 @@ class WorkbookAppend(file: File, private val month: String, routes: List<RouteEn
             item.sheet to RouteWorkbook.cells(item.route, item.finished).filterKeys { cell -> item.sheet in sheets || cell !in kept }
         }.toMutableMap()
         if (newHours.isNotEmpty()) changes["1"] = changes["1"].orEmpty() + RouteWorkbook.manualCells(newHours)
+        if (newNorms) changes[NormSheet.NAME] = normCells
         workbook.write(out, changes, recalculated = workbook.sheets.keys.filter { it == "Итог" || it.toIntOrNull() != null }.toSet(),
             added = sheets, styles = copier?.styles(), marked = items.associate { it.sheet to RouteWorkbook.mark(it.route, it.finished) })
     }
