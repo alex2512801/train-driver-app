@@ -40,8 +40,8 @@ object EmmReport {
 
     private fun route(e: RouteEntry): Card {
         val lines = mutableListOf(
-            Line("Откуда", LineStations.label(if (e.byStations) e.fromStation else e.fromKm)),
-            Line("Куда", LineStations.label(if (e.byStations) e.toStation else e.toKm)),
+            Line("Откуда", LineStations.label(e.fromStation)),
+            Line("Куда", LineStations.label(e.toStation)),
             Line("Направление", when (e.isEven()) {
                 true -> "чётное"
                 false -> "нечётное"

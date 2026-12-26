@@ -32,7 +32,6 @@ import ru.traindriver.routes.route.differenceFrom
  */
 class RoutePriemkaActivity : KeypadEntryActivity() {
 
-    private var byStations = true
     private var branch = ""
     private var certificatePassed = false
     private var atHome: Boolean? = null
@@ -40,8 +39,6 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
     private lateinit var draft: RouteEntry
     private lateinit var fromStation: StationButton
     private lateinit var toStation: StationButton
-    private lateinit var fromKmInput: EditText
-    private lateinit var toKmInput: EditText
     private lateinit var seriesChoice: ChoiceButton
     private lateinit var cardChoice: ChoiceButton
     private lateinit var condLengthInput: EditText
@@ -60,7 +57,6 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
 
         draft = RouteDraftStore.currentOrRestore(this) ?: run { finish(); return }
         dateMillis = draft.dateMillis
-        byStations = draft.byStations
         branch = draft.branch
         certificatePassed = draft.certificatePassed
         atHome = draft.atHome
@@ -76,10 +72,8 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         val sdachaEnd = timeRow(R.id.rpSdachaEndRow, "Окончание сдачи локомотива", draft.sdachaEnd)
         val sdachaFinal = timeRow(R.id.rpSdachaFinalRow, "Сдача", draft.sdachaFinal)
 
-        fromStation = StationButton(findViewById(R.id.rpFromStationButton), "Откуда", draft.fromStation) { onRouteChanged() }
-        toStation = StationButton(findViewById(R.id.rpToStationButton), "Куда", draft.toStation) { onRouteChanged() }
-        fromKmInput = input(R.id.rpFromKmInput, draft.fromKm)
-        toKmInput = input(R.id.rpToKmInput, draft.toKm)
+        fromStation = StationButton(findViewById(R.id.rpFromStationButton), "Откуда", draft.fromStation, PLACE_HINT) { onRouteChanged() }
+        toStation = StationButton(findViewById(R.id.rpToStationButton), "Куда", draft.toStation, PLACE_HINT) { onRouteChanged() }
 
         val safetyDeviceNumber = input(R.id.rpSafetyDeviceNumberInput, draft.safetyDeviceNumber)
         val safetyDevice = choice(R.id.rpSafetyDeviceButton, ChoiceList.SAFETY_DEVICES, draft.safetyDeviceType, next = safetyDeviceNumber)
@@ -145,17 +139,12 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
             atHome = if (chosen == byStation) null else chosen
             refreshAtHome()
         }
-        findViewById<Button>(R.id.rpRouteTypeToggle).setOnClickListener {
-            byStations = !byStations
-            refreshRouteType()
-        }
         axlesInput.doAfterTextChanged { refreshLength() }
         condLengthInput.doAfterTextChanged { refreshLength() }
-        fromKmInput.doAfterTextChanged { onRouteChanged() }
-        toKmInput.doAfterTextChanged { onRouteChanged() }
         setDate(dateMillis)
         refreshCertificate()
-        refreshRouteType()
+        refreshAtHome()
+        refreshDirection()
         refreshLength()
 
         // Порядок стрелок — как строки на экране.
@@ -163,7 +152,6 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
             listOf(InputSpec(routeNumber, 10)) +
                 listOf(yavka, priemkaStart, priemkaEnd, sdachaPrevCrew, kpVyhod, kpZahod, sdachaStart, sdachaEnd, sdachaFinal).flatMap { it.specs() } +
                 listOf(
-                    InputSpec(fromKmInput, 4) { !byStations }, InputSpec(toKmInput, 4) { !byStations },
                     InputSpec(safetyDeviceNumber, 8), InputSpec(assistantBadge, 8),
                     InputSpec(locoNumber, 5), InputSpec(trainNumber, 5), InputSpec(netto, 5), InputSpec(brutto, 5),
                     InputSpec(axlesInput, 3), InputSpec(condLengthInput, 3)
@@ -215,10 +203,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
     }
 
     private fun withRoute(entry: RouteEntry): RouteEntry {
-        val route = entry.copy(
-            byStations = byStations, fromStation = fromStation.value, toStation = toStation.value,
-            fromKm = fromKmInput.text.toString(), toKm = toKmInput.text.toString(), branch = branch
-        )
+        val route = entry.copy(fromStation = fromStation.value, toStation = toStation.value, branch = branch)
         return route.copy(direction = if (route.isEven() == false) Direction.ODD else Direction.EVEN)
     }
 
@@ -343,17 +328,9 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         findViewById<Button>(R.id.rpCertificateToggle).text = if (certificatePassed) "Передал" else "Нет"
     }
 
-    private fun refreshRouteType() {
-        findViewById<Button>(R.id.rpRouteTypeToggle).text = if (byStations) "По станциям" else "По километрам"
-        findViewById<View>(R.id.rpStationsBlock).visibility = if (byStations) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.rpKmBlock).visibility = if (byStations) View.GONE else View.VISIBLE
-        refreshAtHome()
-        refreshDirection()
-        refreshKeypadTargets()
-    }
-
     /** Километры после Карымской на востоке и на юге одинаковые, поэтому про такой спрашиваем сразу. */
     private fun onRouteChanged() {
+        refreshAtHome()
         refreshDirection()
         if (branch.isBlank() && withRoute(draft).needsBranchChoice()) chooseBranch()
     }
@@ -418,5 +395,9 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
         container.addView(row)
         row.findViewById<TextView>(R.id.timeFieldLabel).text = label
         return TimeField(row, R.id.timeFieldHour, R.id.timeFieldMinute).apply { value = saved }
+    }
+
+    private companion object {
+        const val PLACE_HINT = "Станция или километр"
     }
 }

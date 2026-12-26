@@ -74,8 +74,8 @@ class EnergyNormTest {
         assertNull(EnergyNorm.calculate(e.copy(tractionMeters = listOf(EnergyMeter("9", "1"))), table).fact)
         assertEquals("не указан вес брутто", EnergyNorm.calculate(e.copy(bruttoT = ""), table).problem)
         assertNotNull(EnergyNorm.calculate(e.copy(axles = "200"), table).problem)
-        assertNotNull(EnergyNorm.calculate(e.copy(byStations = false, fromKm = "6195", toKm = "6400"), table).problem)
-        assertNull(EnergyNorm.calculate(e.copy(byStations = false, fromKm = "6195", toKm = "6400", branch = "Юг"), table).problem)
+        assertNotNull(EnergyNorm.calculate(e.copy(fromStation = "6195", toStation = "6400"), table).problem)
+        assertNull(EnergyNorm.calculate(e.copy(fromStation = "6195", toStation = "6400", branch = "Юг"), table).problem)
         assertEquals(7.5, EnergyNorm.calculate(e.copy(trainNumber = "4301"), table).norm!!, 1e-9)
     }
 

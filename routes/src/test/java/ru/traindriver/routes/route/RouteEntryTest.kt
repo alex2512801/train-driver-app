@@ -75,7 +75,7 @@ class RouteEntryTest {
 
     @Test
     fun kilometreAfterKarymskayaNeedsBranch() {
-        val trip = entry().copy(byStations = true, fromStation = "Чита 1", toStation = "6386", branch = "", stops = emptyList(), speedRestrictions = emptyList())
+        val trip = entry().copy(fromStation = "Чита 1", toStation = "6386", branch = "", stops = emptyList(), speedRestrictions = emptyList())
         assertTrue(trip.needsBranchChoice())
         assertEquals(null, trip.lineBranch())
         assertEquals(true, trip.isEven())
@@ -199,7 +199,7 @@ class RouteEntryTest {
         val e = entry().copy(
             routeNumber = "12", yavka = "20:15", sdachaFinal = "06:50", locoSeries = "3ЭС5К",
             temperatureC = "-30", cardNumber = "7",
-            receiverRole = "ТЧЭ-5", receiverName = "Петров", certificatePassed = true, direction = Direction.ODD, byStations = false,
+            receiverRole = "ТЧЭ-5", receiverName = "Петров", certificatePassed = true, direction = Direction.ODD,
             tractionMeters = List(4) { EnergyMeter("$it", "1$it") },
             stops = listOf(Stop("Хилок", "01:00", "01:20", "нет", true, "2 путь ЧГ", "00:55", "01:25")),
             tractionMetersOk = false, regenMetersOk = false, metersInHundredths = false, branch = "Юг",
@@ -287,5 +287,14 @@ class RouteEntryTest {
         assertEquals("16:10", middle.copy(printOffRoute = true).printed().departure)
         // Расчёты — по времени маршрута.
         assertEquals("14:24", marked.firstDeparture())
+    }
+
+    /** До 1.39 километры хранились отдельно; станция, стёртая переключателем, возвращается. */
+    @Test
+    fun oldKilometresBecomePlaces() {
+        fun read(json: String) = RoutesStore.fromJson(org.json.JSONObject(json)).let { it.fromStation to it.toStation }
+        assertEquals("Чита 1" to "6250", read("""{"id":1,"dateMillis":0,"byStations":false,"fromStation":"Чита 1","toStation":"Карымская","fromKm":"","toKm":"6250"}"""))
+        assertEquals("6195" to "6250", read("""{"id":1,"dateMillis":0,"byStations":false,"fromStation":"Чита 1","fromKm":"6195","toKm":"6250"}"""))
+        assertEquals("Чита 1" to "Карымская", read("""{"id":1,"dateMillis":0,"byStations":true,"fromStation":"Чита 1","toStation":"Карымская","toKm":"6250"}"""))
     }
 }

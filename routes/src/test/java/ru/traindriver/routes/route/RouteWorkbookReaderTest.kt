@@ -54,7 +54,7 @@ class RouteWorkbookReaderTest {
     /** Что программа записала в таблицу, то она из неё и прочитает. */
     @Test
     fun readsBackWhatWasWritten() {
-        for (e in listOf(trip(), trip().copy(byStations = false, fromStation = "", toStation = "", fromKm = "6195", toKm = "6386"), trip().copy(temperatureC = "5"), RouteEntry(id = 7, dateMillis = day)))
+        for (e in listOf(trip(), trip().copy(fromStation = "6195", toStation = "6386"), trip().copy(fromStation = "Чита 1", toStation = "6250"), trip().copy(temperatureC = "5"), RouteEntry(id = 7, dateMillis = day)))
             assertEquals(e, RouteWorkbookReader.entry(RouteWorkbook.cells(e), 7, day))
     }
 

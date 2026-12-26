@@ -97,7 +97,7 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
 
         val columns = mutableListOf(
             route("", "Явка") { it.yavka }, route("", "Сдача") { it.sdachaFinal },
-            route("Направление", "от") { if (it.byStations) it.fromStation else it.fromKm }, route("Направление", "до") { if (it.byStations) it.toStation else it.toKm },
+            route("Направление", "от") { it.fromStation }, route("Направление", "до") { it.toStation },
             route("", "Серия лок-ва") { it.locoSeries }, route("", "№ лок-ва") { it.locoNumber }, route("", "Депо приписки") { it.depotAssignment },
             route("", "№ поезда") { it.trainNumber }, route("", "Вес") { it.bruttoT }, route("", "Осей") { it.axles }, route("", "Усл. дл.") { it.condLength },
             route("", "Отпр.") { it.firstDeparture() ?: "" }, route("", "Приб.") { it.lastArrival() ?: "" },

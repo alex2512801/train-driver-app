@@ -68,7 +68,7 @@ object StationPicker {
 }
 
 /** Кнопка-поле с выбором станции. */
-class StationButton(private val button: Button, private val title: String, initial: String, private val onChange: () -> Unit = {}) {
+class StationButton(private val button: Button, private val title: String, initial: String, private val empty: String = "Выбрать", private val onChange: () -> Unit = {}) {
 
     var value: String = initial
         private set
@@ -90,6 +90,6 @@ class StationButton(private val button: Button, private val title: String, initi
     }
 
     private fun refresh() {
-        button.text = "${LineStations.label(value).ifBlank { "Выбрать" }}  ▾"
+        button.text = "${LineStations.label(value).ifBlank { empty }}  ▾"
     }
 }

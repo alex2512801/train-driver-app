@@ -92,9 +92,6 @@ object RouteWorkbookReader {
         fun yes(cell: String): Boolean = !text(cell).equals("нет", ignoreCase = true)
         fun meters(rows: IntRange) = RoutesStore.trimMeters(rows.map { EnergyMeter(text("B$it"), text("C$it")) })
 
-        val from = text("B10")
-        val to = text("C10")
-        val byStations = listOf(from, to).any { it.isNotEmpty() && it.toIntOrNull() == null } || (from + to).isEmpty()
         val assistant = ASSISTANT.find(text("B14"))
         val notes = mutableListOf<String>()
         val orders = mutableListOf<OrderItem>()
@@ -172,9 +169,7 @@ object RouteWorkbookReader {
             id = id, dateMillis = date, routeNumber = text("B1"), yavka = time("B3"),
             priemkaStart = time("B4"), priemkaEnd = time("C4"), sdachaPrevCrew = time("B5"),
             kpVyhod = time("B6"), kpZahod = time("B7"), sdachaStart = time("B8"), sdachaEnd = time("C8"), sdachaFinal = time("B9"),
-            byStations = byStations,
-            fromStation = if (byStations) from else "", toStation = if (byStations) to else "",
-            fromKm = if (byStations) "" else from, toKm = if (byStations) "" else to, branch = text("E11"),
+            fromStation = text("B10"), toStation = text("C10"), branch = text("E11"),
             safetyDeviceType = text("B11"), safetyDeviceNumber = text("C11"), cassetteNumber = text("B12"), usavpNumber = text("C12"), cardNumber = text("C13"),
             assistantDriver = assistant?.groupValues?.get(1) ?: text("B14"), assistantBadge = assistant?.groupValues?.get(2) ?: "",
             locoSeries = text("E1"), locoNumber = text("E2"), depotAssignment = text("E3"), trainNumber = text("E4"),

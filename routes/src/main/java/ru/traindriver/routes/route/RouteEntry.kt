@@ -271,11 +271,9 @@ data class RouteEntry(
     /** Последние две цифры счётчиков — сотые доли; иначе последняя цифра — десятые. */
     val metersInHundredths: Boolean = true,
     // В пути следования
-    val byStations: Boolean = true,
+    /** Откуда и куда: станция или километр, записанный числом. */
     val fromStation: String = "",
     val toStation: String = "",
-    val fromKm: String = "",
-    val toKm: String = "",
     val direction: Direction = Direction.EVEN,
     /** Ветка после Карымской, выбранная вручную: нужна, когда вместо станций указаны километры. */
     val branch: String = "",
@@ -334,9 +332,9 @@ data class RouteEntry(
 
     val meterDivisor: Double get() = if (metersInHundredths) 100.0 else 10.0
 
-    fun startKm(): Int? = LineStations.kmOf(if (byStations) fromStation else fromKm)
+    fun startKm(): Int? = LineStations.kmOf(fromStation)
 
-    fun endKm(): Int? = LineStations.kmOf(if (byStations) toStation else toKm)
+    fun endKm(): Int? = LineStations.kmOf(toStation)
 
     fun isEven(): Boolean? {
         val from = startKm() ?: return null
@@ -349,12 +347,10 @@ data class RouteEntry(
     fun lineBranch(): String? = routeBranch() ?: branch.ifBlank { null }
         ?: (stops.map { it.place } + speedRestrictions.map { it.place }).firstNotNullOfOrNull { LineStations.branchOf(it) }
 
-    fun routeBranch(): String? =
-        if (byStations) listOf(fromStation, toStation).firstNotNullOfOrNull { LineStations.branchOf(it) } else null
+    fun routeBranch(): String? = listOf(fromStation, toStation).firstNotNullOfOrNull { LineStations.branchOf(it) }
 
     /** Поездка начинается или кончается на километре, который есть на обеих ветках. */
-    fun needsBranchChoice(): Boolean = routeBranch() == null &&
-        (if (byStations) listOf(fromStation, toStation) else listOf(fromKm, toKm)).any { LineStations.needsBranch(it) }
+    fun needsBranchChoice(): Boolean = routeBranch() == null && listOf(fromStation, toStation).any { LineStations.needsBranch(it) }
 
     fun firstDeparture(): String? = stops.firstOrNull { it.departure.isNotBlank() }?.departure
 
@@ -452,7 +448,7 @@ data class RouteEntry(
         else -> "АЛСН, САУТ"
     }
 
-    private fun routeLabel(): String = if (byStations) "$fromStation - $toStation" else "$fromKm - $toKm"
+    private fun routeLabel(): String = "$fromStation - $toStation"
 
     /** Сводка для распечатки — слово в слово как ячейка AG1 маршрутного листа и только то, что
      *  есть в ней (счётчики, приказы и прочее сюда не входят). Строки, для которых ничего не
@@ -591,13 +587,9 @@ data class RouteEntry(
     /** Короткая строка для строки списка в RoutesActivity. */
     fun summary(): String {
         val ride = passengerTrips.firstOrNull()
-        if (ride != null && listOf(fromStation, toStation, fromKm, toKm).all { it.isBlank() })
+        if (ride != null && listOf(fromStation, toStation).all { it.isBlank() })
             return "пассажиром ${ride.from.ifBlank { "?" }} → ${passengerTrips.last().to.ifBlank { "?" }}"
-        val route = if (byStations) {
-            "${LineStations.label(fromStation).ifBlank { "?" }} → ${LineStations.label(toStation).ifBlank { "?" }}"
-        } else {
-            "${fromKm.ifBlank { "?" }} км → ${toKm.ifBlank { "?" }} км"
-        }
+        val route = "${LineStations.label(fromStation).ifBlank { "?" }} → ${LineStations.label(toStation).ifBlank { "?" }}"
         return route + when (isEven()) {
             true -> " (чёт)"
             false -> " (нечёт)"
@@ -741,6 +733,12 @@ object RoutesStore {
                 d.optString("trainNumber"), d.optString("weight"), d.optString("axles"), List(files?.length() ?: 0) { i -> files!!.getString(i) }
             )
         }
+    }
+
+    /** До версии 1.39 километры "откуда" и "куда" хранились отдельно от станций и вместо них. */
+    private fun place(o: JSONObject, side: String): String {
+        val station = o.optString("${side}Station")
+        return if (o.optBoolean("byStations", true)) station else o.optString("${side}Km").ifBlank { station }
     }
 
     private fun stopToJson(s: Stop): JSONObject = JSONObject().apply {
@@ -887,11 +885,8 @@ object RoutesStore {
         val restrictionsArray = JSONArray()
         for (r in e.speedRestrictions) restrictionsArray.put(JSONObject().put("place", r.place).put("speed", r.speed))
         put("speedRestrictions", restrictionsArray)
-        put("byStations", e.byStations)
         put("fromStation", e.fromStation)
         put("toStation", e.toStation)
-        put("fromKm", e.fromKm)
-        put("toKm", e.toKm)
         put("direction", if (e.direction == Direction.EVEN) "чётное" else "нечётное")
         val stopsArray = JSONArray()
         for (s in e.stops) stopsArray.put(stopToJson(s))
@@ -983,11 +978,8 @@ object RoutesStore {
                 val array = o.optJSONArray("speedRestrictions") ?: JSONArray()
                 List(array.length()) { array.getJSONObject(it).let { r -> SpeedRestriction(r.optString("place"), r.optString("speed")) } }
             },
-            byStations = o.optBoolean("byStations", true),
-            fromStation = o.optString("fromStation"),
-            toStation = o.optString("toStation"),
-            fromKm = o.optString("fromKm"),
-            toKm = o.optString("toKm"),
+            fromStation = place(o, "from"),
+            toStation = place(o, "to"),
             direction = if (o.optString("direction") == "нечётное") Direction.ODD else Direction.EVEN,
             stops = stops,
             kpZahod = o.optString("kpZahod"),

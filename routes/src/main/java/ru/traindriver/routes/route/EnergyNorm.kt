@@ -236,7 +236,7 @@ object EnergyNorm {
     private fun fillChangedParts(entry: RouteEntry, table: EnergyNormTable, withRegen: Boolean, parts: MutableList<Pair<String, Double>>): String? {
         if (entry.startKm() == entry.endKm()) return "«откуда» и «куда» совпадают"
         val stretches = entry.trainStretches() ?: return "проверьте станции изменения состава: они должны быть по ходу поезда, между «откуда» и «куда»"
-        val places = listOf(if (entry.byStations) entry.fromStation else entry.fromKm) + entry.trainChanges.map { it.place } + (if (entry.byStations) entry.toStation else entry.toKm)
+        val places = listOf(entry.fromStation) + entry.trainChanges.map { it.place } + entry.toStation
         val rtLabel = if (withRegen) "с РТ" else "без РТ"
         stretches.forEachIndexed { i, stretch ->
             val name = "${LineStations.label(places[i])} - ${LineStations.label(places[i + 1])}"

@@ -33,7 +33,7 @@ object RouteWorkbook {
     fun endsAtHome(e: RouteEntry): Boolean = e.atHome ?: arrivesHome(e)
 
     /** То же по одной станции прибытия, поезда или следования пассажиром. */
-    fun arrivesHome(e: RouteEntry): Boolean = (e.byStations && e.toStation == HOME) || e.passengerTrips.any { it.to == HOME }
+    fun arrivesHome(e: RouteEntry): Boolean = e.toStation == HOME || e.passengerTrips.any { it.to == HOME }
 
     /** Сколько листов для поездок в таблице; 0 — это не маршрутный лист. */
     fun tripSheets(template: XlsxTemplate): Int =
@@ -102,8 +102,8 @@ object RouteWorkbook {
         time("B6", e.kpVyhod); time("B7", e.kpZahod)
         time("B8", e.sdachaStart); time("C8", e.sdachaEnd)
         time("B9", e.sdachaFinal)
-        text("B10", if (e.byStations) e.fromStation else e.fromKm)
-        text("C10", if (e.byStations) e.toStation else e.toKm)
+        text("B10", e.fromStation)
+        text("C10", e.toStation)
         text("B11", e.safetyDeviceType); text("C11", e.safetyDeviceNumber)
         text("B12", e.cassetteNumber); text("C12", e.usavpNumber)
         text("C13", e.cardNumber)

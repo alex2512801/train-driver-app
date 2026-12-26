@@ -73,7 +73,7 @@ class EmmReportTest {
         val back = trip.copy(fromStation = "Шилка", toStation = "Карымская", maneuvers = emptyList(),
             stops = listOf(Stop("Шилка", "", "10:00"), Stop("Карымская", "14:00")), speedRestrictions = listOf(SpeedRestriction("6353", "60"), SpeedRestriction("Урульга", "50"), SpeedRestriction("6320", "60")))
         assertEquals(listOf("Шилка", "Зубарево (без остановки)", "Урульга (без остановки)", "Карымская"), section(back, "МАРШРУТ СЛЕДОВАНИЯ").cards.map { it.title })
-        val byKm = trip.copy(byStations = false, fromKm = "6250", toKm = "6310", stops = emptyList(), maneuvers = emptyList(), speedRestrictions = listOf(SpeedRestriction("6302", "60")))
+        val byKm = trip.copy(fromStation = "6250", toStation = "6310", stops = emptyList(), maneuvers = emptyList(), speedRestrictions = listOf(SpeedRestriction("6302", "60")))
         assertEquals("К какой станции — непонятно: выберите восток или юг в разделе 1", section(byKm, "МАРШРУТ СЛЕДОВАНИЯ").cards.single().title)
     }
 

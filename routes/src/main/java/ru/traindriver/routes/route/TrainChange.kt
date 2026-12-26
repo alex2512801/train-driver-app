@@ -71,10 +71,8 @@ fun RouteEntry.journeyWithChanges(): List<JourneyRow> {
     if (trainChanges.isEmpty()) return rows
     fun km(row: JourneyRow) = row.stop.place.takeIf { !LineStations.isEntrySignal(it) }?.let { LineStations.kmOf(it) }
     fun isAt(row: JourneyRow, place: String) = row.stop.place.trim() == place.trim() || km(row) != null && km(row) == LineStations.kmOf(place)
-    val start = if (byStations) fromStation else fromKm
-    val end = if (byStations) toStation else toKm
-    if (start.isNotBlank() && rows.firstOrNull { km(it) != null }?.let { isAt(it, start) } != true) rows.add(0, JourneyRow(Stop(start)))
-    if (end.isNotBlank() && rows.lastOrNull { km(it) != null }?.let { isAt(it, end) } != true) rows.add(JourneyRow(Stop(end)))
+    if (fromStation.isNotBlank() && rows.firstOrNull { km(it) != null }?.let { isAt(it, fromStation) } != true) rows.add(0, JourneyRow(Stop(fromStation)))
+    if (toStation.isNotBlank() && rows.lastOrNull { km(it) != null }?.let { isAt(it, toStation) } != true) rows.add(JourneyRow(Stop(toStation)))
     if (rows.isEmpty()) rows.add(JourneyRow(Stop()))
     val trains = compositions()
     rows[0] = JourneyRow(rows[0].stop, trains[0])

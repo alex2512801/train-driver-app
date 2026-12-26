@@ -10,7 +10,7 @@ class AtHomeTest {
     fun stationDecidesUntilMarkedByHand() {
         assertEquals(true, RouteWorkbook.endsAtHome(trip))
         assertEquals(false, RouteWorkbook.endsAtHome(trip.copy(atHome = false)))
-        val byKm = trip.copy(byStations = false, toKm = "6195")
+        val byKm = trip.copy(toStation = "6195")
         assertEquals(false, RouteWorkbook.endsAtHome(byKm))
         assertEquals(true, RouteWorkbook.endsAtHome(byKm.copy(atHome = true)))
         assertEquals(true, RouteWorkbook.endsAtHome(byKm.copy(passengerTrips = listOf(PassengerTrip(to = "Чита 1")))))
@@ -21,6 +21,6 @@ class AtHomeTest {
         fun read(e: RouteEntry) = RouteWorkbookReader.entry(RouteWorkbook.cells(e), 1, e.dateMillis).atHome
         assertEquals(null, read(trip))
         assertEquals(false, read(trip.copy(atHome = false)))
-        assertEquals(true, read(trip.copy(byStations = false, toKm = "6195", atHome = true)))
+        assertEquals(true, read(trip.copy(toStation = "6195", atHome = true)))
     }
 }

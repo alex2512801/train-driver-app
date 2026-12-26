@@ -52,8 +52,6 @@
             <LinearLayout android:id="@+id/rpSdachaEndRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
             <LinearLayout android:id="@+id/rpSdachaFinalRow" android:layout_width="match_parent" android:layout_height="wrap_content" />
             <TextView style="@style/RouteSectionLabel" android:text="НАПРАВЛЕНИЕ" android:layout_marginTop="10dp" />
-            <Button android:id="@+id/rpRouteTypeToggle" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:text="По станциям" android:layout_marginBottom="6dp" />
-            <LinearLayout android:id="@+id/rpStationsBlock" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Откуда" android:textColor="@color/text_label" android:textSize="13sp" />
                 <Button android:id="@+id/rpFromStationButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
@@ -61,14 +59,6 @@
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="0dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Куда" android:textColor="@color/text_label" android:textSize="13sp" />
                 <Button android:id="@+id/rpToStationButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
-            </LinearLayout>
-            </LinearLayout>
-            <LinearLayout android:id="@+id/rpKmBlock" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="От" android:textColor="@color/text_label" android:textSize="13sp" android:layout_marginEnd="4dp" />
-                <EditText android:id="@+id/rpFromKmInput" style="@style/RestrictionDigitBox" android:layout_width="70dp" android:textSize="15sp" android:inputType="number" android:maxLength="4" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="км  до" android:textColor="@color/text_label" android:textSize="13sp" android:layout_marginStart="8dp" android:layout_marginEnd="4dp" />
-                <EditText android:id="@+id/rpToKmInput" style="@style/RestrictionDigitBox" android:layout_width="70dp" android:textSize="15sp" android:inputType="number" android:maxLength="4" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="км" android:textColor="@color/text_label" android:textSize="13sp" android:layout_marginStart="4dp" />
             </LinearLayout>
 
             <TextView style="@style/RouteSectionLabel" android:text="ОКОНЧАНИЕ ПОЕЗДКИ" android:layout_marginTop="10dp" />

@@ -95,7 +95,7 @@ class RouteBrakesActivity : KeypadEntryActivity() {
         val info = findViewById<TextView>(R.id.rbTrainText)
         info.visibility = if (changed) View.VISIBLE else View.GONE
         if (!changed) return
-        val start = LineStations.label(if (entry.byStations) entry.fromStation else entry.fromKm).ifBlank { "Отправление" }
+        val start = LineStations.label(entry.fromStation).ifBlank { "Отправление" }
         val tabs = findViewById<LinearLayout>(R.id.rbTrainTabsRow)
         tabs.removeAllViews()
         (listOf(start) + entry.trainChanges.mapIndexed { i, change -> LineStations.label(change.place).ifBlank { "Изменение ${i + 1}" } }).forEachIndexed { i, name ->
