@@ -11,11 +11,14 @@ import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 /** Русская модель распознавания речи Vosk: бесплатная, работает в телефоне без интернета.
- *  Большая, поэтому не лежит в самом приложении, а скачивается один раз. */
+ *  Большая, поэтому кладётся не в каждую сборку: поставленная один раз остаётся в телефоне и после
+ *  обновлений. Если её нет ни в телефоне, ни в сборке, скачивается с сайта Vosk. */
 object VoiceModel {
     const val SIZE_MB = 45
     private const val NAME = "vosk-model-small-ru-0.22"
     private const val ADDRESS = "https://alphacephei.com/vosk/models/$NAME.zip"
+    /** Модель внутри приложения, если её положили в сборку. */
+    private const val BUILT_IN = "voice.zip"
     private const val SHA256 = "961d5ff98a17f4aa6de69864d0aa71fa5bac682301d2b5d17a3f24c5c99a46d4"
 
     private var loaded: Model? = null
@@ -24,6 +27,15 @@ object VoiceModel {
     private fun folder(context: Context) = File(context.noBackupFilesDir, NAME)
 
     fun isReady(context: Context) = folder(context).isDirectory
+
+    fun isBuiltIn(context: Context) = context.assets.list("").orEmpty().contains(BUILT_IN)
+
+    /** Ставит модель из самого приложения, если она в нём есть; вызывать не в главном потоке. */
+    @Synchronized
+    fun installBuiltIn(context: Context) {
+        if (isReady(context) || !isBuiltIn(context)) return
+        context.assets.open(BUILT_IN).use { install(context, it, 0, SHA256) { true } }
+    }
 
     /** Загружает в память; вызывать не в главном потоке. */
     @Synchronized
@@ -69,7 +81,7 @@ object VoiceModel {
                     shown = percent
                 }
             }
-            if (digest.digest().joinToString("") { "%02x".format(it) } != sha256) throw IOException("файл скачался с ошибкой")
+            if (digest.digest().joinToString("") { "%02x".format(it) } != sha256) throw IOException("файл повреждён")
             unpacked.deleteRecursively()
             unzip(zip, unpacked)
             val model = unpacked.listFiles()?.singleOrNull { it.isDirectory } ?: throw IOException("в файле нет модели")

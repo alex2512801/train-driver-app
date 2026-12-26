@@ -14,6 +14,9 @@ import org.vosk.Model
 import org.vosk.Recognizer
 import org.vosk.android.RecognitionListener
 import org.vosk.android.SpeechService
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import kotlin.concurrent.thread
 
 /** Диктовка без интернета и без сервисов Google (см. [VoiceModel]). Создавать вместе с экраном. */
@@ -47,13 +50,17 @@ class VoiceInput(private val activity: AppCompatActivity) {
     }
 
     private fun prepare() {
-        if (!VoiceModel.isReady(activity)) {
+        val ready = VoiceModel.isReady(activity)
+        if (!ready && !VoiceModel.isBuiltIn(activity)) {
             offerDownload()
             return
         }
-        val wait = AlertDialog.Builder(activity).setMessage("Включаю диктовку…").setCancelable(false).show()
+        val wait = AlertDialog.Builder(activity).setMessage(if (ready) "Включаю диктовку…" else "Готовлю словарь, это один раз…").setCancelable(false).show()
         val context = activity.applicationContext
-        inBackground({ VoiceModel.open(context) }) { result ->
+        inBackground({
+            VoiceModel.installBuiltIn(context)
+            VoiceModel.open(context)
+        }) { result ->
             wait.dismiss()
             // Пока словарь открывался, программу свернули: микрофон не включаем.
             if (!activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return@inBackground
@@ -83,7 +90,7 @@ class VoiceInput(private val activity: AppCompatActivity) {
         }) { result ->
             dialog.dismiss()
             if (cancelled) return@inBackground
-            result.onSuccess { prepare() }.onFailure { message("Словарь не скачался: ${it.message ?: it}. Проверьте интернет и повторите.") }
+            result.onSuccess { prepare() }.onFailure { message("Словарь не скачался: ${if (it is SocketException || it is SocketTimeoutException || it is UnknownHostException) "сайт со словарём не отвечает. Попробуйте другую сеть: мобильный интернет вместо Wi-Fi или наоборот" else it.message ?: "$it"}.") }
         }
     }
 

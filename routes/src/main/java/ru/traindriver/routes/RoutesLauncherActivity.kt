@@ -24,7 +24,10 @@ class RoutesLauncherActivity : AppCompatActivity() {
         hideSystemUi()
 
         val context = applicationContext
-        thread { runCatching { DocumentFiles.deleteUnused(context) } }
+        thread {
+            runCatching { DocumentFiles.deleteUnused(context) }
+            runCatching { VoiceModel.installBuiltIn(context) }
+        }
 
         findViewById<Button>(R.id.rlNewRouteButton).setOnClickListener { openNewRoute() }
         findViewById<Button>(R.id.rlRoutesButton).setOnClickListener {
