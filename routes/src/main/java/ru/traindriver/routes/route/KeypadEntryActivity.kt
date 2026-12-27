@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -20,7 +21,8 @@ import ru.traindriver.routes.voiceKind
 
 /**
  * Клавиатуры только свои: у числовых полей — цифровая панель, у текстовых — [LetterKeyboard], между
- * ними "АБВ" и "123". Телефонная не появляется никогда. Панель видна, только пока заполняют поле.
+ * ними "АБВ" и "123". Телефонная не появляется никогда. Панель видна, только пока заполняют поле,
+ * и убирается длинной клавишей внизу экрана; сама клавиша остаётся и открывает её снова.
  *
  * Общая логика "общая цифровая клавиатура на все поля сразу" для экранов-вкладок "Нового
  * маршрута" (RoutePriemkaActivity/RouteEnergyActivity/RouteJourneyActivity/
@@ -80,6 +82,9 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
     private val closeLetters = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = closePanel()
     }
+    private val panelKey by lazy { layoutInflater.inflate(R.layout.keypad_toggle, null) as Button }
+    /** Поле, которое заполняли последним: к нему клавиатура и вернётся. */
+    private var lastField: EditText? = null
     private val ownBackgrounds = java.util.IdentityHashMap<EditText, Drawable?>()
 
     private fun currentInputs(): List<InputSpec> = allSpecs.filter { it.isVisible() }
@@ -141,6 +146,10 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
         val wasShown = digits.visibility == View.VISIBLE || letters.visibility == View.VISIBLE
         digits.visibility = if (field == null || showLetters) View.GONE else View.VISIBLE
         letters.visibility = if (showLetters) View.VISIBLE else View.GONE
+        if (field != null) lastField = field
+        panelKey.text = if (field != null) "▼  Скрыть клавиатуру" else "▲  Показать клавиатуру"
+        // Пока клавиатуру ни разу не открывали или заполнять нечего, клавиша ни к чему.
+        panelKey.visibility = if (lastField != null && (field ?: fieldToFill()) != null) View.VISIBLE else View.GONE
         closeLetters.isEnabled = showLetters || (closeable && field != null)
         if (textField != null) {
             letters.suggest = if (textField in stationFields) LineStations::search else null
@@ -161,10 +170,42 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
         showPanel()
     }
 
+    private fun togglePanel() {
+        if (findViewById<View>(R.id.keypadPanel).visibility == View.VISIBLE || letters.visibility == View.VISIBLE) return closePanel()
+        panelClosed = false
+        if (active == null && focusedTextField() == null) fieldToFill()?.let { field ->
+            currentInputs().find { it.view === field }?.let { moveTo(it) } ?: field.requestFocus()
+        }
+        showPanel()
+    }
+
+    private fun fieldToFill(): EditText? =
+        lastField?.takeIf { it.isShown } ?: firstField(findViewById(android.R.id.content))
+
+    private fun firstField(view: View): EditText? = when {
+        view.visibility != View.VISIBLE -> null
+        view is EditText -> view.takeIf { it.isEnabled && it.isFocusable }
+        view is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { firstField(view.getChildAt(it)) }
+        else -> null
+    }
+
+    /** Клавиша стоит в нижнем ряду рядом с "ГОТОВО", чтобы не отнимать место; где там несколько кнопок — своей строкой. */
+    private fun addPanelKey(parent: ViewGroup) {
+        val row = parent.getChildAt(parent.childCount - 1) as LinearLayout
+        val margin = (6 * resources.displayMetrics.density).toInt()
+        val alone = row.childCount > 1
+        val size = if (alone) LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            else LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        size.setMargins(margin, margin, margin, margin)
+        if (alone) parent.addView(panelKey, parent.childCount - 1, size) else row.addView(panelKey, 0, size)
+        panelKey.setOnClickListener { togglePanel() }
+    }
+
     private fun bindButtons() {
         window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
         val digits = findViewById<View>(R.id.keypadPanel)
         (digits.parent as ViewGroup).let { it.addView(letters, it.indexOfChild(digits) + 1, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
+        addPanelKey(digits.parent as ViewGroup)
         onBackPressedDispatcher.addCallback(this, closeLetters)
         window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, focused ->
             if (focused != null && currentInputs().any { it.view === focused }) activate(focused as EditText) else deactivate()

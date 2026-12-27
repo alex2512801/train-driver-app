@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Длинная клавиша внизу экрана: убрать или открыть клавиатуру, см. KeypadEntryActivity. -->
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/keypadToggle"
+    style="@style/HeaderToggleButton"
+    android:layout_width="match_parent"
+    android:maxLines="1"
+    android:visibility="gone" />
