@@ -13,7 +13,6 @@
         <ImageView android:id="@+id/mrPhoto" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" android:maxHeight="220dp" android:contentDescription="Фото дисплея" />
         <TextView android:id="@+id/mrText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:fontFamily="monospace" android:textColor="?android:attr/textColorPrimary" android:textSize="17sp" />
         <TextView android:id="@+id/mrWarning" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/warning" android:textSize="15sp" />
-        <Button android:id="@+id/mrPrinyato" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginTop="10dp" />
-        <Button android:id="@+id/mrSdano" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginTop="6dp" />
+        <Button android:id="@+id/mrSdano" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginTop="10dp" />
     </LinearLayout>
 </ScrollView>

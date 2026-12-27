@@ -26,7 +26,7 @@ class MeterCamera(private val activity: AppCompatActivity, private val onRead: (
     private fun photo() = DocumentFiles.file(activity, PHOTO)
 
     fun start() {
-        AlertDialog.Builder(activity).setTitle("Показания с фото")
+        AlertDialog.Builder(activity).setTitle("Показания при сдаче")
             .setItems(arrayOf("Снять дисплей", "Выбрать готовое фото")) { _, which ->
                 photo().parentFile?.mkdirs()
                 photo().delete()

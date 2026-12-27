@@ -43,7 +43,7 @@
             android:orientation="vertical"
             android:padding="12dp">
 
-            <Button android:id="@+id/reePhotoButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="6dp" android:text="📷  Показания с фото" />
+            <Button android:id="@+id/reePhotoButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="6dp" android:text="📷  Сдано — с фото дисплея" />
             <TextView style="@style/RouteSectionLabel" android:text="ТЯГА" />
             <Button android:id="@+id/reeTractionOkButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="6dp" android:text="Счётчики исправны" />
             <LinearLayout android:id="@+id/reeTractionContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />

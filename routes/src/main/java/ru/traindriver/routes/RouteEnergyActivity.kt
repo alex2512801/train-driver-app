@@ -83,24 +83,22 @@ class RouteEnergyActivity : KeypadEntryActivity() {
             visibility = if (warnings.isEmpty()) View.GONE else View.VISIBLE
         }
         val dialog = AlertDialog.Builder(this).setTitle("Сверьте с фото").setView(view).setNegativeButton("Отмена", null).create()
-        for ((id, name, field) in listOf<Triple<Int, String, (MeterRow) -> EditText>>(Triple(R.id.mrPrinyato, "Принято") { it.prinyato }, Triple(R.id.mrSdano, "Сдано") { it.sdano })) {
-            view.findViewById<Button>(id).apply {
-                val filled = rows.any { field(it).text.isNotEmpty() }
-                text = "Записать в «$name»" + if (filled) " (заменить)" else ""
-                setOnClickListener {
-                    write(readings, field)
-                    dialog.dismiss()
-                }
+        view.findViewById<Button>(R.id.mrSdano).apply {
+            text = "Записать в «Сдано»" + if (rows.any { it.sdano.text.isNotEmpty() }) " (заменить)" else ""
+            setOnClickListener {
+                writeSdano(readings)
+                dialog.dismiss()
             }
         }
         dialog.show()
     }
 
-    private fun write(readings: MeterScreen.Readings, field: (MeterRow) -> EditText) {
+    /** Дисплей снимают только при сдаче: принятое списывают у предыдущей бригады. */
+    private fun writeSdano(readings: MeterScreen.Readings) {
         currentFocus?.clearFocus()
         for ((traction, values) in listOf(true to readings.traction, false to readings.regen)) {
             while (rows.count { it.traction == traction } < values.size) addRow(traction, EnergyMeter())
-            rows.filter { it.traction == traction }.zip(values).forEach { (row, value) -> if (value != null) field(row).setText(value) }
+            rows.filter { it.traction == traction }.zip(values).forEach { (row, value) -> if (value != null) row.sdano.setText(value) }
         }
         bindMeters()
         rows.forEach { refreshNote(it) }
