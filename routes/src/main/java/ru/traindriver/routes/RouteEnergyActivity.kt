@@ -1,10 +1,12 @@
 package ru.traindriver.routes
 
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -14,6 +16,7 @@ import ru.traindriver.routes.route.EnergyMeter
 import ru.traindriver.routes.route.EnergyNorm
 import ru.traindriver.routes.route.EnergyNormTable
 import ru.traindriver.routes.route.KeypadEntryActivity
+import ru.traindriver.routes.route.MeterScreen
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.RoutesStore
@@ -33,6 +36,7 @@ class RouteEnergyActivity : KeypadEntryActivity() {
     private var tractionOk = true
     private var regenOk = true
     private var hundredths = true
+    private val camera = MeterCamera(this, ::showReadings)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,6 +49,7 @@ class RouteEnergyActivity : KeypadEntryActivity() {
 
         draft.tractionMeters.forEach { addRow(traction = true, saved = it) }
         draft.regenMeters.forEach { addRow(traction = false, saved = it) }
+        findViewById<Button>(R.id.reePhotoButton).setOnClickListener { camera.start() }
         findViewById<Button>(R.id.reeAddTractionButton).setOnClickListener { addMeter(traction = true) }
         findViewById<Button>(R.id.reeAddRegenButton).setOnClickListener { addMeter(traction = false) }
         findViewById<Button>(R.id.reeTractionOkButton).setOnClickListener { tractionOk = !tractionOk; refreshAll() }
@@ -61,6 +66,44 @@ class RouteEnergyActivity : KeypadEntryActivity() {
         val row = addRow(traction, EnergyMeter())
         bindMeters()
         row.prinyato.requestFocus()
+    }
+
+    /** Прочитанное с фото показывается рядом с самим снимком: записывается только после проверки глазами. */
+    private fun showReadings(readings: MeterScreen.Readings, photo: Bitmap) {
+        val view = LayoutInflater.from(this).inflate(R.layout.dialog_meter_readings, null)
+        view.findViewById<ImageView>(R.id.mrPhoto).setImageBitmap(photo)
+        fun lines(title: String, values: List<String?>) = title + values.mapIndexed { i, value -> "\n  N${i + 1}: ${value ?: "не прочиталось"}" }.joinToString("")
+        view.findViewById<TextView>(R.id.mrText).text = lines("Расход (тяга)", readings.traction) + "\n" + lines("Рекуперация", readings.regen)
+        val warnings = listOfNotNull(
+            readings.locoNumber?.takeIf { draft.locoNumber.isNotBlank() && it != draft.locoNumber }?.let { "На дисплее электровоз $it, а в маршруте ${draft.locoNumber}." },
+            if (readings.isFull) null else "Что не прочиталось, впишите сами или снимите ещё раз."
+        )
+        view.findViewById<TextView>(R.id.mrWarning).apply {
+            text = warnings.joinToString("\n")
+            visibility = if (warnings.isEmpty()) View.GONE else View.VISIBLE
+        }
+        val dialog = AlertDialog.Builder(this).setTitle("Сверьте с фото").setView(view).setNegativeButton("Отмена", null).create()
+        for ((id, name, field) in listOf<Triple<Int, String, (MeterRow) -> EditText>>(Triple(R.id.mrPrinyato, "Принято") { it.prinyato }, Triple(R.id.mrSdano, "Сдано") { it.sdano })) {
+            view.findViewById<Button>(id).apply {
+                val filled = rows.any { field(it).text.isNotEmpty() }
+                text = "Записать в «$name»" + if (filled) " (заменить)" else ""
+                setOnClickListener {
+                    write(readings, field)
+                    dialog.dismiss()
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun write(readings: MeterScreen.Readings, field: (MeterRow) -> EditText) {
+        currentFocus?.clearFocus()
+        for ((traction, values) in listOf(true to readings.traction, false to readings.regen)) {
+            while (rows.count { it.traction == traction } < values.size) addRow(traction, EnergyMeter())
+            rows.filter { it.traction == traction }.zip(values).forEach { (row, value) -> if (value != null) field(row).setText(value) }
+        }
+        bindMeters()
+        rows.forEach { refreshNote(it) }
     }
 
     /** Порядок стрелок: при приёмке списывают все "принято" (тяга, рекуперация), при сдаче — все "сдано". */

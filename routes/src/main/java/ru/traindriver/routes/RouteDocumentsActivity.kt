@@ -92,12 +92,15 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
     private var photo: String? = null
     /** Когда открыли CamScanner; 0 — скана оттуда не ждём. */
     private var scannerOpened = 0L
+    /** После запуска CamScanner этот экран действительно уходил с глаз. */
+    private var wentAway = false
+    private var scanDialog: AlertDialog? = null
 
     private val camera = registerForActivityResult(ActivityResultContracts.TakePicture()) { photoTaken() }
     private val picker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         takeTarget()?.let { if (uris.isNotEmpty()) addFiles(it, uris) }
     }
-    private val photoAccess = registerForActivityResult(ActivityResultContracts.RequestPermission()) { startScanner() }
+    private val photoAccess = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { startScanner() }
     private val scanner = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         val pages = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages.orEmpty().map { it.imageUri }
         takeTarget()?.let { if (pages.isNotEmpty()) addFiles(it, pages) }
@@ -117,6 +120,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         rowsChanged()
         photo = savedInstanceState?.getString(KEY_PHOTO)
         scannerOpened = savedInstanceState?.getLong(KEY_SCANNER) ?: 0
+        wentAway = true
         savedInstanceState?.getIntArray(KEY_TARGET)?.let { (kind, index) -> target = rows.filter { it.kind.ordinal == kind }.getOrNull(index) }
 
         val note = findViewById<EditText>(R.id.rdNoteInput).apply { setText(draft.dokDecoding) }
@@ -286,15 +290,21 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
             return
         }
         target = row
-        val asked = getPreferences(MODE_PRIVATE)
-        if (ScannerGallery.isAllowed(this) || asked.getBoolean(KEY_ASKED, false)) return startScanner()
-        AlertDialog.Builder(this)
-            .setMessage("Чтобы снимок из CamScanner сам появлялся в документе, разрешите доступ ко всем фото. Программа берёт только новые снимки CamScanner.")
-            .setPositiveButton("Дальше") { _, _ ->
-                asked.edit().putBoolean(KEY_ASKED, true).apply()
-                photoAccess.launch(ScannerGallery.PERMISSION)
+        val allowed = ScannerGallery.isAllowed(this)
+        val intro = getPreferences(MODE_PRIVATE)
+        if (allowed && intro.getBoolean(KEY_SCANNER_INTRO, false)) return startScanner()
+        AlertDialog.Builder(this).setTitle("Как вернуть скан сюда")
+            .setMessage(
+                "CamScanner сам скан не отдаёт, его надо передать. Любым способом:\n\n" +
+                    "1. В CamScanner у готового скана нажмите «Поделиться», выберите JPG или PDF, а в списке программ — «Маршруты».\n\n" +
+                    "2. Или сохраните скан в галерею и вернитесь сюда — он приложится сам." +
+                    if (allowed) "" else " Для этого разрешите доступ ко всем фото, не к выбранным."
+            )
+            .setPositiveButton("Открыть CamScanner") { _, _ ->
+                intro.edit().putBoolean(KEY_SCANNER_INTRO, true).apply()
+                if (allowed) startScanner() else photoAccess.launch(ScannerGallery.PERMISSIONS)
             }
-            .setNegativeButton("Без этого") { _, _ -> startScanner() }
+            .setNegativeButton("Отмена") { _, _ -> target = null }
             .setOnCancelListener { target = null }
             .show()
     }
@@ -302,27 +312,59 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
     private fun startScanner() {
         val intent = packageManager.getLaunchIntentForPackage(ScannerGallery.PACKAGE) ?: return
         scannerOpened = System.currentTimeMillis()
+        wentAway = false
         startActivity(intent)
-        Toast.makeText(this, if (ScannerGallery.isAllowed(this)) "Сохраните скан в галерею и вернитесь сюда" else "Готовый скан: «Поделиться» → «Маршруты»", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "Готовый скан: «Поделиться» → «Маршруты»" + if (ScannerGallery.isAllowed(this)) " или сохраните в галерею" else "", Toast.LENGTH_LONG).show()
     }
 
-    /** Вернулись из CamScanner: забрать снятое. Галерея узнаёт о снимке не сразу, поэтому две попытки. */
+    override fun onStop() {
+        super.onStop()
+        wentAway = true
+    }
+
+    /** Вернулись из CamScanner: забрать снятое. Галерея узнаёт о снимке не сразу, поэтому две попытки.
+     *  Сразу после его запуска экран может ещё раз получить onResume — тогда искать рано. */
     private fun takeScans(lastTry: Boolean = false) {
         val row = target ?: return
         val opened = scannerOpened
-        if (opened == 0L || !ScannerGallery.isAllowed(this)) return
+        if (opened == 0L || !wentAway) return
+        if (!ScannerGallery.isAllowed(this)) return scanNotFound(row)
         thread {
-            val scans = runCatching { ScannerGallery.since(applicationContext, opened) }.getOrDefault(emptyList())
+            val found = runCatching { ScannerGallery.since(applicationContext, opened) }.getOrNull()
             runOnUiThread {
                 if (isDestroyed || scannerOpened != opened || target !== row) return@runOnUiThread
-                if (scans.isNotEmpty()) {
-                    scannerOpened = 0
-                    target = null
-                    addFiles(row, scans)
-                } else if (!lastTry) row.root.postDelayed({ takeScans(lastTry = true) }, GALLERY_DELAY_MS)
-                else Toast.makeText(this, "Нового скана в галерее нет. Можно передать его через «Поделиться» → «Маршруты»", Toast.LENGTH_LONG).show()
+                when {
+                    found != null && found.uris.isNotEmpty() -> {
+                        scannerOpened = 0
+                        target = null
+                        if (found.sure) addFiles(row, found.uris) else askNewPhotos(row, found.uris)
+                    }
+                    lastTry -> scanNotFound(row)
+                    else -> row.root.postDelayed({ takeScans(lastTry = true) }, GALLERY_DELAY_MS)
+                }
             }
         }
+    }
+
+    private fun askNewPhotos(row: Row, uris: List<Uri>) {
+        AlertDialog.Builder(this).setMessage("Пока вы были в CamScanner, в галерее появилось новых снимков: ${uris.size}. Приложить к документу «${title(row)}»?")
+            .setPositiveButton("Приложить") { _, _ -> addFiles(row, uris) }
+            .setNegativeButton("Нет", null)
+            .show()
+    }
+
+    /** Скан остался в CamScanner. Документ по-прежнему его ждёт: "Поделиться" придёт прямо сюда. */
+    private fun scanNotFound(row: Row) {
+        if (scanDialog?.isShowing == true) return
+        scanDialog = AlertDialog.Builder(this).setTitle("Скан сюда не попал")
+            .setMessage("Он остался в CamScanner. Откройте его там, нажмите «Поделиться», выберите JPG или PDF и в списке программ — «Маршруты».\n\nПроще — «Сканировать здесь»: лист обрежется так же, а передавать ничего не нужно.")
+            .setPositiveButton("Сканировать здесь") { _, _ -> scanHere(row) }
+            .setNeutralButton("В CamScanner") { _, _ -> startScanner() }
+            .setNegativeButton("Закрыть") { _, _ ->
+                target = null
+                scannerOpened = 0
+            }
+            .show()
     }
 
     override fun onResume() {
@@ -331,6 +373,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         // Без снимков из "Поделиться" строку не трогать: её ещё ждут камера или выбор файла.
         if (names.isEmpty()) return takeScans()
         scannerOpened = 0
+        scanDialog?.dismiss()
         val row = takeTarget() ?: return askDocument(names)
         attach(row, names)
         Toast.makeText(this, "Приложено: ${title(row)}", Toast.LENGTH_SHORT).show()
@@ -514,7 +557,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         private const val TOO_MANY = "Лишние файлы не добавлены: в документ можно вложить не больше ${DocumentFiles.MAX_COUNT}."
         private const val KEY_PHOTO = "photo"
         private const val KEY_SCANNER = "scanner"
-        private const val KEY_ASKED = "photo_access_asked"
+        private const val KEY_SCANNER_INTRO = "scanner_intro"
         private const val GALLERY_DELAY_MS = 1_500L
         private const val KEY_TARGET = "target"
         private const val THUMBNAIL_DP = 60

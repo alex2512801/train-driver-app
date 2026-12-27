@@ -97,6 +97,9 @@ object DocumentFiles {
     fun thumbnail(context: Context, name: String, side: Int): Bitmap? =
         file(context, name).let { runCatching { turned(it, decode(it, side * 2)) }.getOrNull() }
 
+    /** Снимок не длиннее примерно [maxSide], повёрнутый как надо; null — не открылся. */
+    fun upright(file: File, maxSide: Int): Bitmap? = turned(file, decode(file, maxSide))
+
     private fun decode(file: File, maxSide: Int): Bitmap? {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, options)

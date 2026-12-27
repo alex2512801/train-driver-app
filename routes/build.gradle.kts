@@ -11,8 +11,8 @@ android {
         applicationId = "ru.traindriver.routes"
         minSdk = 26
         targetSdk = 34
-        versionCode = 54
-        versionName = "1.44"
+        versionCode = 55
+        versionName = "1.45"
         // Библиотека распознавания речи — только под настоящие телефоны, без эмуляторов.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -42,6 +42,9 @@ android {
         }
     }
 
+    // Библиотеки в APK сжаты: его скачивают в чате с телефона, важнее размер файла.
+    packaging { jniLibs.useLegacyPackaging = true }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -60,6 +63,8 @@ dependencies {
     implementation("com.alphacephei:vosk-android:0.3.75")
     // Сканер документов с обрезкой по краям; сам сканер скачивает Google Play.
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
+    // Показания счётчиков с фотографии; модель внутри APK, интернет не нужен, см. MeterCamera.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
     testImplementation("junit:junit:4.13.2")
     // В юнит-тестах android.jar даёт только заглушки org.json — нужна настоящая реализация.
     testImplementation("org.json:json:20240303")
