@@ -1,6 +1,7 @@
 package ru.traindriver.routes
 
 import android.os.Bundle
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
@@ -8,6 +9,7 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.LineStations
@@ -17,7 +19,7 @@ import ru.traindriver.routes.route.Stop
 import ru.traindriver.routes.route.WorkTime
 
 /**
- * Раздел 4 "Информация о следовании" — см. doc-комментарий в activity_route_journey.xml и в
+ * Раздел 5 "Информация о следовании" — см. doc-комментарий в activity_route_journey.xml и в
  * RouteEntry.kt. Только список остановок (их число меняется, поэтому клавиатура
  * переподключается заново через [rebindKeypad] при каждом добавлении/удалении строки) — сам
  * маршрут и завершение поездки машинист попросил перенести на вкладку "Приёмка".
@@ -37,14 +39,15 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         val offRouteArrival: TimeField,
         val offRouteDeparture: TimeField,
         val printOffRoute: CheckBox,
-        var sideTrack: Boolean
+        var sideTrack: Boolean,
+        var comment: String
     ) {
         fun stop() = Stop(
             place = place.text.toString().trim(), arrival = arrival.value, departure = departure.value,
             warning = warning.text.toString(),
             sideTrack = sideTrack, note = note.text.toString().trim(),
             offRouteArrival = offRouteArrival.value, offRouteDeparture = offRouteDeparture.value,
-            printOffRoute = printOffRoute.isChecked
+            printOffRoute = printOffRoute.isChecked, comment = comment
         )
     }
 
@@ -91,7 +94,7 @@ class RouteJourneyActivity : KeypadEntryActivity() {
             TimeField(root, R.id.stopOffArrivalHour, R.id.stopOffArrivalMinute).apply { value = saved.offRouteArrival },
             TimeField(root, R.id.stopOffDepartureHour, R.id.stopOffDepartureMinute).apply { value = saved.offRouteDeparture },
             root.findViewById<CheckBox>(R.id.stopPrintOffRoute).apply { isChecked = saved.printOffRoute },
-            saved.sideTrack
+            saved.sideTrack, saved.comment
         )
         val offRouteButton = root.findViewById<Button>(R.id.stopOffRouteButton)
         fun showOffRoute(show: Boolean) {
@@ -103,6 +106,20 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         offRouteButton.setOnClickListener {
             showOffRoute(true)
             rebindKeypad()
+        }
+        val commentButton = root.findViewById<Button>(R.id.stopCommentButton)
+        val commentText = root.findViewById<TextView>(R.id.stopComment)
+        fun showComment() {
+            commentText.text = row.comment
+            commentText.visibility = if (row.comment.isEmpty()) View.GONE else View.VISIBLE
+            commentButton.visibility = if (row.comment.isEmpty()) View.VISIBLE else View.GONE
+        }
+        showComment()
+        for (view in listOf(commentButton, commentText)) view.setOnClickListener {
+            editComment(row) {
+                row.comment = it
+                showComment()
+            }
         }
         place.doAfterTextChanged { refreshStations() }
         root.findViewById<Button>(R.id.stopStationButton).setOnClickListener {
@@ -139,6 +156,31 @@ class RouteJourneyActivity : KeypadEntryActivity() {
             refreshStations()
         }
         stopRows.add(row)
+    }
+
+    /** Окно с комментарием: печатают на своей клавиатуре или диктуют. Стёрли весь текст — комментария нет. */
+    private fun editComment(row: StopRow, onDone: (String) -> Unit) {
+        val margin = (16 * resources.displayMetrics.density).toInt()
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            hint = "Напишите или нажмите 🎤 и продиктуйте"
+            minLines = 2
+            maxLines = 5
+            setText(row.comment)
+            setSelection(text.length)
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(margin, 0, margin, 0) })
+        }
+        val place = row.place.text.toString().trim()
+        val dialog = AlertDialog.Builder(this).setTitle("Комментарий" + if (place.isEmpty()) "" else ": ${LineStations.label(place)}").setView(content)
+            .setPositiveButton("Готово") { _, _ -> onDone(input.text.toString().trim()) }
+            .setNegativeButton("Отмена", null)
+            .create()
+        // Нажали мимо окна — продиктованное не пропадает.
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.showWithLetters(content, input) {}
     }
 
     /** Простой считается сам — отправление минус прибытие. */

@@ -124,7 +124,10 @@
         android:layout_marginTop="4dp" />
 
     <!-- Фактическое время; в распечатку идёт, только если стоит галочка. -->
-    <Button android:id="@+id/stopOffRouteButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:layout_marginTop="4dp" android:text="+ Вне маршрута" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
+        <Button android:id="@+id/stopOffRouteButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:layout_marginEnd="6dp" android:text="+ Вне маршрута" />
+        <Button android:id="@+id/stopCommentButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:text="+ Комментарий" />
+    </LinearLayout>
     <LinearLayout
         android:id="@+id/stopOffRouteRow"
         android:layout_width="match_parent"
@@ -153,6 +156,19 @@
         android:textColor="@color/text_main"
         android:textSize="15sp"
         android:buttonTint="@color/accent"
+        android:visibility="gone" />
+    <!-- Записанный комментарий; нажатие открывает его для правки. -->
+    <TextView
+        android:id="@+id/stopComment"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_header_toggle"
+        android:layout_marginTop="6dp"
+        android:padding="8dp"
+        android:minHeight="44dp"
+        android:gravity="center_vertical"
+        android:textColor="@color/text_main"
+        android:textSize="15sp"
         android:visibility="gone" />
 
 </LinearLayout>

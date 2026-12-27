@@ -121,7 +121,7 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
         val days = found.routes.values.map { it.dateMillis }
         val format = MoscowTime.format("dd.MM.yyyy")
         val text = mutableListOf("Найдено маршрутов: ${found.routes.size}, с ${format.format(days.min())} по ${format.format(days.max())}.")
-        if (replaced.isNotEmpty()) text.add("Уже есть в программе (те же дата и явка): ${replaced.size}. Если заменить, в них останется только то, что записано в таблице, и документы со снимками.")
+        if (replaced.isNotEmpty()) text.add("Уже есть в программе (те же дата и явка): ${replaced.size}. Если заменить, в них останется только то, что записано в таблице, документы со снимками и комментарии к остановкам.")
         if (halves.isNotEmpty()) text.add("Переходные, которые в программе уже есть целиком: ${halves.size}. Они не изменятся.")
         if (problems.isNotEmpty()) text.add(problems)
         if (added.isEmpty() && replaced.isEmpty()) {
