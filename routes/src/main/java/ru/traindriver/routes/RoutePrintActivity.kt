@@ -62,12 +62,8 @@ class RoutePrintActivity : KeypadEntryActivity() {
         }
         for (input in listOf(nameInput, badgeInput, columnInput)) input.addTextChangedListener(watcher)
 
-        findViewById<Button>(R.id.printCopyButton).setOnClickListener {
-            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            clipboard.setPrimaryClip(ClipData.newPlainText("Маршрутный лист", fullText()))
-            Toast.makeText(this, "Скопировано", Toast.LENGTH_SHORT).show()
-        }
-        findViewById<Button>(R.id.printPaperButton).setOnClickListener { printToPaper() }
+        bindDocument("Штамп в ленту", R.id.printHeaderText, R.id.printStampCopyButton, R.id.printStampPaperButton)
+        bindDocument("Следование поезда", R.id.printStopsText, R.id.printStopsCopyButton, R.id.printStopsPaperButton)
         findViewById<Button>(R.id.printDoneButton).setOnClickListener { finish() }
         saveDriver = {
             DriverSettings.save(this, nameInput.text.toString(), badgeInput.text.toString(), columnInput.text.toString())
@@ -79,22 +75,33 @@ class RoutePrintActivity : KeypadEntryActivity() {
         saveDriver?.invoke()
     }
 
-    private fun fullText(): String =
-        findViewById<TextView>(R.id.printHeaderText).text.toString() +
-            "\n\n" + findViewById<TextView>(R.id.printStopsText).text.toString()
+    /** Штамп и следование копируются и печатаются каждый сам по себе. */
+    private fun bindDocument(name: String, textId: Int, copyId: Int, paperId: Int) {
+        fun withText(action: (String) -> Unit) {
+            val text = findViewById<TextView>(textId).text.toString()
+            if (text.isBlank()) Toast.makeText(this, "$name: пока ничего не заполнено", Toast.LENGTH_SHORT).show() else action(text)
+        }
+        findViewById<Button>(copyId).setOnClickListener {
+            withText { text ->
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText(name, text))
+                Toast.makeText(this, "Скопировано: ${name.lowercase()}", Toast.LENGTH_SHORT).show()
+            }
+        }
+        findViewById<Button>(paperId).setOnClickListener { withText { printToPaper(name, it) } }
+    }
 
     /** Системное окно печати Android: принтер или «Сохранить как PDF». */
-    private fun printToPaper() {
+    private fun printToPaper(name: String, text: String) {
         val web = WebView(this)
         printWebView = web
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String?) {
                 val manager = getSystemService(Context.PRINT_SERVICE) as PrintManager
-                val name = "Маршрутный лист"
                 manager.print(name, view.createPrintDocumentAdapter(name), PrintAttributes.Builder().build())
             }
         }
-        val html = "<pre style=\"white-space:pre-wrap;font-size:12pt\">${TextUtils.htmlEncode(fullText())}</pre>"
+        val html = "<pre style=\"white-space:pre-wrap;font-size:12pt\">${TextUtils.htmlEncode(text)}</pre>"
         web.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
     }
 }
