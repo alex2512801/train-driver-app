@@ -481,16 +481,20 @@ data class RouteEntry(
             lines.add("Справку об обеспечении поезда №${passed.trainNumber} тормозами с фактическим")
             lines.add("нажатием ${trimPrintNum(passed.brakeShoeTotals().totalForce)} передал ${receiverLabel()}")
         }
-        trains.forEachIndexed { i, train ->
-            val plain = train.brakeCalc(mountain = false)
-            val mountain = train.brakeCalc(mountain = true)
-            if (plain != null && mountain != null) lines.add("Расчет ТБ " + (if (i == 0) "" else "после изменения, ${changePlace(i)}: ") + "$plain; $mountain")
-        }
+        trains[0].brakeShoeCalc()?.let { lines.add("Расчет ТБ $it") }
+        lines.addAll(brakeCalcAfterChanges())
         val tests = brakeTests.filter { it.km.isNotBlank() }
         if (tests.isNotEmpty()) lines.add("П/торм. " + tests.joinToString(", ") { "${it.km} км ${it.pk} пк V=${it.speed}" } + ";")
         if (assistantDriver.isNotBlank()) lines.add("ТЧПМ $assistantDriver" + (part(assistantBadge, "  таб. №$assistantBadge") ?: ""))
         lines.add("ТЧМ $driverName; таб. №$driverBadge; колонна №$driverColumn; подпись _______")
         return lines.joinToString("\n")
+    }
+
+    private fun brakeShoeCalc(): String? = brakeCalc(mountain = false)?.let { "$it; ${brakeCalc(mountain = true)}" }
+
+    /** Состав в пути менялся — на каждый новый поезд помощник пишет свой расчёт. */
+    fun brakeCalcAfterChanges(): List<String> = compositions().mapIndexedNotNull { i, train ->
+        if (i == 0) null else train.brakeShoeCalc()?.let { "Расчет ТБ после изменения, ${changePlace(i)}: $it" }
     }
 
     private fun trainData(): String = listOfNotNull(

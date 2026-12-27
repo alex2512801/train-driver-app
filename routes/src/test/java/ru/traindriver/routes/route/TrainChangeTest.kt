@@ -129,4 +129,20 @@ class TrainChangeTest {
         assertTrue(fixed, "IF(\$CT\$1=\"\",\$E\$4,\$CT\$1)&amp;\" тормозами \"&amp;IF(\$CU\$1=\"\",\$U\$31,\$CU\$1)&amp;\" передал" in fixed)
         assertEquals(fixed, StampRepair.repair(fixed))
     }
+
+    @Test
+    fun everyTrainHasItsBrakeCalc() {
+        val calc = "Расчет ТБ после изменения, ст. Дарасун: 4800 Х 0,3 ÷ 100 = 15; 4800 Х 0,6 ÷ 100 = 29"
+        assertEquals(listOf(calc), trip.brakeCalcAfterChanges())
+        assertEquals(CellValue.Text(calc), RouteWorkbook.cells(trip)["CV1"])
+        assertEquals(CellValue.Empty, RouteWorkbook.cells(whole)["CV1"])
+        val sheet = "<row r=\"1\" ht=\"15.75\"><c r=\"AG1\"><f>\$U\$12&amp;\"\"&amp;CHAR(13)&amp;CHAR(10)&amp;\"П/торм.\"</f></c></row>"
+        val fixed = StampRepair.repair(sheet)
+        assertTrue(fixed, "\$U\$12&amp;IF(\$CV\$1=\"\",\"\",CHAR(13)&amp;CHAR(10)&amp;\$CV\$1)&amp;\"\"&amp;CHAR(13)" in fixed)
+        assertEquals(fixed, StampRepair.repair(fixed))
+        val high = StampRepair.fit(fixed, CellValue.Text(calc))
+        assertTrue(high, "ht=\"18.25\"" in high && "customHeight=\"1\"" in high)
+        assertEquals(high, StampRepair.fit(high, CellValue.Text(calc)))
+        assertEquals(fixed, StampRepair.fit(fixed, CellValue.Empty))
+    }
 }

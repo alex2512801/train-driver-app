@@ -214,7 +214,7 @@ class XlsxTemplate(private val file: File) {
             else -> xml.replaceFirst("</workbook>", "<calcPr fullCalcOnLoad=\"1\"/></workbook>")
         }
 
-        private fun tripSheet(xml: String, changes: Map<String, CellValue>) = NormRepair.repair(fillSheet(StampRepair.repair(StripRepair.repair(xml)), changes))
+        private fun tripSheet(xml: String, changes: Map<String, CellValue>) = NormRepair.repair(StampRepair.fit(fillSheet(StampRepair.repair(StripRepair.repair(xml)), changes), changes[StampRepair.BRAKE_CALC]))
 
         internal fun fillSheet(xml: String, changes: Map<String, CellValue>): String {
             val models = changes.values.mapNotNull { (it as? CellValue.Styled)?.model }.toSet()

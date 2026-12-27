@@ -24,7 +24,7 @@ object RouteWorkbook {
     internal const val CHANGE_FORCE_TITLE = "W25"
     /** У поезда нет номера, а таблица видит изменение состава только по номеру. */
     internal const val NO_NUMBER = "—"
-    internal val PASSED_CELLS = listOf(StampRepair.TRAIN, StampRepair.FORCE)
+    internal val STAMP_CELLS = listOf(StampRepair.TRAIN, StampRepair.FORCE, StampRepair.BRAKE_CALC)
     const val HOME = "Чита 1"
 
     fun assistant(e: RouteEntry): String =
@@ -67,7 +67,7 @@ object RouteWorkbook {
             is CellValue.Styled -> plain(value.value)
             CellValue.Empty -> ""
         }
-        val text = cells(e, finished).filterNot { (cell, value) -> (cell in CHANGE_FORCE_CELLS || cell in PASSED_CELLS || cell.startsWith(StripRepair.MARK_COLUMN)) && plain(value).isEmpty() }
+        val text = cells(e, finished).filterNot { (cell, value) -> (cell in CHANGE_FORCE_CELLS || cell in STAMP_CELLS || cell.startsWith(StripRepair.MARK_COLUMN)) && plain(value).isEmpty() }
             .entries.joinToString("\n") { (cell, value) -> "$cell=${plain(value)}" }
         return "${e.id}:" + MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).take(8).joinToString("") { "%02x".format(it) }
     }
@@ -211,6 +211,7 @@ object RouteWorkbook {
         }
 
         if (e.trainChanges.isNotEmpty()) {
+            e.brakeCalcAfterChanges().takeIf { it.isNotEmpty() }?.let { put(StampRepair.BRAKE_CALC, CellValue.Text(it.joinToString("\n"))) }
             fun framed(cell: String, value: CellValue) = put(cell, CellValue.Styled(value, "U24"))
             framed(CHANGE_FORCE_TITLE, CellValue.Text("Изменение")); framed("X25", CellValue.Text("Потребн.")); framed("Y25", CellValue.Text("Фактич."))
             fill(e.compositions().drop(1).zip(e.trainChanges), CHANGE_FORCES.count() - 1, { (train, change) ->
@@ -275,7 +276,7 @@ object RouteWorkbook {
         clear(listOf("A", "B", "C", "G", "K", "L", "M", "N", "O", "P", "Q", "R", StripRepair.MARK_COLUMN), STOPS)
         clear(listOf("S", "U"), RESTRICTIONS)
         CHANGE_FORCE_CELLS.forEach { cells[it] = CellValue.Styled(CellValue.Empty, "Z25") }
-        PASSED_CELLS.forEach { cells[it] = CellValue.Empty }
+        STAMP_CELLS.forEach { cells[it] = CellValue.Empty }
         cells["P8"] = CellValue.Text("нет")
         cells["X31"] = CellValue.Text("Нет")
         return cells
