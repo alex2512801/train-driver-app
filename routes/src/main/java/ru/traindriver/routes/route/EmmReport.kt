@@ -20,8 +20,8 @@ object EmmReport {
             sections.add(Section("МАРШРУТ", listOf(route(e))))
             sections.add(Section("ВРЕМЯ", listOf(times(e))))
             sections.add(Section("ЭЛЕКТРОВОЗ", listOf(Card("", listOfNotNull(
-                Line("Серия", e.locoSeries), Line("Номер", e.locoNumber), Line("Депо приписки", depotName(e.depotAssignment)),
-                Line("Железная дорога", railway(e.depotAssignment)).takeIf { it.value.isNotBlank() }
+                Line("Серия", withCode(e.locoSeries, LocomotiveTable.emmCode(e.locoSeries))), Line("Номер", e.locoNumber), Line("Депо приписки", withCode(depotName(e.depotAssignment), depotCode(e.depotAssignment))),
+                railway(e.depotAssignment)?.let { Line("Железная дорога", withCode(it.name, it.code)) }
             )))))
             // В ЭММ это обычно подставляется само, здесь — чтобы сверить.
             sections.add(Section("ПОЕЗД (ДЛЯ ПРОВЕРКИ)", e.compositions().mapIndexed { i, train ->
@@ -54,11 +54,19 @@ object EmmReport {
 
     /** "ТЧЭ-3 Чита Заб ж.д." -> "ТЧЭ-3 Чита": дорога стоит отдельной строкой. */
     private fun depotName(depot: String): String =
-        if (railway(depot).isBlank()) depot.trim() else depot.replace(RAILWAY, "").trim()
+        if (railway(depot) == null) depot.trim() else depot.replace(RAILWAY, "").trim()
 
     /** Полное название дороги; незнакомое сокращение остаётся в названии депо как записано. */
-    private fun railway(depot: String): String =
-        RAILWAY.find(depot)?.let { RAILWAYS[it.groupValues[1].lowercase()] }.orEmpty()
+    private fun railway(depot: String): Railway? =
+        RAILWAY.find(depot)?.let { RAILWAYS[it.groupValues[1].lowercase()] }
+
+    /** Код депо: две цифры дороги и две цифры номера, "ТЧЭ-3 Чита Заб ж.д." — 9403. */
+    private fun depotCode(depot: String): String? {
+        val number = DEPOT_NUMBER.find(depot)?.groupValues?.get(1) ?: return null
+        return railway(depot)?.let { it.code + number.padStart(2, '0') }
+    }
+
+    private fun withCode(name: String, code: String?) = if (code == null) name else "$name ($code)"
 
     private fun times(e: RouteEntry): Card {
         val day = MoscowTime.format("dd.MM.yyyy")
@@ -175,9 +183,12 @@ object EmmReport {
     private fun track(note: String): String = TRACK.find(note)?.groupValues?.get(1)?.trim() ?: note.trim()
 
     private val RAILWAY = Regex("\\s+(\\S+)\\s+ж\\.?\\s*д\\.?\\s*$", RegexOption.IGNORE_CASE)
+    private val DEPOT_NUMBER = Regex("^\\s*ТЧ[А-Я]*[\\s-]*(\\d{1,2})(?!\\d)", RegexOption.IGNORE_CASE)
+
+    private class Railway(val name: String, val code: String)
     private val RAILWAYS = mapOf(
-        "заб" to "Забайкальская", "в-с" to "Восточно-Сибирская", "кяр" to "Красноярская",
-        "д-в" to "Дальневосточная", "ю-у" to "Южно-Уральская"
+        "заб" to Railway("Забайкальская", "94"), "в-с" to Railway("Восточно-Сибирская", "92"), "кяр" to Railway("Красноярская", "88"),
+        "д-в" to Railway("Дальневосточная", "96"), "ю-у" to Railway("Южно-Уральская", "80")
     )
     private const val PASSED = " (без остановки)"
     private val TRACK = Regex("(\\d+\\s?[А-Яа-яЁё]?)\\s*путь")

@@ -55,11 +55,23 @@ class EmmReportTest {
     fun railwayInFull() {
         fun depot(text: String) = section(trip.copy(depotAssignment = text), "ЭЛЕКТРОВОЗ").cards.single().lines
             .filter { it.label == "Депо приписки" || it.label == "Железная дорога" }.map { it.value }
-        assertEquals(listOf("ТЧЭ-3 Чита", "Забайкальская"), depot("ТЧЭ-3 Чита Заб ж.д."))
-        assertEquals(listOf("ТЧЭ-7 Абакан", "Красноярская"), depot("ТЧЭ-7 Абакан Кяр ж. д."))
+        assertEquals(listOf("ТЧЭ-3 Чита (9403)", "Забайкальская (94)"), depot("ТЧЭ-3 Чита Заб ж.д."))
+        assertEquals(listOf("ТЧЭ-7 Абакан (8807)", "Красноярская (88)"), depot("ТЧЭ-7 Абакан Кяр ж. д."))
         assertEquals(listOf("ТЧЭ-1 Тайга З-С ж.д."), depot("ТЧЭ-1 Тайга З-С ж.д."))
         assertEquals(listOf(""), depot(""))
-        ChoiceList.DEPOTS.builtIn.forEach { assertEquals(it, 2, depot(it).size) }
+        assertEquals(listOf("ТЧЭ-17 Где-то (8817)", "Красноярская (88)"), depot("ТЧЭ-17 Где-то Кяр ж.д."))
+        assertEquals(listOf("Чита", "Забайкальская (94)"), depot("Чита Заб ж.д."))
+        ChoiceList.DEPOTS.builtIn.forEach { assertEquals(it, listOf(true, true), depot(it).map { line -> line.endsWith(")") }) }
+        println(ChoiceList.DEPOTS.builtIn.map { depot(it) })
+    }
+
+    @Test
+    fun seriesCodes() {
+        fun series(name: String) = section(trip.copy(locoSeries = name), "ЭЛЕКТРОВОЗ").cards.single().lines.first().value
+        assertEquals("3ЭС5К (253)", series("3ЭС5К"))
+        assertEquals("ВЛ80с (1,5) (240)", series("ВЛ80с (1,5)"))
+        assertEquals("", series(""))
+        assertEquals(listOf("2х2ЭС5К"), LocomotiveTable.SERIES.filter { LocomotiveTable.emmCode(it) == null })
     }
 
     @Test
