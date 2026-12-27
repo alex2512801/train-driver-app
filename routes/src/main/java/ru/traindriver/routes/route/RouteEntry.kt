@@ -83,11 +83,14 @@ data class Stop(
     val offRouteArrival: String = "",
     val offRouteDeparture: String = "",
     val printOffRoute: Boolean = false,
-    /** Комментарий машиниста для себя: ни в распечатку, ни в таблицу не идёт. */
-    val comment: String = ""
+    /** Комментарий машиниста; в распечатку и таблицу идёт, только если машинист это отметил. */
+    val comment: String = "",
+    val printComment: Boolean = false
 ) {
     /** Остановка с тем временем, которое нужно в распечатке. */
     fun printed(): Stop = if (!printOffRoute) this else copy(arrival = offRouteArrival.ifBlank { arrival }, departure = offRouteDeparture.ifBlank { departure })
+
+    val printedComment: String get() = if (printComment) comment.trim() else ""
 
     /** Стоянка; null, если нет прибытия или отправления (первая и последняя станции). */
     fun idleMinutes(): Int? = WorkTime.between(arrival, departure)
@@ -515,7 +518,7 @@ data class RouteEntry(
     /** Строки следования для таблицы: каждый маршрут манёвров — своя строка "ман. 114 путь-М146".
      *  Таблица сама меняет на стрелку только первый дефис, поэтому дальше стрелки стоят сразу. */
     fun journeyRows(): List<Stop> {
-        val blocks = stops.filter { it.copy(comment = "") != Stop() }.map { listOf(it) }.toMutableList()
+        val blocks = stops.filter { it.copy(comment = "", printComment = false) != Stop() }.map { listOf(it) }.toMutableList()
         val withStops = copy(stops = blocks.flatten())
         for (m in maneuvers.reversed()) {
             blocks.add(withStops.maneuverPosition(m), m.routes().map { route ->
@@ -533,9 +536,9 @@ data class RouteEntry(
             (stop.idleMinutes()?.let { " (${WorkTime.format(it)})" } ?: "")
         fun text(separator: String, vararg parts: String) = parts.filter { it.isNotBlank() }.joinToString(separator)
         return when {
-            place.toIntOrNull() != null -> text(" ", "$place км", note, times)
-            LineStations.isEntrySignal(place) -> text("\n", place, times, note)
-            else -> text("\n", text(" ", "ст. $place", note), times)
+            place.toIntOrNull() != null -> text("\n", text(" ", "$place км", note, times), stop.printedComment)
+            LineStations.isEntrySignal(place) -> text("\n", place, times, note, stop.printedComment)
+            else -> text("\n", text(" ", "ст. $place", note), times, stop.printedComment)
         }
     }
 
@@ -583,16 +586,17 @@ data class RouteEntry(
             val same = old.trainChanges.getOrNull(i)?.takeIf { change.brakeShoeRows == null && it.place == change.place && old.compositions()[i + 1].axles == compositions()[i + 1].axles }
             if (same == null) change else change.copy(brakeShoeRows = same.brakeShoeRows, densityFact2 = same.densityFact2, densityFact4 = same.densityFact4)
         }
-        // Комментариев к остановкам в таблице нет: остаются у той же станции или у того же времени.
+        // В таблице только комментарии для распечатки. Остальные остаются у той же станции или у того же времени.
         val commented = old.stops.filter { it.comment.isNotBlank() }.toMutableList()
-        fun commentTo(stop: Stop): String {
+        fun commented(stop: Stop): Stop {
             val same = commented.firstOrNull { it.place.trim() == stop.place.trim() && it.arrival == stop.arrival && it.departure == stop.departure }
                 ?: commented.firstOrNull { LineStations.isSame(it.place, stop.place) }
                 ?: commented.firstOrNull { it.arrival.isNotBlank() && it.arrival == stop.arrival || it.departure.isNotBlank() && it.departure == stop.departure }
-            return same?.also { commented.remove(it) }?.comment ?: stop.comment
+            same?.let { commented.remove(it) }
+            return if (same == null || stop.comment.isNotBlank()) stop else stop.copy(comment = same.comment)
         }
         return copy(
-            stops = stops.map { it.copy(comment = commentTo(it)) },
+            stops = stops.map { commented(it) },
             // Второй справки и того, какую передали, в таблице нет.
             extraCertificates = old.extraCertificates, passedTrain = old.passedTrain,
             trainChanges = changes, brakeCertificates = merge(brakeCertificates, old.brakeCertificates), warningForms = merge(warningForms, old.warningForms),
@@ -768,6 +772,7 @@ object RoutesStore {
         put("offRouteDeparture", s.offRouteDeparture)
         put("printOffRoute", s.printOffRoute)
         put("comment", s.comment)
+        put("printComment", s.printComment)
     }
 
     private fun stopFromJson(o: JSONObject): Stop = Stop(
@@ -780,7 +785,8 @@ object RoutesStore {
         offRouteArrival = o.optString("offRouteArrival"),
         offRouteDeparture = o.optString("offRouteDeparture"),
         printOffRoute = o.optBoolean("printOffRoute"),
-        comment = o.optString("comment")
+        comment = o.optString("comment"),
+        printComment = o.optBoolean("printComment")
     )
 
     private fun locomotiveToJson(l: TractionLocomotive): JSONObject = JSONObject().apply {

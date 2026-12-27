@@ -170,5 +170,16 @@
         android:textColor="@color/text_main"
         android:textSize="15sp"
         android:visibility="gone" />
+    <CheckBox
+        android:id="@+id/stopPrintComment"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="44dp"
+        android:saveEnabled="false"
+        android:text="Комментарий — в распечатку"
+        android:textColor="@color/text_main"
+        android:textSize="15sp"
+        android:buttonTint="@color/accent"
+        android:visibility="gone" />
 
 </LinearLayout>

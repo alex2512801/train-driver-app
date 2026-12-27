@@ -40,14 +40,16 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         val offRouteDeparture: TimeField,
         val printOffRoute: CheckBox,
         var sideTrack: Boolean,
-        var comment: String
+        var comment: String,
+        val printComment: CheckBox
     ) {
         fun stop() = Stop(
             place = place.text.toString().trim(), arrival = arrival.value, departure = departure.value,
             warning = warning.text.toString(),
             sideTrack = sideTrack, note = note.text.toString().trim(),
             offRouteArrival = offRouteArrival.value, offRouteDeparture = offRouteDeparture.value,
-            printOffRoute = printOffRoute.isChecked, comment = comment
+            printOffRoute = printOffRoute.isChecked, comment = comment,
+            printComment = printComment.isChecked && comment.isNotEmpty()
         )
     }
 
@@ -94,7 +96,8 @@ class RouteJourneyActivity : KeypadEntryActivity() {
             TimeField(root, R.id.stopOffArrivalHour, R.id.stopOffArrivalMinute).apply { value = saved.offRouteArrival },
             TimeField(root, R.id.stopOffDepartureHour, R.id.stopOffDepartureMinute).apply { value = saved.offRouteDeparture },
             root.findViewById<CheckBox>(R.id.stopPrintOffRoute).apply { isChecked = saved.printOffRoute },
-            saved.sideTrack, saved.comment
+            saved.sideTrack, saved.comment,
+            root.findViewById<CheckBox>(R.id.stopPrintComment).apply { isChecked = saved.printComment }
         )
         val offRouteButton = root.findViewById<Button>(R.id.stopOffRouteButton)
         fun showOffRoute(show: Boolean) {
@@ -112,6 +115,8 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         fun showComment() {
             commentText.text = row.comment
             commentText.visibility = if (row.comment.isEmpty()) View.GONE else View.VISIBLE
+            row.printComment.visibility = commentText.visibility
+            if (row.comment.isEmpty()) row.printComment.isChecked = false
             commentButton.visibility = if (row.comment.isEmpty()) View.VISIBLE else View.GONE
         }
         showComment()
