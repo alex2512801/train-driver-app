@@ -34,6 +34,10 @@ object EmmReport {
             sections.add(Section("ЭЛЕКТРОЭНЕРГИЯ", meters(e)))
         }
         if (e.passengerTrips.isNotEmpty()) sections.add(Section("ЕЗДА ПАССАЖИРОМ", passenger(e)))
+        if (hasTrain) sections.add(Section("ВСЕГО ЗА ПОЕЗДКУ", listOf(Card("", listOf(
+            Line("Ограничений скорости", "${e.speedRestrictions.count { it.place.isNotBlank() }}"),
+            Line("Боковых путей", "${e.stops.count { it.sideTrack }}")
+        )))))
         if (hasTrain) sections.add(Section("МАРШРУТ СЛЕДОВАНИЯ", stations(e)))
         return sections
     }

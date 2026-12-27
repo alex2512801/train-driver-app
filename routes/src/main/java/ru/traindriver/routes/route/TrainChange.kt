@@ -17,6 +17,24 @@ data class TrainChange(
     val densityFact4: String = ""
 )
 
+/** Ещё одна справка ВУ-45: первую уже отдали, подписывают вторую. Поезд у неё свой, на норму и
+ *  распечатку она не влияет. */
+data class ExtraCertificate(
+    val trainNumber: String = "",
+    val nettoT: String = "",
+    val bruttoT: String = "",
+    val axles: String = "",
+    val brakeShoeRows: List<BrakeShoeRow> = BrakeShoeCategories.DEFAULT,
+    val densityFact2: String = "",
+    val densityFact4: String = ""
+)
+
+/** Та же поездка с поездом из справки [c]: по ней считается всё, что есть в разделе "ВУ-45". */
+fun RouteEntry.withCertificate(c: ExtraCertificate): RouteEntry = copy(
+    trainChanges = emptyList(), trainNumber = c.trainNumber, nettoT = c.nettoT, bruttoT = c.bruttoT, axles = c.axles,
+    brakeShoeRows = c.brakeShoeRows, densityFact2 = c.densityFact2, densityFact4 = c.densityFact4
+)
+
 /** Поезд с такими данными едет от [fromKm] до [toKm]. */
 class TrainStretch(val train: RouteEntry, val fromKm: Int, val toKm: Int) {
     val km: Int get() = abs(toKm - fromKm)

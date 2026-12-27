@@ -65,6 +65,13 @@ class EmmReportTest {
     }
 
     @Test
+    fun totalsOfRestrictionsAndSideTracks() {
+        fun totals(e: RouteEntry) = section(e, "ВСЕГО ЗА ПОЕЗДКУ").cards.single().lines.map { it.value }
+        assertEquals(listOf("5", "1"), totals(trip))
+        assertEquals(listOf("0", "0"), totals(trip.copy(stops = emptyList(), speedRestrictions = listOf(SpeedRestriction()))))
+    }
+
+    @Test
     fun seriesCodes() {
         fun series(name: String) = section(trip.copy(locoSeries = name), "ЭЛЕКТРОВОЗ").cards.single().lines.first().value
         assertEquals("3ЭС5К (253)", series("3ЭС5К"))

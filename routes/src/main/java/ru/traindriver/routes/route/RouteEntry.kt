@@ -294,6 +294,7 @@ data class RouteEntry(
     val densityFact4: String = "",
     /** Изменения состава в пути, по порядку следования. */
     val trainChanges: List<TrainChange> = emptyList(),
+    val extraCertificates: List<ExtraCertificate> = emptyList(),
     val brakeTests: List<BrakeTest> = emptyList(),
     /** Процент, вписанный руками в прежних версиях; теперь он считается по [autopilotTrips]. */
     val autopilotPercent: String = "",
@@ -586,6 +587,8 @@ data class RouteEntry(
         }
         return copy(
             stops = stops.map { it.copy(comment = commentTo(it)) },
+            // Второй справки в таблице нет.
+            extraCertificates = old.extraCertificates,
             trainChanges = changes, brakeCertificates = merge(brakeCertificates, old.brakeCertificates), warningForms = merge(warningForms, old.warningForms),
             reports = merge(reports, old.reports), otherDocuments = merge(otherDocuments, old.otherDocuments)
         )
@@ -839,6 +842,22 @@ object RoutesStore {
         put("densityFact4", c.densityFact4)
     }
 
+    private fun certificateToJson(c: ExtraCertificate): JSONObject = JSONObject().apply {
+        put("trainNumber", c.trainNumber)
+        put("nettoT", c.nettoT)
+        put("bruttoT", c.bruttoT)
+        put("axles", c.axles)
+        put("brakeShoeRows", JSONArray().apply { for (row in c.brakeShoeRows) put(brakeShoeRowToJson(row)) })
+        put("densityFact2", c.densityFact2)
+        put("densityFact4", c.densityFact4)
+    }
+
+    private fun certificateFromJson(o: JSONObject) = ExtraCertificate(
+        o.optString("trainNumber"), o.optString("nettoT"), o.optString("bruttoT"), o.optString("axles"),
+        o.optJSONArray("brakeShoeRows").let { array -> List(array?.length() ?: 0) { brakeShoeRowFromJson(array!!.getJSONObject(it)) } },
+        o.optString("densityFact2"), o.optString("densityFact4")
+    )
+
     private fun trainChangeFromJson(o: JSONObject) = TrainChange(
         o.optString("place"), o.optString("trainNumber"), o.optString("nettoT"), o.optString("bruttoT"), o.optString("axles"), o.optString("condLength"),
         o.optJSONArray("brakeShoeRows")?.let { array -> List(array.length()) { brakeShoeRowFromJson(array.getJSONObject(it)) } },
@@ -926,6 +945,7 @@ object RoutesStore {
         put("brakeShoeRows", brakeShoeArray)
         put("densityFact2", e.densityFact2)
         put("densityFact4", e.densityFact4)
+        put("extraCertificates", JSONArray().apply { for (c in e.extraCertificates) put(certificateToJson(c)) })
         put("trainChanges", JSONArray().apply { for (change in e.trainChanges) put(trainChangeToJson(change)) })
         val brakeTestsArray = JSONArray()
         for (b in e.brakeTests) brakeTestsArray.put(brakeTestToJson(b))
@@ -1016,6 +1036,7 @@ object RoutesStore {
             },
             densityFact2 = o.optString("densityFact2"),
             densityFact4 = o.optString("densityFact4"),
+            extraCertificates = o.optJSONArray("extraCertificates").let { array -> List(array?.length() ?: 0) { certificateFromJson(array!!.getJSONObject(it)) } },
             trainChanges = o.optJSONArray("trainChanges").let { array -> List(array?.length() ?: 0) { trainChangeFromJson(array!!.getJSONObject(it)) } },
             brakeTests = run {
                 val array = o.optJSONArray("brakeTests") ?: JSONArray()
