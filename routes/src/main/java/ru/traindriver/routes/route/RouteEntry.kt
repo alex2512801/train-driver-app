@@ -492,10 +492,10 @@ data class RouteEntry(
 
     private fun brakeShoeCalc(): String? = brakeCalc(mountain = false)?.let { "$it; ${brakeCalc(mountain = true)}" }
 
-    /** Состав в пути менялся — на каждый новый поезд помощник пишет свой расчёт. */
-    fun brakeCalcAfterChanges(): List<String> = compositions().mapIndexedNotNull { i, train ->
-        if (i == 0) null else train.brakeShoeCalc()?.let { "Расчет ТБ после изменения, ${changePlace(i)}: $it" }
-    }
+    /** Состав в пути менялся — на каждый новый поезд помощник пишет свой расчёт. Если вес и оси
+     *  остались прежними (сменился только номер), второй раз тот же расчёт не пишется. */
+    fun brakeCalcAfterChanges(): List<String> = compositions().map { it.brakeShoeCalc() }.zipWithNext()
+        .mapNotNull { (before, calc) -> calc?.takeIf { it != before }?.let { "Расчет ТБ $it" } }
 
     private fun trainData(): String = listOfNotNull(
         "№$trainNumber".takeIf { trainNumber.isNotBlank() }, "вес нт/бр: ${nettoT.ifBlank { "0" }}/$bruttoT".takeIf { bruttoT.isNotBlank() },

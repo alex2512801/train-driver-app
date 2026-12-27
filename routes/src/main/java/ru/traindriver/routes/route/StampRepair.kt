@@ -28,10 +28,10 @@ object StampRepair {
         return xml.replaceRange(stamp.range, fixed)
     }
 
-    /** Чтобы добавленные расчёты [calc] поместились в штамп: каждый занимает до двух строк. */
+    /** Чтобы добавленные расчёты [calc] поместились в штамп. */
     fun fit(xml: String, calc: CellValue?): String {
         val count = (calc as? CellValue.Text)?.value?.lines()?.size ?: return xml
-        val wanted = 15.75 + count * 2 * LINE_HEIGHT / STAMP_ROWS
+        val wanted = 15.75 + count * LINE_HEIGHT / STAMP_ROWS
         return ROW.replace(xml) { row ->
             val number = XlsxTemplate.attribute(row.value, "r").toIntOrNull() ?: 0
             val own = HEIGHT.find(row.value)?.groupValues?.get(1)?.toDoubleOrNull()

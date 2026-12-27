@@ -89,7 +89,7 @@ class TrainChangeTest {
     fun printoutAndEmmShowBothTrains() {
         val text = trip.printoutHeader("", "", "")
         assertTrue(text, "Поезд: №3501; вес нт/бр: 4000/6000; осей 240; усл. дл. 60\nИзменение состава, ст. Дарасун: №3501; вес нт/бр: 3200/4800; осей 192; усл. дл. 48" in text)
-        assertTrue(text, "Расчет ТБ после изменения, ст. Дарасун: 4800 Х 0,3 ÷ 100 = 15" in text)
+        assertTrue(text, "Расчет ТБ 4800 Х 0,3 ÷ 100 = 15" in text)
         val cards = EmmReport.sections(trip).first { it.title.startsWith("ПОЕЗД") }.cards
         assertEquals(listOf("Отправились", "После изменения: Дарасун"), cards.map { it.title })
         assertEquals("4800", cards[1].lines.first { it.label == "Вес брутто" }.value)
@@ -132,16 +132,17 @@ class TrainChangeTest {
 
     @Test
     fun everyTrainHasItsBrakeCalc() {
-        val calc = "Расчет ТБ после изменения, ст. Дарасун: 4800 Х 0,3 ÷ 100 = 15; 4800 Х 0,6 ÷ 100 = 29"
+        val calc = "Расчет ТБ 4800 Х 0,3 ÷ 100 = 15; 4800 Х 0,6 ÷ 100 = 29"
         assertEquals(listOf(calc), trip.brakeCalcAfterChanges())
         assertEquals(CellValue.Text(calc), RouteWorkbook.cells(trip)["CV1"])
         assertEquals(CellValue.Empty, RouteWorkbook.cells(whole)["CV1"])
+        assertEquals(emptyList<String>(), whole.copy(trainChanges = listOf(TrainChange("Дарасун", trainNumber = "4100"))).brakeCalcAfterChanges())
         val sheet = "<row r=\"1\" ht=\"15.75\"><c r=\"AG1\"><f>\$U\$12&amp;\"\"&amp;CHAR(13)&amp;CHAR(10)&amp;\"П/торм.\"</f></c></row>"
         val fixed = StampRepair.repair(sheet)
         assertTrue(fixed, "\$U\$12&amp;IF(\$CV\$1=\"\",\"\",CHAR(13)&amp;CHAR(10)&amp;\$CV\$1)&amp;\"\"&amp;CHAR(13)" in fixed)
         assertEquals(fixed, StampRepair.repair(fixed))
         val high = StampRepair.fit(fixed, CellValue.Text(calc))
-        assertTrue(high, "ht=\"18.25\"" in high && "customHeight=\"1\"" in high)
+        assertTrue(high, "ht=\"17.0\"" in high && "customHeight=\"1\"" in high)
         assertEquals(high, StampRepair.fit(high, CellValue.Text(calc)))
         assertEquals(fixed, StampRepair.fit(fixed, CellValue.Empty))
     }
