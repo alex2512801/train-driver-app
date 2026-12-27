@@ -9,6 +9,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,3 +44,18 @@ jobs:
           name: routes-app-debug
           path: routes/build/outputs/apk/debug/routes-debug.apk
           if-no-files-found: error
+
+      # Artifacts (выше) требуют вход в GitHub и лежат на отдельном файловом хранилище,
+      # которое не всегда доступно (например, в облачной сессии Claude Code). Release —
+      # обычная страница GitHub с прямой ссылкой на файл, её может скачать и Claude, и
+      # телефон без входа. "latest-apk" — один и тот же релиз, перезаписывается каждый раз.
+      - name: Опубликовать APK в Release "latest-apk"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest-apk --yes --cleanup-tag || true
+          gh release create latest-apk \
+            app/build/outputs/apk/debug/app-debug.apk \
+            routes/build/outputs/apk/debug/routes-debug.apk \
+            --title "Последняя сборка (debug)" \
+            --notes "Собрано автоматически из коммита ${{ github.sha }}. Перезаписывается при каждом push."
