@@ -26,8 +26,31 @@ data class ExtraCertificate(
     val axles: String = "",
     val brakeShoeRows: List<BrakeShoeRow> = BrakeShoeCategories.DEFAULT,
     val densityFact2: String = "",
-    val densityFact4: String = ""
+    val densityFact4: String = "",
+    /** Именно её передают следующей бригаде. */
+    val passed: Boolean = false
 )
+
+/** Справка, которую передают: отмеченная, а если не отметили никакую — на последний состав. */
+fun RouteEntry.passedCertificate(): RouteEntry =
+    extraCertificates.firstOrNull { it.passed }?.let { withCertificate(it) } ?: compositions().let { it.getOrNull(passedTrain ?: -1) ?: it.last() }
+
+/** Отметка "передаю" стоит на справке [index] (сначала составы, потом добавленные справки). */
+fun RouteEntry.isPassed(index: Int): Boolean {
+    if (!certificatePassed) return false
+    val trains = trainChanges.size + 1
+    val extra = extraCertificates.indexOfFirst { it.passed }
+    return index == if (extra >= 0) trains + extra else passedTrain?.takeIf { it < trains } ?: (trains - 1)
+}
+
+/** Отметка бывает только на одной справке: с остальных она снимается. */
+fun RouteEntry.withPassed(index: Int, passed: Boolean): RouteEntry {
+    val trains = trainChanges.size + 1
+    return copy(
+        certificatePassed = passed, passedTrain = index.takeIf { passed && it < trains - 1 },
+        extraCertificates = extraCertificates.mapIndexed { i, c -> c.copy(passed = passed && trains + i == index) }
+    )
+}
 
 /** Та же поездка с поездом из справки [c]: по ней считается всё, что есть в разделе "ВУ-45". */
 fun RouteEntry.withCertificate(c: ExtraCertificate): RouteEntry = copy(

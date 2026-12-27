@@ -295,6 +295,8 @@ data class RouteEntry(
     /** Изменения состава в пути, по порядку следования. */
     val trainChanges: List<TrainChange> = emptyList(),
     val extraCertificates: List<ExtraCertificate> = emptyList(),
+    /** На какой состав справку передали, если их несколько; null — на последний, см. [passedCertificate]. */
+    val passedTrain: Int? = null,
     val brakeTests: List<BrakeTest> = emptyList(),
     /** Процент, вписанный руками в прежних версиях; теперь он считается по [autopilotTrips]. */
     val autopilotPercent: String = "",
@@ -475,9 +477,9 @@ data class RouteEntry(
         val printed = copy(stops = stops.map { it.printed() })
         addParts(printed.firstDeparture()?.let { "Отпр.: ${printTime(it)}" }, printed.lastArrival()?.let { "Приб.: ${printTime(it)}" })
         if (certificatePassed) {
-            val last = trains.last()
-            lines.add("Справку об обеспечении поезда №${last.trainNumber} тормозами с фактическим")
-            lines.add("нажатием ${trimPrintNum(last.brakeShoeTotals().totalForce)} передал ${receiverLabel()}")
+            val passed = passedCertificate()
+            lines.add("Справку об обеспечении поезда №${passed.trainNumber} тормозами с фактическим")
+            lines.add("нажатием ${trimPrintNum(passed.brakeShoeTotals().totalForce)} передал ${receiverLabel()}")
         }
         trains.forEachIndexed { i, train ->
             val plain = train.brakeCalc(mountain = false)
@@ -587,8 +589,8 @@ data class RouteEntry(
         }
         return copy(
             stops = stops.map { it.copy(comment = commentTo(it)) },
-            // Второй справки в таблице нет.
-            extraCertificates = old.extraCertificates,
+            // Второй справки и того, какую передали, в таблице нет.
+            extraCertificates = old.extraCertificates, passedTrain = old.passedTrain,
             trainChanges = changes, brakeCertificates = merge(brakeCertificates, old.brakeCertificates), warningForms = merge(warningForms, old.warningForms),
             reports = merge(reports, old.reports), otherDocuments = merge(otherDocuments, old.otherDocuments)
         )
@@ -850,12 +852,13 @@ object RoutesStore {
         put("brakeShoeRows", JSONArray().apply { for (row in c.brakeShoeRows) put(brakeShoeRowToJson(row)) })
         put("densityFact2", c.densityFact2)
         put("densityFact4", c.densityFact4)
+        put("passed", c.passed)
     }
 
     private fun certificateFromJson(o: JSONObject) = ExtraCertificate(
         o.optString("trainNumber"), o.optString("nettoT"), o.optString("bruttoT"), o.optString("axles"),
         o.optJSONArray("brakeShoeRows").let { array -> List(array?.length() ?: 0) { brakeShoeRowFromJson(array!!.getJSONObject(it)) } },
-        o.optString("densityFact2"), o.optString("densityFact4")
+        o.optString("densityFact2"), o.optString("densityFact4"), o.optBoolean("passed")
     )
 
     private fun trainChangeFromJson(o: JSONObject) = TrainChange(
@@ -945,6 +948,7 @@ object RoutesStore {
         put("brakeShoeRows", brakeShoeArray)
         put("densityFact2", e.densityFact2)
         put("densityFact4", e.densityFact4)
+        e.passedTrain?.let { put("passedTrain", it) }
         put("extraCertificates", JSONArray().apply { for (c in e.extraCertificates) put(certificateToJson(c)) })
         put("trainChanges", JSONArray().apply { for (change in e.trainChanges) put(trainChangeToJson(change)) })
         val brakeTestsArray = JSONArray()
@@ -1036,6 +1040,7 @@ object RoutesStore {
             },
             densityFact2 = o.optString("densityFact2"),
             densityFact4 = o.optString("densityFact4"),
+            passedTrain = if (o.has("passedTrain")) o.optInt("passedTrain") else null,
             extraCertificates = o.optJSONArray("extraCertificates").let { array -> List(array?.length() ?: 0) { certificateFromJson(array!!.getJSONObject(it)) } },
             trainChanges = o.optJSONArray("trainChanges").let { array -> List(array?.length() ?: 0) { trainChangeFromJson(array!!.getJSONObject(it)) } },
             brakeTests = run {

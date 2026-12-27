@@ -24,6 +24,7 @@ object RouteWorkbook {
     internal const val CHANGE_FORCE_TITLE = "W25"
     /** У поезда нет номера, а таблица видит изменение состава только по номеру. */
     internal const val NO_NUMBER = "—"
+    internal val PASSED_CELLS = listOf(StampRepair.TRAIN, StampRepair.FORCE)
     const val HOME = "Чита 1"
 
     fun assistant(e: RouteEntry): String =
@@ -66,7 +67,7 @@ object RouteWorkbook {
             is CellValue.Styled -> plain(value.value)
             CellValue.Empty -> ""
         }
-        val text = cells(e, finished).filterNot { (cell, value) -> (cell in CHANGE_FORCE_CELLS || cell.startsWith(StripRepair.MARK_COLUMN)) && plain(value).isEmpty() }
+        val text = cells(e, finished).filterNot { (cell, value) -> (cell in CHANGE_FORCE_CELLS || cell in PASSED_CELLS || cell.startsWith(StripRepair.MARK_COLUMN)) && plain(value).isEmpty() }
             .entries.joinToString("\n") { (cell, value) -> "$cell=${plain(value)}" }
         return "${e.id}:" + MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).take(8).joinToString("") { "%02x".format(it) }
     }
@@ -168,6 +169,12 @@ object RouteWorkbook {
             text("T$row", brake.axles)
         }
         put("X31", CellValue.Text(if (e.certificatePassed) "Передал" else "Нет"))
+        val passed = e.passedCertificate()
+        val force = passed.brakeShoeTotals().totalForce
+        if (e.certificatePassed && (passed.trainNumber != e.trainNumber || force != e.brakeShoeTotals().totalForce)) {
+            text(StampRepair.TRAIN, passed.trainNumber.ifBlank { NO_NUMBER })
+            put(StampRepair.FORCE, CellValue.Number(Math.round(force * 100) / 100.0))
+        }
         fill(e.brakeTests, 3, { "проба ${it.km} км ${it.pk} пк V=${it.speed}" }) { i, test ->
             val column = listOf("Y", "AA", "AC")[i]
             text("${column}34", test.km); text("${column}35", test.pk); text("${column}36", test.speed)
@@ -268,6 +275,7 @@ object RouteWorkbook {
         clear(listOf("A", "B", "C", "G", "K", "L", "M", "N", "O", "P", "Q", "R", StripRepair.MARK_COLUMN), STOPS)
         clear(listOf("S", "U"), RESTRICTIONS)
         CHANGE_FORCE_CELLS.forEach { cells[it] = CellValue.Styled(CellValue.Empty, "Z25") }
+        PASSED_CELLS.forEach { cells[it] = CellValue.Empty }
         cells["P8"] = CellValue.Text("нет")
         cells["X31"] = CellValue.Text("Нет")
         return cells

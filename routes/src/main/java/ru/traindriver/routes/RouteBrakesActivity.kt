@@ -22,7 +22,9 @@ import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.compositions
 import ru.traindriver.routes.route.differenceFrom
+import ru.traindriver.routes.route.isPassed
 import ru.traindriver.routes.route.withCertificate
+import ru.traindriver.routes.route.withPassed
 
 /** Раздел 8 "Справка ВУ-45": таблица нажатия колодок (вводятся только оси), требуемое нажатие,
  *  плотность, ручные оси и расчёт ТБ. Вес, оси и серия берутся из раздела 2. */
@@ -62,6 +64,7 @@ class RouteBrakesActivity : KeypadEntryActivity() {
         for (field in listOf(ownNetto, ownBrutto, ownAxles)) field.doAfterTextChanged { if (!showing) ownTrainChanged() }
         findViewById<Button>(R.id.rbAddButton).setOnClickListener { askNewCertificate() }
         findViewById<Button>(R.id.rbRemoveButton).setOnClickListener { askRemove() }
+        findViewById<Button>(R.id.rbPassedButton).setOnClickListener { togglePassed() }
         show(saved, 0)
         findViewById<Button>(R.id.rbDoneButton).setOnClickListener { finish() }
         autosave { collect(it) }
@@ -72,7 +75,7 @@ class RouteBrakesActivity : KeypadEntryActivity() {
         val density2 = fact2.text.toString()
         val density4 = fact4.text.toString()
         val shoes = shoes()
-        extra?.let { number -> return entry.copy(extraCertificates = entry.extraCertificates.mapIndexed { i, c -> if (i == number) shownCertificate() else c }) }
+        extra?.let { number -> return entry.copy(extraCertificates = entry.extraCertificates.mapIndexed { i, c -> if (i == number) shownCertificate().copy(passed = c.passed) else c }) }
         if (train == 0) return entry.copy(brakeShoeRows = shoes, densityFact2 = density2, densityFact4 = density4)
         return entry.copy(trainChanges = entry.trainChanges.mapIndexed { i, change ->
             if (i != train - 1) return@mapIndexed change
@@ -109,9 +112,29 @@ class RouteBrakesActivity : KeypadEntryActivity() {
     private fun askRemove() {
         val number = extra ?: return
         AlertDialog.Builder(this).setMessage("Удалить справку ${number + 2}?")
-            .setPositiveButton("Удалить") { _, _ -> change { it.copy(extraCertificates = it.extraCertificates.filterIndexed { i, _ -> i != number }) } }
+            .setPositiveButton("Удалить") { _, _ -> change { entry ->
+                    // Передавали именно её — теперь не передана никакая, пока не отметят другую.
+                    entry.copy(certificatePassed = entry.certificatePassed && !entry.isPassed(train), extraCertificates = entry.extraCertificates.filterIndexed { i, _ -> i != number })
+                } }
             .setNegativeButton("Отмена", null)
             .show()
+    }
+
+    /** В штамп идёт одна справка — та, которую передают следующей бригаде. */
+    private fun togglePassed() {
+        val entry = collect(RouteDraftStore.draft ?: return)
+        val changed = entry.withPassed(train, !entry.isPassed(train))
+        RouteDraftStore.update(this, changed)
+        showPassed(changed)
+        showTrains(changed, changed.compositions())
+    }
+
+    private fun showPassed(entry: RouteEntry) {
+        val passed = entry.isPassed(train)
+        findViewById<Button>(R.id.rbPassedButton).apply {
+            text = if (passed) "☑  Передаю эту справку — она в штампе" else "☐  Передаю эту справку"
+            setTextColor(getColor(if (passed) R.color.good else R.color.text_main))
+        }
     }
 
     /** Меняет список справок и показывает последнюю. */
@@ -148,6 +171,7 @@ class RouteBrakesActivity : KeypadEntryActivity() {
         refreshShoes()
         refreshDensity()
         refreshFromTrain()
+        showPassed(entry)
         showTrains(entry, trains)
         showing = false
         val own = listOf(InputSpec(ownTrain, 5, isVisible = { extra != null }), InputSpec(ownNetto, 5, isVisible = { extra != null }),
@@ -168,7 +192,7 @@ class RouteBrakesActivity : KeypadEntryActivity() {
         (listOf(start) + entry.trainChanges.mapIndexed { i, change -> LineStations.label(change.place).ifBlank { "Изменение ${i + 1}" } } +
             entry.extraCertificates.indices.map { "Справка ${it + 2}" }).forEachIndexed { i, name ->
             tabs.addView(Button(this, null, 0, R.style.HeaderToggleButton).apply {
-                text = name
+                text = if (entry.isPassed(i)) "✓ $name" else name
                 isAllCaps = false
                 tag = "train $i"
                 if (i == train) {

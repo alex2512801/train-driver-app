@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
+import ru.traindriver.routes.route.isPassed
 import ru.traindriver.routes.route.AutopilotTrip
 import ru.traindriver.routes.route.ChoiceList
 import ru.traindriver.routes.route.KeypadEntryActivity
@@ -236,7 +237,11 @@ class RouteTrainActivity : KeypadEntryActivity() {
     }
 
     private fun refreshCertificate() {
-        findViewById<Button>(R.id.rpCertificateToggle).text = if (certificatePassed) "Передал" else "Нет"
+        findViewById<Button>(R.id.rpCertificateToggle).text = when {
+            !certificatePassed -> "Нет"
+            draft.extraCertificates.isEmpty() -> "Передал"
+            else -> draft.copy(certificatePassed = true).let { entry -> "Передал справку ${(0..entry.trainChanges.size + entry.extraCertificates.size).first { entry.isPassed(it) } + 1}" }
+        }
     }
 
     private fun refreshLength() {

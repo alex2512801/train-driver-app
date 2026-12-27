@@ -115,8 +115,8 @@ class WorkbookAppend(file: File, private val month: String, routes: List<RouteEn
         return day(item.route) == RouteWorkbookReader.date(sheet["B2"])?.let { day(it) } && read(own) == read(sheet) && forces(own) == forces(sheet)
     }
 
-    /** Нажатие после изменений состава: в поездку оно с листа не читается. */
-    private fun forces(cells: Map<String, CellValue>) = RouteWorkbook.CHANGE_FORCE_CELLS.map { cell ->
+    /** Нажатие после изменений состава и какую справку передали: в поездку это с листа не читается. */
+    private fun forces(cells: Map<String, CellValue>) = (RouteWorkbook.CHANGE_FORCE_CELLS + RouteWorkbook.PASSED_CELLS).map { cell ->
         cells[cell].let { if (it is CellValue.Styled) it.value else it }.takeIf { it != CellValue.Empty }
     }
 

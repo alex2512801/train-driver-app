@@ -50,7 +50,7 @@ class XlsxTemplate(private val file: File) {
     /** [changes] — лист -> ячейка -> значение. На этих листах и на [recalculated] стираются
      *  сохранённые результаты формул. Листы [removed] в копию не попадают.
      *  [added] — новые листы для поездок: имя -> содержимое, [styles] — оформление с учётом этих листов.
-     *  Лист поездки (его имя — число) заодно проходит через [StripRepair] и [NormRepair].
+     *  Лист поездки (его имя — число) заодно проходит через [StripRepair], [StampRepair] и [NormRepair].
      *  [marked] — новые пометки, см. [marks]; прежние остаются, если лист не удалён. */
     fun write(
         out: OutputStream, changes: Map<String, Map<String, CellValue>>, recalculated: Set<String>, removed: Set<String> = emptySet(),
@@ -214,7 +214,7 @@ class XlsxTemplate(private val file: File) {
             else -> xml.replaceFirst("</workbook>", "<calcPr fullCalcOnLoad=\"1\"/></workbook>")
         }
 
-        private fun tripSheet(xml: String, changes: Map<String, CellValue>) = NormRepair.repair(fillSheet(StripRepair.repair(xml), changes))
+        private fun tripSheet(xml: String, changes: Map<String, CellValue>) = NormRepair.repair(fillSheet(StampRepair.repair(StripRepair.repair(xml)), changes))
 
         internal fun fillSheet(xml: String, changes: Map<String, CellValue>): String {
             val models = changes.values.mapNotNull { (it as? CellValue.Styled)?.model }.toSet()

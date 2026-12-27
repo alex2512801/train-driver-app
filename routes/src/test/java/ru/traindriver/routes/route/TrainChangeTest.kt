@@ -95,4 +95,38 @@ class TrainChangeTest {
         assertEquals("4800", cards[1].lines.first { it.label == "Вес брутто" }.value)
         assertEquals(listOf(""), EmmReport.sections(whole).first { it.title.startsWith("ПОЕЗД") }.cards.map { it.title })
     }
+
+    @Test
+    fun onlyOneCertificateIsPassed() {
+        fun rows(axles: String) = listOf(BrakeShoeRow("", "10", axles))
+        val two = whole.copy(
+            trainNumber = "3501", brakeShoeRows = rows("20"), receiverRole = "ТЧЭ-5", receiverName = "Петров", certificatePassed = false,
+            extraCertificates = listOf(ExtraCertificate(trainNumber = "3777", bruttoT = "4000", axles = "30", brakeShoeRows = rows("30")))
+        )
+        fun marks(e: RouteEntry) = listOf(e.isPassed(0), e.isPassed(1))
+        fun stamp(e: RouteEntry) = e.printoutHeader("", "", "").replace("\n", " ")
+        assertEquals(listOf(false, false), marks(two))
+        val second = two.withPassed(1, true)
+        assertEquals(listOf(false, true), marks(second))
+        assertTrue(stamp(second), "поезда №3777 тормозами" in stamp(second) && "нажатием 300 передал" in stamp(second) && "№3501 тормозами" !in stamp(second))
+        assertEquals(CellValue.Number(3777.0), RouteWorkbook.cells(second)["CT1"])
+        assertEquals(CellValue.Number(300.0), RouteWorkbook.cells(second)["CU1"])
+        val first = second.withPassed(0, true)
+        assertEquals(listOf(true, false), marks(first))
+        assertTrue(stamp(first), "поезда №3501 тормозами" in stamp(first) && "нажатием 200 передал" in stamp(first))
+        assertEquals(CellValue.Empty, RouteWorkbook.cells(first)["CT1"])
+        assertEquals(listOf(false, false), marks(first.withPassed(0, false)))
+        // Составов два, справку передали на первый.
+        val change = trip.withPassed(0, true)
+        assertEquals(listOf(true, false), marks(change))
+        assertEquals(listOf(false, true), marks(change.withPassed(1, true)))
+    }
+
+    @Test
+    fun stampTakesPassedCertificate() {
+        val sheet = "<row r=\"1\"><c r=\"AG1\"><f>\"поезда №\"&amp;\$E\$4&amp;\" тормозами \"&amp;\$U\$31&amp;\" передал \"</f></c></row>"
+        val fixed = StampRepair.repair(sheet)
+        assertTrue(fixed, "IF(\$CT\$1=\"\",\$E\$4,\$CT\$1)&amp;\" тормозами \"&amp;IF(\$CU\$1=\"\",\$U\$31,\$CU\$1)&amp;\" передал" in fixed)
+        assertEquals(fixed, StampRepair.repair(fixed))
+    }
 }
