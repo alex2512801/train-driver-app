@@ -58,7 +58,6 @@ class ChoiceList(
         )
         val SERIES = ChoiceList("series", "Серия электровоза", LocomotiveTable.SERIES)
         val TRACTION_KINDS = ChoiceList(null, "Вид следования", TractionLeg.KINDS)
-        val SPEEDS = ChoiceList(null, "Скорость, км/ч", SpeedRestriction.SPEEDS)
         val ORDER_SUBJECTS = ChoiceList(
             "order_subject", "На что приказ",
             listOf(

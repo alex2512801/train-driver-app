@@ -24,7 +24,7 @@ import ru.traindriver.routes.route.RoutesStore
 /**
  * "Новый маршрут" / редактирование записи — ХАБ приложения "Маршруты" (не одна длинная форма,
  * машинист явно попросил "чтобы это все было вот по этим, как по кнопкам отдельно было").
- * Дата + разделы (Общие данные/Электроэнергия/Следование пассажиром/Информация о следовании и др.),
+ * Дата + разделы (Время и направление/Электровоз и поезд/Электроэнергия/Следование пассажиром/Информация о следовании и др.),
  * каждая — свой Activity; все вместе редактируют один черновик в RouteDraftStore (см.
  * doc-комментарий там же в RouteEntry.kt), "Сохранить" записывает его в RoutesStore.
  *
@@ -47,6 +47,7 @@ class RouteEntryActivity : AppCompatActivity() {
         private const val NUMBER_SAMPLE = "14.  "
         private val SECTIONS = listOf(
             R.id.reTabPriemkaButton to RoutePriemkaActivity::class.java,
+            R.id.reTabTrainButton to RouteTrainActivity::class.java,
             R.id.reTabEnergyButton to RouteEnergyActivity::class.java,
             R.id.reTabJourneyButton to RouteJourneyActivity::class.java,
             R.id.reTabPassengerButton to RoutePassengerActivity::class.java,
@@ -89,7 +90,7 @@ class RouteEntryActivity : AppCompatActivity() {
         if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_OPEN_DOCUMENTS, false)) startActivity(Intent(this, RouteDocumentsActivity::class.java))
     }
 
-    /** "4. Информация о следовании": номер стоит отдельно, а перенесённые слова начинаются под
+    /** "5. Информация о следовании": номер стоит отдельно, а перенесённые слова начинаются под
      *  первым словом названия, а не под номером. Шрифт у всех кнопок один — такой, чтобы самое
      *  длинное слово помещалось целиком и при крупном шрифте в телефоне. */
     private fun alignTitles(buttons: List<Button>) {
@@ -129,7 +130,7 @@ class RouteEntryActivity : AppCompatActivity() {
         RouteDraftStore.open(routeId?.let { RoutesStore.find(this, it) } ?: RouteEntry(id = now, dateMillis = now))
     }
 
-    /** Дату меняют в разделе "Общие данные". */
+    /** Дату меняют в разделе "Время и направление". */
     override fun onResume() {
         super.onResume()
         showTitle()

@@ -64,11 +64,7 @@ data class PassengerTrip(
 }
 
 /** Одно ограничение скорости: станция или километр и скорость. */
-data class SpeedRestriction(val place: String = "", val speed: String = "") {
-    companion object {
-        val SPEEDS = listOf("15", "25", "40", "50", "60", "70")
-    }
-}
+data class SpeedRestriction(val place: String = "", val speed: String = "")
 
 /** Одна остановка в пути следования — станция/км + время прибытия/отправления (ТЗ — образец
  *  из маршрутного листа, строки "станция или км"/приб/отпр/простой; простой считается сам —

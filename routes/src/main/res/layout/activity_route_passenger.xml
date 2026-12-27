@@ -15,7 +15,7 @@
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        android:text="3. Следование пассажиром"
+        android:text="4. Следование пассажиром"
         android:textColor="@color/text_main"
         android:textSize="16sp"
         android:textStyle="bold" />

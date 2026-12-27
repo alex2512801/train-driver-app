@@ -47,6 +47,14 @@ object LineStations {
         return starts + others.filter { normalize(it).contains(wanted) }
     }
 
+    /** Место набрано до конца: четыре цифры километра или станция, длиннее которой с таким началом нет. */
+    fun isComplete(place: String): Boolean {
+        if (FULL_KM.matches(place.trim())) return true
+        val wanted = normalize(place)
+        return NAMES.map(::normalize).filter { it.startsWith(wanted) } == listOf(wanted)
+    }
+
+    private val FULL_KM = Regex("\\d{4}")
     private val KM_TEXT = Regex("^(\\d{4})\\s*км", RegexOption.IGNORE_CASE)
     private val SECTION_WORD = Regex("^(перегон|пер\\.)\\s*", RegexOption.IGNORE_CASE)
 

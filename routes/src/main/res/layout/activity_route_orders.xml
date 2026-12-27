@@ -15,7 +15,7 @@
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        android:text="5. Приказы"
+        android:text="6. Приказы"
         android:textColor="@color/text_main"
         android:textSize="16sp"
         android:textStyle="bold" />

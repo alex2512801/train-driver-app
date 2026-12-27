@@ -43,7 +43,7 @@ class RouteHoursActivity : KeypadEntryActivity() {
         setContentView(R.layout.activity_route_hours)
         trip = MonthScreen.trip(this, intent)
         month = savedInstanceState?.getString(EXTRA_MONTH) ?: intent.getStringExtra(EXTRA_MONTH) ?: trip?.let { MonthSplit.mainMonth(it) } ?: run { finish(); return }
-        findViewById<TextView>(R.id.msHeaderText).text = if (trip == null) "Отработанное время" else "15. Отработанное время"
+        findViewById<TextView>(R.id.msHeaderText).text = if (trip == null) "Отработанное время" else "16. Отработанное время"
         MonthScreen.bind(this, { month }) { show(it) }
         show(month)
     }

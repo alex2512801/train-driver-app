@@ -52,99 +52,98 @@
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginEnd="5dp"
-                android:text="1. Общие данные" />
+                android:text="1. Время и направление" />
+            <Button
+                android:id="@+id/reTabTrainButton"
+                style="@style/SectionButton"
+                android:layout_weight="1"
+                android:layout_height="64dp"
+                android:layout_marginStart="5dp"
+                android:text="2. Электровоз и поезд" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:layout_marginBottom="8dp">
             <Button
                 android:id="@+id/reTabEnergyButton"
                 style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:layout_marginStart="5dp"
-                android:text="2. Электроэнергия" />
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:baselineAligned="false"
-            android:layout_marginBottom="8dp">
+                android:layout_marginEnd="5dp"
+                android:text="3. Электроэнергия" />
             <Button
                 android:id="@+id/reTabPassengerButton"
                 style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:layout_marginEnd="5dp"
-                android:text="3. Следование пассажиром" />
+                android:layout_marginStart="5dp"
+                android:text="4. Следование пассажиром" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:layout_marginBottom="8dp">
             <Button
                 android:id="@+id/reTabJourneyButton"
                 style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:layout_marginStart="5dp"
-                android:text="4. Информация о следовании" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:baselineAligned="false"
-            android:layout_marginBottom="8dp">
+                android:layout_marginEnd="5dp"
+                android:text="5. Информация о следовании" />
             <Button
                 android:id="@+id/reTabOrdersButton"
                 style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:layout_marginEnd="5dp"
-                android:text="5. Приказы" />
+                android:layout_marginStart="5dp"
+                android:text="6. Приказы" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:layout_marginBottom="8dp">
             <Button
                 android:id="@+id/reTabTractionButton"
                 style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:layout_marginStart="5dp"
-                android:text="6. Двойная тяга, толкач" />
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:baselineAligned="false"
-            android:layout_marginBottom="8dp">
+                android:layout_marginEnd="5dp"
+                android:text="7. Двойная тяга, толкач" />
             <Button
                 android:id="@+id/reTabManeuversButton"
                 style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:layout_marginEnd="5dp"
-                android:text="7. Маневровая работа" />
+                android:layout_marginStart="5dp"
+                android:text="8. Маневровая работа" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:layout_marginBottom="8dp">
             <Button
                 android:id="@+id/reTabBrakesButton"
                 style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:layout_marginStart="5dp"
-                android:text="8. Справка ВУ-45" />
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:baselineAligned="false"
-            android:layout_marginBottom="8dp">
+                android:layout_marginEnd="5dp"
+                android:text="9. Справка ВУ-45" />
             <Button
                 android:id="@+id/reTabDocumentsButton"
                 style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:layout_marginEnd="5dp"
-                android:text="9. Документы в расшифровку" />
-            <Button
-                android:id="@+id/reTabRestrictionsButton"
-                style="@style/SectionButton"
-                android:layout_weight="1"
-                android:layout_height="64dp"
                 android:layout_marginStart="5dp"
-                android:text="10. Ограничения скорости" />
+                android:text="10. Документы в расшифровку" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
@@ -153,42 +152,62 @@
             android:baselineAligned="false"
             android:layout_marginBottom="8dp">
             <Button
-                android:id="@+id/reTabSpravkaButton"
+                android:id="@+id/reTabRestrictionsButton"
                 style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginEnd="5dp"
-                android:text="11. Пробы тормозов" />
+                android:text="11. Ограничения скорости" />
             <Button
-                android:id="@+id/reTabCalcButton"
+                android:id="@+id/reTabSpravkaButton"
                 style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
                 android:layout_marginStart="5dp"
-                android:text="12. Расчёт" />
+                android:text="12. Пробы тормозов" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:baselineAligned="false"
-            android:layout_marginBottom="10dp">
+            android:layout_marginBottom="8dp">
+            <Button
+                android:id="@+id/reTabCalcButton"
+                style="@style/SectionButton"
+                android:layout_weight="1"
+                android:layout_height="64dp"
+                android:layout_marginEnd="5dp"
+                android:text="13. Расчёт" />
             <Button
                 android:id="@+id/reTabPrintButton"
                 style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:layout_marginEnd="5dp"
-                android:text="13. Распечатка" />
+                android:layout_marginStart="5dp"
+                android:text="14. Распечатка" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:layout_marginBottom="8dp">
             <Button
                 android:id="@+id/reTabEmmButton"
                 style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
+                android:layout_marginEnd="5dp"
+                android:text="15. Данные для ЭММ" />
+            <Button
+                android:id="@+id/reTabHoursButton"
+                style="@style/SectionButton"
+                android:layout_weight="1"
+                android:layout_height="64dp"
                 android:layout_marginStart="5dp"
-                android:text="14. Данные для ЭММ" />
+                android:text="16. Отработанное время" />
         </LinearLayout>
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -196,19 +215,13 @@
             android:baselineAligned="false"
             android:layout_marginBottom="14dp">
             <Button
-                android:id="@+id/reTabHoursButton"
-                style="@style/SectionButton"
-                android:layout_weight="1"
-                android:layout_height="64dp"
-                android:layout_marginEnd="5dp"
-                android:text="15. Отработанное время" />
-            <Button
                 android:id="@+id/reTabRestButton"
                 style="@style/SectionButton"
                 android:layout_weight="1"
                 android:layout_height="64dp"
-                android:layout_marginStart="5dp"
-                android:text="16. Отдых" />
+                android:layout_marginEnd="5dp"
+                android:text="17. Отдых" />
+            <Space android:layout_width="0dp" android:layout_weight="1" android:layout_height="64dp" android:layout_marginStart="5dp" />
         </LinearLayout>
 
         <Button

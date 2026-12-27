@@ -75,10 +75,13 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
     private val digitsFirst = mutableSetOf<View>()
     private val stationFields = mutableSetOf<View>()
     private val numberFields = mutableSetOf<View>()
+    private val chainFields = mutableSetOf<View>()
+    /** Чем набирали в последнем из [chainFields]: следующее откроется с той же клавиатурой. */
+    private var chainLetters = false
     private var lettersOn = false
     private var panelClosed = false
     private var closeable = false
-    private val letters by lazy { LetterKeyboard(this, onDigits = ::showDigits, onVoice = ::dictateText, onEnter = { closePanel() }) }
+    private val letters by lazy { LetterKeyboard(this, onDigits = ::showDigits, onVoice = ::dictateText, onEnter = ::enter) }
     private val closeLetters = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = closePanel()
     }
@@ -121,6 +124,36 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
         if (stations) stationFields.add(field)
     }
 
+    /** Поле из ряда, который заполняют подряд, см. [fieldNextTo]: клавиатура в нём та же, что была в прошлом таком поле. */
+    protected fun chain(field: EditText) {
+        chainFields.add(field)
+    }
+
+    /** Для экрана, где поля с буквами и цифрами идут вперемешку: куда перейти от [field] вперёд
+     *  ([step] = 1) или назад (-1); null — некуда. */
+    protected open fun fieldNextTo(field: EditText, step: Int): EditText? {
+        val inputs = currentInputs()
+        return inputs.getOrNull(inputs.indexOfFirst { it.view === field } + step)?.view
+    }
+
+    protected fun goTo(field: EditText) {
+        currentInputs().find { it.view === field }?.let { return moveTo(it) }
+        field.requestFocus()
+        field.setSelection(field.text.length)
+        // Пока экран только создаётся, о переходе на поле система не сообщает.
+        onFocus(field)
+    }
+
+    /** Поле заполнено: дальше, если следующее ещё пустое. */
+    protected fun goOn(field: EditText) {
+        fieldNextTo(field, 1)?.takeIf { it.text.isEmpty() }?.let { goTo(it) }
+    }
+
+    private fun enter() {
+        val next = focusedTextField()?.takeIf { it in chainFields }?.let { fieldNextTo(it, 1) }
+        if (next != null) goTo(next) else closePanel()
+    }
+
     /** Вернуть цифровую панель, если открыты буквы. */
     protected fun showDigits() = showLetters(false)
 
@@ -131,6 +164,7 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
 
     private fun showLetters(show: Boolean) {
         lettersOn = show
+        if (focusedTextField()?.let { it in chainFields } == true) chainLetters = show
         panelClosed = false
         showPanel()
     }
@@ -208,10 +242,7 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
         addPanelKey(digits.parent as ViewGroup)
         onBackPressedDispatcher.addCallback(this, closeLetters)
         window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, focused ->
-            if (focused != null && currentInputs().any { it.view === focused }) activate(focused as EditText) else deactivate()
-            panelClosed = false
-            lettersOn = focused !in digitsFirst
-            showPanel()
+            onFocus(focused)
         }
         val digitButtonIds = listOf(
             R.id.keypadKey0, R.id.keypadKey1, R.id.keypadKey2, R.id.keypadKey3, R.id.keypadKey4,
@@ -229,6 +260,13 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
         findViewById<Button>(R.id.keypadClear).setOnClickListener { clearField() }
     }
 
+    private fun onFocus(focused: View?) {
+        if (focused != null && currentInputs().any { it.view === focused }) activate(focused as EditText) else deactivate()
+        panelClosed = false
+        lettersOn = if (focused in chainFields) chainLetters else focused !in digitsFirst
+        showPanel()
+    }
+
     /** Вызвать после того, как видимость/состав полей поменялись (переключатель и т.п.). */
     protected fun refreshKeypadTargets() {
         if (currentInputs().none { it.view === active?.view }) deactivate()
@@ -241,9 +279,8 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
     }
 
     private fun moveBy(step: Int) {
-        val inputs = currentInputs()
-        val index = inputs.indexOfFirst { it.view === active?.view }
-        inputs.getOrNull(if (index < 0) 0 else index + step)?.let { moveTo(it) }
+        val from = active?.view ?: focusedTextField()?.takeIf { it in chainFields }
+        if (from != null) fieldNextTo(from, step)?.let { goTo(it) } else currentInputs().firstOrNull()?.let { moveTo(it) }
     }
 
     private fun activate(view: EditText) {
@@ -278,10 +315,8 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
     }
 
     private fun moveOn(spec: InputSpec) {
-        val inputs = currentInputs()
-        val next = inputs.getOrNull(inputs.indexOfFirst { it.view === spec.view } + 1) ?: return
         // В уже заполненную соседнюю строку сами не переходим, чтобы лишняя цифра её не затёрла.
-        if (next.view === minuteOf(spec)?.view || next.view.text.isEmpty()) moveTo(next)
+        minuteOf(spec)?.let { moveTo(it) } ?: goOn(spec.view)
     }
 
     /** Сколько цифр ждать в этом поле, если это понятно по соседним: тогда диктовка закончится сама. */
@@ -369,6 +404,12 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
         }
         val hour = hourOf(spec)
         if (spec.view.text.isEmpty() && hour != null) moveTo(hour)
+        val before = if (spec.view.text.isEmpty()) fieldNextTo(spec.view, -1)?.takeIf { it in chainFields } else null
+        if (before != null) {
+            goTo(before)
+            before.text.delete((before.text.length - 1).coerceAtLeast(0), before.text.length)
+            return
+        }
         val target = active ?: return
         startOver = false
         target.view.setText(target.view.text.dropLast(1))

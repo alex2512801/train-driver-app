@@ -15,7 +15,7 @@
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        android:text="10. Ограничения скорости"
+        android:text="11. Ограничения скорости"
         android:textColor="@color/text_main"
         android:textSize="16sp"
         android:textStyle="bold" />
@@ -24,11 +24,14 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
+        <!-- Фокус по умолчанию у списка, а не у первой строки: иначе клавиатура открывалась бы сама. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="12dp"
+            android:focusableInTouchMode="true"
+            android:descendantFocusability="beforeDescendants">
 
             <TextView style="@style/RouteSectionLabel" android:text="СТАНЦИЯ ИЛИ КИЛОМЕТР" />
             <LinearLayout android:id="@+id/rrContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />

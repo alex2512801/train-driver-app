@@ -21,7 +21,16 @@
             android:hint="км или станция"
             android:inputType="textCapWords"
             android:maxLines="1" />
-        <Button android:id="@+id/restrictionSpeedButton" style="@style/HeaderToggleButton" android:layout_width="110dp" android:layout_marginStart="6dp" />
+        <EditText
+            android:id="@+id/restrictionSpeed"
+            style="@style/RestrictionDigitBox"
+            android:layout_width="90dp"
+            android:layout_marginStart="6dp"
+            android:textColorHint="@color/hint"
+            android:textSize="16sp"
+            android:hint="км/ч"
+            android:inputType="number"
+            android:maxLines="1" />
         <Button android:id="@+id/restrictionRemoveButton" style="@style/HeaderToggleButton" android:layout_marginStart="6dp" android:text="✕" />
     </LinearLayout>
 

@@ -36,12 +36,12 @@
         <Button android:id="@+id/keypadKey0" style="@style/RestrictionKeypadButton" android:text="0" />
         <Button android:id="@+id/keypadDown" style="@style/RestrictionKeypadButton" android:text="↓" />
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-        <Button android:id="@+id/keypadBackspace" style="@style/RestrictionKeypadButton" android:text="Стереть" android:textSize="13sp" />
-        <Button android:id="@+id/keypadComma" style="@style/RestrictionKeypadButton" android:text="," android:visibility="gone" />
-        <Button android:id="@+id/keypadLetters" style="@style/RestrictionKeypadButton" android:text="АБВ" android:textSize="13sp" android:visibility="gone" />
-        <Button android:id="@+id/keypadVoice" style="@style/RestrictionKeypadButton" android:text="🎤 Голос" android:textSize="13sp" />
-        <Button android:id="@+id/keypadClear" style="@style/RestrictionKeypadButton" android:text="Очистить" android:textSize="13sp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false">
+        <Button android:id="@+id/keypadBackspace" style="@style/RestrictionKeypadButton" android:layout_height="46dp" android:text="Стереть" android:maxLines="1" android:paddingStart="2dp" android:paddingEnd="2dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp" />
+        <Button android:id="@+id/keypadComma" style="@style/RestrictionKeypadButton" android:layout_height="46dp" android:text="," android:visibility="gone" />
+        <Button android:id="@+id/keypadLetters" style="@style/RestrictionKeypadButton" android:layout_height="46dp" android:text="АБВ" android:maxLines="1" android:paddingStart="2dp" android:paddingEnd="2dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp" android:visibility="gone" />
+        <Button android:id="@+id/keypadVoice" style="@style/RestrictionKeypadButton" android:layout_height="46dp" android:text="🎤 Голос" android:maxLines="1" android:paddingStart="2dp" android:paddingEnd="2dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp" />
+        <Button android:id="@+id/keypadClear" style="@style/RestrictionKeypadButton" android:layout_height="46dp" android:text="Очистить" android:maxLines="1" android:paddingStart="2dp" android:paddingEnd="2dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp" />
     </LinearLayout>
 
 </LinearLayout>

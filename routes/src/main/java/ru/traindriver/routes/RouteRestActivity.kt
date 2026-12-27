@@ -26,7 +26,7 @@ class RouteRestActivity : AppCompatActivity() {
         setContentView(R.layout.activity_route_rest)
         val trip = MonthScreen.trip(this, intent)
         if (trip != null) {
-            findViewById<TextView>(R.id.msHeaderText).text = "16. Отдых"
+            findViewById<TextView>(R.id.msHeaderText).text = "17. Отдых"
             findViewById<View>(R.id.msMonthRow).visibility = View.GONE
             findViewById<View>(R.id.msDoneButton).setOnClickListener { finish() }
             showTrip(trip)

@@ -15,14 +15,17 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import ru.traindriver.routes.route.AssistantBadges
+import ru.traindriver.routes.route.ChoiceList
 import ru.traindriver.routes.route.DriverSettings
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.RouteDraftStore
+import ru.traindriver.routes.route.RouteEntry
 
 /**
  * Вкладка "Распечатка" — см. doc-комментарий в activity_route_print.xml и
- * RouteEntry.printoutHeader()/stopsLog(). Только читает черновик (кроме трёх полей "данные
- * машиниста", которые хранятся отдельно, см. DriverSettings).
+ * RouteEntry.printoutHeader()/stopsLog(). Из черновика здесь меняют только помощника;
+ * "данные машиниста" хранятся отдельно, см. DriverSettings.
  */
 class RoutePrintActivity : KeypadEntryActivity() {
 
@@ -45,26 +48,36 @@ class RoutePrintActivity : KeypadEntryActivity() {
         badgeInput.setText(savedBadge)
         columnInput.setText(savedColumn)
 
+        val assistantBadge = findViewById<EditText>(R.id.rpAssistantBadgeInput).apply { setText(draft.assistantBadge) }
+        val assistant = ChoiceButton(findViewById(R.id.rpAssistantButton), ChoiceList.ASSISTANTS, draft.assistantDriver, next = assistantBadge) {
+            assistantBadge.setText(AssistantBadges.find(this, it))
+        }
+
+        fun withAssistant(entry: RouteEntry) = entry.copy(assistantDriver = assistant.value, assistantBadge = assistantBadge.text.toString())
         fun refreshPrintout() {
-            findViewById<TextView>(R.id.printHeaderText).text = draft.printoutHeader(
+            findViewById<TextView>(R.id.printHeaderText).text = withAssistant(draft).printoutHeader(
                 nameInput.text.toString(), badgeInput.text.toString(), columnInput.text.toString()
             )
             findViewById<TextView>(R.id.printStopsText).text = draft.stopsLog()
         }
         refreshPrintout()
         for (input in listOf(badgeInput, columnInput)) useKeypadFor(input, numbers = true)
-        bindKeypad(emptyList())
+        bindKeypad(listOf(InputSpec(assistantBadge, 8)), open = false)
 
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) = refreshPrintout()
         }
-        for (input in listOf(nameInput, badgeInput, columnInput)) input.addTextChangedListener(watcher)
+        for (input in listOf(nameInput, badgeInput, columnInput, assistantBadge)) input.addTextChangedListener(watcher)
 
         bindDocument("Штамп в ленту", R.id.printHeaderText, R.id.printStampCopyButton, R.id.printStampPaperButton)
         bindDocument("Следование поезда", R.id.printStopsText, R.id.printStopsCopyButton, R.id.printStopsPaperButton)
         findViewById<Button>(R.id.printDoneButton).setOnClickListener { finish() }
+        autosave {
+            AssistantBadges.remember(this, assistant.value, assistantBadge.text.toString())
+            withAssistant(it)
+        }
         saveDriver = {
             DriverSettings.save(this, nameInput.text.toString(), badgeInput.text.toString(), columnInput.text.toString())
         }

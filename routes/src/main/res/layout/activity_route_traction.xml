@@ -15,7 +15,7 @@
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        android:text="6. Двойная тяга, толкач"
+        android:text="7. Двойная тяга, толкач"
         android:textColor="@color/text_main"
         android:textSize="16sp"
         android:textStyle="bold" />
