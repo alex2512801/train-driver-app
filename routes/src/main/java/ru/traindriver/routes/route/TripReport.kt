@@ -34,7 +34,7 @@ object TripReport {
         lines.add("ВРЕМЯ")
         lines.add("С поездом: ${time(entry.workMinutes())}")
         entry.passengerMinutes()?.let { lines.add("Пассажиром: ${WorkTime.format(it)}") }
-        lines.add("Всего за поездку: ${time(TripTime.totalMinutes(entry))}")
+        lines.add("Всего за это направление: ${time(TripTime.totalMinutes(entry))}")
         MonthSplit.label(entry)?.let { lines.add("Переходная, делится в 18:00: $it") }
         lines.add("Ночные: ${WorkTime.format(TripTime.nightMinutes(entry))}")
         if (TripTime.isHeavyOrLong(entry)) lines.add("Тяжеловесный / длинносоставный: ${time(entry.workMinutes())}")
@@ -43,16 +43,17 @@ object TripReport {
         return lines
     }
 
-    /** [routes] — поездки, у которых в этом месяце ("2026-09") есть хотя бы часть времени. */
-    fun month(month: String, routes: List<RouteEntry>, table: EnergyNormTable, manual: Map<HourKind, Int> = emptyMap()): List<String> {
+    /** [all] — все маршруты: поездка могла начаться в прошлом месяце. [routes] — те, у которых в этом месяце ("2026-09") есть хотя бы часть времени. */
+    fun month(month: String, routes: List<RouteEntry>, table: EnergyNormTable, manual: Map<HourKind, Int> = emptyMap(), all: List<RouteEntry> = routes): List<String> {
         val hours = MonthHours(month, routes, manual)
         val parts = routes.associateWith { MonthSplit.part(it, month) }
         val main = routes.filter { MonthSplit.mainMonth(it) == month }
         val work = parts.values.mapNotNull { it?.work }
         val total = parts.values.sumOf { it?.total ?: 0 }
-        val lines = mutableListOf("Поездок: ${routes.size}, с поездом: ${WorkTime.format(work.sum())}")
+        val lines = WholeTrip.count(WholeTrip.split(all), month, routes).lines().toMutableList()
+        lines.add("С поездом: ${WorkTime.format(work.sum())}")
         val split = routes.count { MonthSplit.isSplit(it) }
-        if (split > 0) lines.add("Из них переходных: $split (время поделено в 18:00)")
+        if (split > 0) lines.add("Переходных направлений: $split (время поделено в 18:00)")
         val passenger = parts.values.mapNotNull { it?.passenger }
         if (passenger.isNotEmpty()) lines.add("Пассажиром: ${WorkTime.format(passenger.sum())}, всего: ${WorkTime.format(total)}")
         // Маршрут, где только следование пассажиром, посчитан в строке "Пассажиром".
@@ -79,7 +80,7 @@ object TripReport {
         if (savings.isNotEmpty()) {
             val sum = savings.sum()
             lines.add((if (sum >= 0) "Экономия: " else "Пережог: ") + number(kotlin.math.abs(sum)) +
-                if (savings.size < main.size) " (по ${savings.size} из ${main.size} поездок)" else "")
+                if (savings.size < main.size) " (по ${savings.size} из ${main.size} направлений)" else "")
         }
         return lines
     }

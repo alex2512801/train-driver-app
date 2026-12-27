@@ -45,7 +45,7 @@ object RouteWorkbook {
     fun write(templateFile: File, routes: List<RouteEntry>, out: OutputStream, unfinished: Set<Long> = emptySet(), manual: Map<HourKind, Int> = emptyMap(), norms: EnergyNormTable? = null) {
         val template = XlsxTemplate(templateFile)
         val count = tripSheets(template)
-        require(routes.size <= count) { "В таблице $count листов, а поездок ${routes.size}" }
+        require(routes.size <= count) { "В таблице $count листов, а маршрутов ${routes.size}" }
         val sorted = routes.sortedWith(compareBy({ MoscowTime.format("yyyyMMdd").format(it.dateMillis) }, { it.yavka.ifBlank { "99" } }, { it.id }))
         val used = sorted.size.coerceAtLeast(1)
         val changes = (1..used).associate { "$it" to sorted.getOrNull(it - 1).let { e -> cells(e, finished = e?.id !in unfinished) + if (it == 1) manualCells(manual) else emptyMap() } }

@@ -54,8 +54,7 @@ class MonthSplitTest {
         assertEquals(listOf("4:00", "8:30"), listOf(total(september, "На работе"), total(october, "На работе")))
         assertEquals(listOf("2:00", "6:00"), listOf(total(september, "Ночные"), total(october, "Ночные")))
         val report = TripReport.month("2026-10", listOf(full), table)
-        assertEquals("Поездок: 1, с поездом: 8:30", report[0])
-        assertEquals("Из них переходных: 1 (время поделено в 18:00)", report[1])
+        assertEquals(listOf("Поездок: 0, направлений: 1", "Ещё не окончена: 1", "С поездом: 8:30", "Переходных направлений: 1 (время поделено в 18:00)"), report.take(4))
     }
 
     @Test

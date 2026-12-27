@@ -39,7 +39,7 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
     }
 
     private val chain: List<Leg> = all
-        .sortedWith(compareBy({ Math.floorDiv(MoscowTime.wallClock(it.dateMillis), DAY * 60_000) }, { it.yavka.ifBlank { it.passengerTrips.firstOrNull()?.yavka ?: "" }.ifBlank { "99" } }, { it.id }))
+        .sortedWith(WholeTrip.ORDER)
         .map { Leg(it, month, table) }
 
     fun leg(id: Long): Leg? = chain.find { it.route.id == id }
@@ -48,17 +48,9 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
 
     init {
         chain.zipWithNext { leg, next -> leg.restAfter = leg.span?.second?.let { end -> next.span?.first?.minus(end)?.toInt()?.takeIf { it >= 0 } } }
-        var trip = mutableListOf<Leg>()
-        for (leg in chain) {
-            // Выехал из дома — прошлая поездка закончилась, даже если возвращение не записано.
-            if (startsAtHome(leg.route)) trip = mutableListOf()
-            val previous = trip.lastOrNull()
-            leg.restBefore = previous?.span?.second?.let { end -> leg.span?.first?.minus(end)?.toInt()?.takeIf { it >= 0 } }
-            trip.add(leg)
-            if (leg.endsAtHome) {
-                finish(trip)
-                trip = mutableListOf()
-            }
+        for (trip in WholeTrip.group(chain) { it.route }) {
+            trip.zipWithNext { previous, leg -> leg.restBefore = previous.span?.second?.let { end -> leg.span?.first?.minus(end)?.toInt()?.takeIf { it >= 0 } } }
+            if (trip.last().endsAtHome) finish(trip)
         }
     }
 
@@ -138,7 +130,7 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
         }
         val own = legs.filter { it.isMain }
         val counted = own.count { it.energy.saving != null }
-        if (counted < own.size) lines.add("Экономия / пережог — по $counted из ${own.size} поездок: у остальных нет нормы или верных показаний счётчиков.")
+        if (counted < own.size) lines.add("Экономия / пережог — по $counted из ${own.size} направлений: у остальных нет нормы или верных показаний счётчиков.")
         return lines.joinToString("\n")
     }
 
@@ -148,8 +140,6 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
         private const val DAY = 24 * 60L
         private const val EVENING = 18 * 60L
         private const val NIGHT = 23 * 60L
-
-        private fun startsAtHome(e: RouteEntry) = e.fromStation == RouteWorkbook.HOME || e.passengerTrips.any { it.from == RouteWorkbook.HOME }
 
         fun dayAndTime(minutes: Long): String =
             java.text.SimpleDateFormat("dd.MM HH:mm", java.util.Locale.ROOT).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(minutes * 60_000)

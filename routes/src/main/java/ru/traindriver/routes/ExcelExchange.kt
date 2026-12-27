@@ -120,7 +120,7 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
         val replaced = rest.mapNotNull { (key, route) -> existing[key]?.let { route.copy(id = it.id).keepingFilesOf(it) } }
         val days = found.routes.values.map { it.dateMillis }
         val format = MoscowTime.format("dd.MM.yyyy")
-        val text = mutableListOf("Найдено поездок: ${found.routes.size}, с ${format.format(days.min())} по ${format.format(days.max())}.")
+        val text = mutableListOf("Найдено маршрутов: ${found.routes.size}, с ${format.format(days.min())} по ${format.format(days.max())}.")
         if (replaced.isNotEmpty()) text.add("Уже есть в программе (те же дата и явка): ${replaced.size}. Если заменить, в них останется только то, что записано в таблице, и документы со снимками.")
         if (halves.isNotEmpty()) text.add("Переходные, которые в программе уже есть целиком: ${halves.size}. Они не изменятся.")
         if (problems.isNotEmpty()) text.add(problems)
@@ -141,7 +141,7 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
         for ((month, hours) in manual) MonthHoursStore.addMissing(activity, month, hours)
     }) {
         onLoaded(routes)
-        message("Загружено поездок: ${routes.size}.")
+        message("Загружено маршрутов: ${routes.size}.")
     }
 
     private fun nameOf(uri: Uri): String = runCatching {
@@ -261,7 +261,7 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
             val fixed = if (append.wrongNorm) "Формула нормы исправлена на всех листах. " else ""
             val norms = if (append.newNorms) "Нормы на листе «${NormSheet.NAME}» обновлены. " else ""
             val count = append.added.size + if (replace) append.changed.size else 0
-            AlertDialog.Builder(activity).setMessage("Готово. " + (if (count > 0) "Записано поездок: $count. " else "") + fixed + norms + "Файл: «${nameOf(uri)}».")
+            AlertDialog.Builder(activity).setMessage("Готово. " + (if (count > 0) "Записано маршрутов: $count. " else "") + fixed + norms + "Файл: «${nameOf(uri)}».")
                 .setPositiveButton("Понятно", null)
                 .setNeutralButton("Вернуть как было") { _, _ -> inBackground({ overwrite(uri, backup) }) { message("Файл снова такой, каким был.") } }
                 .show()
@@ -297,7 +297,7 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
             askForTemplate { start(month, routes) }
             return
         }
-        AlertDialog.Builder(activity).setTitle("Excel за месяц: поездок ${routes.size}")
+        AlertDialog.Builder(activity).setTitle("Excel за месяц: маршрутов ${routes.size}")
             .setItems(arrayOf("Сохранить в телефон или на Диск", "Отправить (почта, мессенджер, Диск)", "Сменить таблицу-образец")) { _, which ->
                 when (which) {
                     0 -> create(month, routes) {
