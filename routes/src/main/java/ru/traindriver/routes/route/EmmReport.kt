@@ -111,17 +111,20 @@ object EmmReport {
             return (if (even) km.toDouble() else -km.toDouble()) - if (LineStations.isEntrySignal(place)) 0.5 else 0.0
         }
 
+        val unknownStation = if (even == null) "укажите откуда и куда в разделе 1" else "выберите восток или юг в разделе 1"
         val stops = e.stops.filter { it.place.isNotBlank() || it.arrival.isNotBlank() || it.departure.isNotBlank() }
         val route = e.copy(stops = stops)
         val places = stops.mapIndexed { i, stop ->
             val owner = even?.let { LineStations.previousStation(stop.place, it, branch) }
-            val isKm = stop.place.trim().toIntOrNull() != null
+            val isKm = LineStations.isKm(stop.place)
             val lines = mutableListOf<Line>()
-            if (owner != null) lines.add(Line("Относится к станции", owner))
+            val between = isKm || LineStations.isEntrySignal(stop.place) || LineStations.section(stop.place) != null
+            if (owner != null || between) lines.add(Line("Относится к станции", owner ?: unknownStation))
             // Станцию по боковому пути могли пройти и без остановки.
             val passed = i in 1 until stops.lastIndex && stop.arrival.isBlank() && stop.departure.isBlank()
             if (!passed && (stop.arrival.isNotBlank() || i > 0)) lines.add(Line("Прибытие", stop.arrival))
             if (!passed && (stop.departure.isNotBlank() || i < stops.lastIndex)) lines.add(Line("Отправление", stop.departure))
+            stop.idleMinutes()?.let { lines.add(Line("Простояли", WorkTime.formatIdle(it))) }
             if (stop.sideTrack) lines.add(Line("Боковой путь", track(stop.note)))
             Place(LineStations.label(stop.place.trim()) + if (passed) PASSED else "", progress(stop.place), lines, stop.place.takeIf { !isKm && owner == null && !LineStations.isEntrySignal(it) })
         }.toMutableList()
@@ -158,8 +161,7 @@ object EmmReport {
             places.add(if (at < 0) places.size else at, Place(station + PASSED, own, lines.toMutableList(), station))
         }
         if (unknown.isNotEmpty()) {
-            val hint = if (even == null) "укажите откуда и куда в разделе 1" else "выберите восток или юг в разделе 1"
-            places.add(Place("К какой станции — непонятно: $hint", null, warnings(unknown).toMutableList()))
+            places.add(Place("К какой станции — непонятно: $unknownStation", null, warnings(unknown).toMutableList()))
         }
         return places.map { Card(it.title.ifBlank { "Станция не указана" }, it.lines) }
     }

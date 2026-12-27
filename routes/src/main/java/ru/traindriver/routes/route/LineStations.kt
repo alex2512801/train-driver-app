@@ -47,6 +47,9 @@ object LineStations {
         return starts + others.filter { normalize(it).contains(wanted) }
     }
 
+    private val KM_TEXT = Regex("^(\\d{4})\\s*км", RegexOption.IGNORE_CASE)
+    private val SECTION_WORD = Regex("^(перегон|пер\\.)\\s*", RegexOption.IGNORE_CASE)
+
     /** Стоит до таблиц: он нужен уже при их создании, в [normalize]. */
     private val ENTRY_SIGNAL = Regex("^вх[. ]\\s*", RegexOption.IGNORE_CASE)
 
@@ -68,13 +71,18 @@ object LineStations {
     fun isSame(one: String, other: String): Boolean = one.isNotBlank() && normalize(one) == normalize(other)
 
     /** Километр станции или число, если вместо станции вписан сам километр. */
-    fun kmOf(place: String): Int? = place.trim().toIntOrNull() ?: KM_BY_NAME[normalize(place)]
+    fun kmOf(place: String): Int? = number(place) ?: KM_BY_NAME[normalize(place)]
+
+    /** Километр могли записать и словами: "6234 км", "6234км 5 пк". */
+    private fun number(place: String): Int? = place.trim().let { it.toIntOrNull() ?: KM_TEXT.find(it)?.groupValues?.get(1)?.toInt() }
+
+    fun isKm(place: String): Boolean = number(place) != null
 
     /** Как место показать: станция — как есть, километр — "6386 км". */
     fun label(place: String): String = if (place.trim().toIntOrNull() != null) "${place.trim()} км" else place
 
     /** Такие километры есть и на востоке, и на юге: без выбора ветки место не определить. */
-    fun needsBranch(place: String): Boolean = place.trim().toIntOrNull()?.let { it > KM_KARYMSKAYA } ?: false
+    fun needsBranch(place: String): Boolean = number(place)?.let { it > KM_KARYMSKAYA } ?: false
 
     fun branchOf(place: String): String? = when (normalize(place)) {
         in SOUTH_NAMES -> BRANCH_SOUTH
@@ -87,7 +95,7 @@ object LineStations {
     /** Перегон "Новая-Маккавеево" — две его станции; у самих станций дефис тоже бывает. */
     fun section(place: String): Pair<String, String>? {
         if (kmOf(place) != null) return null
-        val text = place.trim()
+        val text = place.trim().replace(SECTION_WORD, "").replace('–', '-').replace('—', '-')
         return text.indices.filter { text[it] == '-' }.map { text.take(it).trim() to text.drop(it + 1).trim() }
             .find { (one, other) -> one.toIntOrNull() == null && other.toIntOrNull() == null && kmOf(one) != null && kmOf(other) != null }
     }
@@ -95,7 +103,7 @@ object LineStations {
     /** К какой станции относится стоянка — предыдущая по ходу: для километра и для стоянки у
      *  входного светофора или на перегоне. Для стоянки на самой станции null. */
     fun previousStation(place: String, even: Boolean, branch: String?): String? {
-        place.trim().toIntOrNull()?.let { return stationBehind(it, even, branch) }
+        number(place)?.let { return stationBehind(it, even, branch) }
         section(place)?.let { (one, other) -> return if ((kmOf(one)!! < kmOf(other)!!) == even) one else other }
         if (!isEntrySignal(place)) return null
         val km = kmOf(place) ?: return null
