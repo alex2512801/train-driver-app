@@ -11,8 +11,8 @@ android {
         applicationId = "ru.traindriver.routes"
         minSdk = 26
         targetSdk = 34
-        versionCode = 56
-        versionName = "1.46"
+        versionCode = 57
+        versionName = "1.47"
         // Библиотека распознавания речи — только под настоящие телефоны, без эмуляторов.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }

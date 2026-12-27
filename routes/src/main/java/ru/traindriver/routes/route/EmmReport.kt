@@ -21,7 +21,7 @@ object EmmReport {
             sections.add(Section("ВРЕМЯ", listOf(times(e))))
             sections.add(Section("ЭЛЕКТРОВОЗ", listOf(Card("", listOfNotNull(
                 Line("Серия", withCode(e.locoSeries, LocomotiveTable.emmCode(e.locoSeries))), Line("Номер", e.locoNumber), Line("Депо приписки", withCode(depotName(e.depotAssignment), depotCode(e.depotAssignment))),
-                railway(e.depotAssignment)?.let { Line("Железная дорога", withCode(it.name, it.code)) }
+                railway(e.depotAssignment)?.let { Line("Железная дорога", it.name) }
             )))))
             // В ЭММ это обычно подставляется само, здесь — чтобы сверить.
             sections.add(Section("ПОЕЗД (ДЛЯ ПРОВЕРКИ)", e.compositions().mapIndexed { i, train ->
