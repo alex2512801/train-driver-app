@@ -3,12 +3,13 @@ package ru.traindriver.routes.route
 /**
  * Показания счётчиков с фотографии дисплея электровоза: сверху расход, под ним рекуперация, строки
  * "N1: 10040484.8". Буквы распознаватель читает ненадёжно (он знает только латиницу), поэтому опора —
- * сами числа, номера N1-N4 и пустая строка заголовка между двумя группами.
+ * сами числа, номера N1-N4 и пустая строка заголовка между двумя группами. На других электровозах
+ * показания стоят таблицей, см. [MeterTable].
  */
 object MeterScreen {
 
-    /** Распознанное слово: [x] — левый край, [y] — середина по высоте. */
-    data class Word(val text: String, val x: Float, val y: Float)
+    /** Распознанное слово: [x] и [right] — левый и правый края, [y] — середина по высоте. */
+    data class Word(val text: String, val x: Float, val y: Float, val right: Float = x)
 
     /** Показания по порядку счётчиков без десятых; null — строка есть, но не прочиталась. */
     data class Readings(val traction: List<String?>, val regen: List<String?>, val locoNumber: String? = null, val top: Float = 0f, val bottom: Float = 0f) {
@@ -30,6 +31,7 @@ object MeterScreen {
     /** [lines] — слова построчно, как их отдал распознаватель. null — показаний на снимке не нашлось. */
     fun read(lines: List<List<Word>>): Readings? {
         val fixed = lines.filter { it.isNotEmpty() }.map { line -> line.map { it.copy(text = digits(it.text)) } }
+        MeterTable.read(fixed)?.let { return it }
         val rows = fixed.mapNotNull { row(it, fixed) }.sortedBy { it.y }
         if (rows.size < 2) return null
         val step = rows.zipWithNext { a, b -> b.y - a.y }.min()
