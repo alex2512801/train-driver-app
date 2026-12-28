@@ -75,7 +75,7 @@ class RouteEnergyActivity : KeypadEntryActivity() {
         fun lines(title: String, values: List<String?>) = title + values.mapIndexed { i, value -> "\n  N${i + 1}: ${value ?: "не прочиталось"}" }.joinToString("")
         view.findViewById<TextView>(R.id.mrText).text = lines("Расход (тяга)", readings.traction) + "\n" + lines("Рекуперация", readings.regen)
         val warnings = listOfNotNull(
-            readings.locoNumber?.takeIf { draft.locoNumber.isNotBlank() && it != draft.locoNumber }?.let { "На дисплее электровоз $it, а в маршруте ${draft.locoNumber}." },
+            readings.locoNumber?.takeIf { draft.locoNumber.isNotBlank() && it !in draft.locoNumber.split("/") }?.let { "На дисплее электровоз $it, а в маршруте ${draft.locoNumber}." },
             if (readings.isFull) null else "Что не прочиталось, впишите сами или снимите ещё раз."
         )
         view.findViewById<TextView>(R.id.mrWarning).apply {

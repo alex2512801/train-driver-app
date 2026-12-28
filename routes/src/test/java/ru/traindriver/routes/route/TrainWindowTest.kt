@@ -98,6 +98,12 @@ class TrainWindowTest {
     fun pairOfVl80() {
         val train = read("39C5K@529,792 | 11521@" to "BJ80P@529,792 | 16141@", "11522@" to "16142@", "11523@" to "17431@")!!
         assertEquals(listOf("ВЛ80р (1,5)", "1614/1743"), listOf(train.series, train.locoNumber))
+        // Отдельная секция бывает и первой: порядок — как на экране.
+        assertEquals("1592/1676", read("39C5K@529,792 | 11521@" to "BJ80P@529,792 | 15922@", "11522@" to "16761@", "11523@" to "16762@")!!.locoNumber)
+        // У 3ЭС5К секции одного электровоза: другой номер — ошибка чтения, а не второй электровоз.
+        val misread = read("11522@" to "11622@")!!
+        assertNull(misread.locoNumber)
+        assertTrue(misread.warnings.single().contains("1152, 1162"))
     }
 
     @Test

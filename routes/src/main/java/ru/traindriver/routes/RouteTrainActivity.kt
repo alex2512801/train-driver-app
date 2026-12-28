@@ -108,7 +108,7 @@ class RouteTrainActivity : KeypadEntryActivity() {
 
         // Порядок стрелок — как строки на экране.
         trainSpecs = listOf(
-            InputSpec(locoNumber, 5), InputSpec(trainNumber, 5), InputSpec(netto, 5), InputSpec(brutto, 5), InputSpec(axlesInput, 3), InputSpec(condLengthInput, 3)
+            InputSpec(locoNumber, 5, pair = true), InputSpec(trainNumber, 5), InputSpec(netto, 5), InputSpec(brutto, 5), InputSpec(axlesInput, 3), InputSpec(condLengthInput, 3)
         )
         deviceSpec = InputSpec(safetyDeviceNumber, 8)
         temperatureSpec = InputSpec(temperature, 2)

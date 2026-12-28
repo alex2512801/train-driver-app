@@ -32,6 +32,7 @@ object TrainWindow {
     /** Между строками "Масса" и "Осей" ещё четыре. */
     private const val WEIGHT_TO_AXLES = 5
     private const val MAX_SECTIONS = 4
+    private const val TWO_2ES5K = "2х2ЭС5К"
     /** Четыре цифры номера и цифра секции. */
     private const val SECTION_DIGITS = 5
     private const val MAX_STUCK = 7
@@ -92,11 +93,14 @@ object TrainWindow {
         fun section(row: List<Word>) = row.firstOrNull { word -> number(word, 3..MAX_STUCK) && if (numberTitle != null) abs(word.x - numberTitle.x) < numberTitle.right - numberTitle.x else word === row.getOrNull(1) }
         val sections = table.map { section(it) }.takeWhile { it != null }.filterNotNull()
         // К номеру прилипла цифра соседнего столбца — такая строка только считается.
+        val named = crew.firstOrNull()?.takeIf { sections.isNotEmpty() && it !== sections[0] }?.let { series(it.text, sections.size) }
         val numbers = sections.filter { it.text.length <= SECTION_DIGITS }.map { it.text.dropLast(1).trimStart('0') }.distinct()
-        val locoNumber = numbers.takeIf { it.isNotEmpty() && it.size <= 2 && it.none(String::isEmpty) }?.joinToString("/")
+        // Два номера через черту — у ВЛ80, собранного из секций разных электровозов, и у двух 2ЭС5К; у остальных номер один.
+        val agree = numbers.size == 1 || numbers.size == 2 && (named == null || named.startsWith("ВЛ80") || named == TWO_2ES5K)
+        val locoNumber = numbers.takeIf { agree && it.none(String::isEmpty) }?.joinToString("/")
         if (sections.size == 1) warnings.add("Секция электровоза прочиталась одна — сверьте серию и номер.")
-        if (numbers.size > 2) warnings.add("Номера секций не сошлись — сверьте номер электровоза.")
-        val series = crew.firstOrNull()?.takeIf { sections.isNotEmpty() && it !== sections[0] }?.let { series(it.text, sections.size, numbers.size) }
+        if (numbers.size > 1 && !agree) warnings.add("Номера секций не сошлись (${numbers.joinToString()}) — впишите номер сами.")
+        val series = named?.takeIf { it != TWO_2ES5K || numbers.size == 2 }
 
         val right = sections.firstOrNull()?.let { loco -> crew.filter { it.x > loco.right } } ?: emptyList()
         val service = right.indexOfFirst { '/' in it.text }
@@ -118,12 +122,12 @@ object TrainWindow {
     }
 
     /** Серия по числу секций: у ВЛ80 в списке свои названия для двух, трёх и четырёх секций. */
-    private fun series(read: String, sections: Int, locomotives: Int): String? {
+    private fun series(read: String, sections: Int): String? {
         val name = LookAlike.best(read, LocomotiveTable.SERIES.map { it.substringBefore(" (") }.distinct()) { it }
         // У 2ЭС5К, 3ЭС5К и 4ЭС5К прочитанная цифра должна сойтись с числом секций.
         if (name != null && name.endsWith("ЭС5К") && name[0].isDigit()) return when {
             name[0].digitToInt() == sections -> name
-            name == "2ЭС5К" && sections == 4 && locomotives == 2 -> "2х2ЭС5К"
+            name == "2ЭС5К" && sections == 4 -> TWO_2ES5K
             else -> null
         }
         return LocomotiveTable.SERIES.filter { it.substringBefore(" (") == name }.let { same ->

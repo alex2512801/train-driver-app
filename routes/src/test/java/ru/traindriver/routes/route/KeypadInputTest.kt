@@ -29,4 +29,13 @@ class KeypadInputTest {
 
     @Test
     fun extraDigitIsIgnored() = assertNull(KeypadInput.append("9630", "1", 4, null, false))
+
+    @Test
+    fun twoLocomotiveNumbers() {
+        assertEquals("1676/", KeypadInput.slash("1676"))
+        assertEquals("1676/", KeypadInput.slash("1676/"))
+        assertEquals("", KeypadInput.slash(""))
+        assertEquals("1676/", KeypadInput.beforeSlash("1676/1592"))
+        assertEquals("", KeypadInput.beforeSlash("1676"))
+    }
 }

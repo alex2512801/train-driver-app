@@ -45,6 +45,8 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
         val decimal: Boolean = false,
         /** Часы промежутка времени, их бывает и больше 24; следом в списке идут минуты. */
         val duration: Boolean = false,
+        /** Номер бывает двойным, через черту: "1614/1743". [maxLength] — длина одного номера. */
+        val pair: Boolean = false,
         val isVisible: () -> Boolean = { true }
     )
 
@@ -174,7 +176,10 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
         val textField = if (active == null) focusedTextField() else null
         val field = if (panelClosed) null else active?.view ?: textField
         val showLetters = field != null && textField != null && lettersOn
-        findViewById<View>(R.id.keypadComma).visibility = if (active?.decimal == true) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.keypadComma).apply {
+            text = if (active?.pair == true) "/" else ","
+            visibility = if (active?.decimal == true || active?.pair == true) View.VISIBLE else View.GONE
+        }
         findViewById<View>(R.id.keypadLetters).visibility = if (textField != null) View.VISIBLE else View.GONE
         val digits = findViewById<View>(R.id.keypadPanel)
         val wasShown = digits.visibility == View.VISIBLE || letters.visibility == View.VISIBLE
@@ -308,9 +313,11 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
             focusedTextField()?.let { it.text.replace(minOf(it.selectionStart, it.selectionEnd), maxOf(it.selectionStart, it.selectionEnd), digit) }
             return
         }
-        val text = KeypadInput.append(spec.view.text.toString(), digit, spec.maxLength, spec.maxValue, startOver) ?: return
+        val old = spec.view.text.toString()
+        val before = if (spec.pair && !startOver) KeypadInput.beforeSlash(old) else ""
+        val text = KeypadInput.append(old.drop(before.length), digit, spec.maxLength, spec.maxValue, startOver) ?: return
         startOver = false
-        spec.view.setText(text)
+        spec.view.setText(before + text)
         if (text.length >= spec.maxLength) moveOn(spec)
     }
 
@@ -362,7 +369,8 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
                 digits.isEmpty() -> notUnderstood(said)
                 digits.length > spec.maxLength -> notUnderstood(digits, "Слишком много цифр")
                 else -> {
-                    field.setText(digits)
+                    val old = field.text.toString()
+                    field.setText(if (spec.pair && old.endsWith("/")) old + digits else digits)
                     startOver = false
                     moveOn(spec)
                 }
@@ -390,7 +398,13 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
     }
 
     private fun appendComma() {
-        val field = active?.view ?: return
+        val spec = active ?: return
+        val field = spec.view
+        if (spec.pair) {
+            startOver = false
+            field.setText(KeypadInput.slash(field.text.toString()))
+            return
+        }
         val text = if (startOver) "" else field.text.toString()
         startOver = false
         if (',' !in text) field.setText(text.ifEmpty { "0" } + ",")

@@ -15,4 +15,10 @@ object KeypadInput {
         if (number > maxValue) return null
         return if (candidate.length < maxLength && number * 10 > maxValue) candidate.padStart(maxLength, '0') else candidate
     }
+
+    /** Начало "1614/" в номере двух электровозов "1614/1743": набирают то, что после черты. */
+    fun beforeSlash(text: String): String = text.take(text.lastIndexOf('/') + 1)
+
+    /** Черта ставится одна и только после номера. */
+    fun slash(text: String): String = if (text.isEmpty() || '/' in text) text else "$text/"
 }
