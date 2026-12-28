@@ -36,7 +36,7 @@ class RouteEnergyActivity : KeypadEntryActivity() {
     private var tractionOk = true
     private var regenOk = true
     private var hundredths = true
-    private val camera = MeterCamera(this, ::showReadings)
+    private val camera = ScreenCamera(this, ScreenCamera.METERS, ::showReadings)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

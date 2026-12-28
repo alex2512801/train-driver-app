@@ -79,7 +79,7 @@ fun VoiceInput.fill(field: EditText, kind: VoiceKind) {
     }
 }
 
-private fun knownNames(context: Context): Set<String> {
+internal fun knownNames(context: Context): Set<String> {
     val trips = RoutesStore.loadAll(context)
     return (trips.flatMap { listOf(it.handoverName, it.receiverName, it.assistantDriver) + it.orders.flatMap { order -> order.confirmers } } +
         ChoiceList.ASSISTANTS.options(context, "")).map { it.trim() }.filter { it.isNotEmpty() }.toSet()

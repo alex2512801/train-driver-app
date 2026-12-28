@@ -1,10 +1,12 @@
 package ru.traindriver.routes
 
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -18,6 +20,8 @@ import ru.traindriver.routes.route.PersonName
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.TrainChange
+import ru.traindriver.routes.route.TrainFields
+import ru.traindriver.routes.route.TrainWindow
 import ru.traindriver.routes.route.compositions
 import ru.traindriver.routes.route.differenceFrom
 
@@ -38,6 +42,9 @@ class RouteTrainActivity : KeypadEntryActivity() {
     }
 
     private val autopilotRows = mutableListOf<AutopilotRow>()
+    private val camera = ScreenCamera(this, ScreenCamera.TRAIN, ::showTrain)
+    /** Записать прочитанное с фото в поля; чего не прочитали, остаётся как было. */
+    private var fill: (TrainFields) -> Unit = {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,6 +114,17 @@ class RouteTrainActivity : KeypadEntryActivity() {
         temperatureSpec = InputSpec(temperature, 2)
         rebindKeypad()
 
+        findViewById<Button>(R.id.rpPhotoButton).setOnClickListener { camera.start() }
+        fill = { read ->
+            currentFocus?.clearFocus()
+            read.series?.let { seriesChoice.fill(it) }
+            read.depot?.let { depot.fill(it) }
+            read.crew?.let { handoverRole.fill(it) }
+            for ((field, value) in listOf(
+                locoNumber to read.locoNumber, trainNumber to read.trainNumber, netto to read.nettoT, brutto to read.bruttoT,
+                axlesInput to read.axles, condLengthInput to read.condLength, handoverName to read.driver
+            )) if (value != null) field.setText(value)
+        }
         findViewById<Button>(R.id.rpDoneButton).setOnClickListener { finish() }
         autosave { current ->
             current.copy(
@@ -133,6 +151,30 @@ class RouteTrainActivity : KeypadEntryActivity() {
                 temperatureC = temperature.text.toString().let { if (belowZero && it.any { digit -> digit != '0' }) "-$it" else it }
             )
         }
+    }
+
+    /** Прочитанное показывается рядом со снимком: в поля идёт только после проверки глазами. */
+    private fun showTrain(train: TrainWindow.Train, photo: Bitmap) {
+        val read = TrainFields.of(train, ChoiceList.DEPOTS.options(this, ""), knownNames(this))
+        val view = LayoutInflater.from(this).inflate(R.layout.dialog_meter_readings, null)
+        view.findViewById<ImageView>(R.id.mrPhoto).setImageBitmap(photo)
+        view.findViewById<TextView>(R.id.mrText).apply {
+            text = read.lines().joinToString("\n") { (name, value) -> "$name: ${value ?: "не прочиталось"}" }
+            textSize = 16f
+        }
+        view.findViewById<TextView>(R.id.mrWarning).apply {
+            text = read.warnings.joinToString("\n")
+            visibility = if (read.warnings.isEmpty()) View.GONE else View.VISIBLE
+        }
+        val dialog = AlertDialog.Builder(this).setTitle("Сверьте с фото").setView(view).setNegativeButton("Отмена", null).create()
+        view.findViewById<Button>(R.id.mrSdano).apply {
+            text = "Записать в маршрут"
+            setOnClickListener {
+                fill(read)
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
     }
 
     private lateinit var temperatureSpec: InputSpec

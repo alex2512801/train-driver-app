@@ -31,13 +31,14 @@
             android:padding="12dp">
 
             <TextView style="@style/RouteSectionLabel" android:text="ЭЛЕКТРОВОЗ И ПОЕЗД" android:layout_marginTop="0dp" />
+            <Button android:id="@+id/rpPhotoButton" style="@style/HeaderToggleButton" android:layout_width="match_parent" android:layout_marginBottom="8dp" android:text="&#128247;  С фото экрана ГИД" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Серия" android:textColor="@color/text_label" android:textSize="13sp" />
                 <Button android:id="@+id/rpSeriesButton" style="@style/HeaderToggleButton" android:layout_width="0dp" android:layout_weight="1" />
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="№ электровоза" android:textColor="@color/text_label" android:textSize="13sp" />
-                <EditText android:id="@+id/rpLocoNumberInput" style="@style/RestrictionDigitBox" android:layout_width="90dp" android:textSize="16sp" android:inputType="number" android:maxLength="5" />
+                <EditText android:id="@+id/rpLocoNumberInput" style="@style/RestrictionDigitBox" android:layout_width="120dp" android:textSize="16sp" android:inputType="number" android:maxLength="11" />
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
                 <TextView android:layout_width="140dp" android:layout_height="wrap_content" android:text="Приписка эл-за" android:textColor="@color/text_label" android:textSize="13sp" />

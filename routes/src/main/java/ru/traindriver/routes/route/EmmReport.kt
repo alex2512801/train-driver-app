@@ -65,7 +65,7 @@ object EmmReport {
         RAILWAY.find(depot)?.let { RAILWAYS[it.groupValues[1].lowercase()] }
 
     /** Код депо: две цифры дороги и две цифры номера, "ТЧЭ-3 Чита Заб ж.д." — 9403. */
-    private fun depotCode(depot: String): String? {
+    internal fun depotCode(depot: String): String? {
         val number = DEPOT_NUMBER.find(depot)?.groupValues?.get(1) ?: return null
         return railway(depot)?.let { it.code + number.padStart(2, '0') }
     }

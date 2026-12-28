@@ -33,6 +33,13 @@ class ChoiceButton(
         if (newValue.isNotEmpty()) next?.requestFocus()
     }
 
+    /** Значение, прочитанное с фото; курсор никуда не переходит. */
+    fun fill(newValue: String) {
+        value = newValue
+        refresh()
+        onChange(newValue)
+    }
+
     private fun refresh() {
         button.text = "${value.ifBlank { hint }}  ▾"
     }

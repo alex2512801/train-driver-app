@@ -12,7 +12,7 @@ object MeterScreen {
     data class Word(val text: String, val x: Float, val y: Float, val right: Float = x)
 
     /** Показания по порядку счётчиков без десятых; null — строка есть, но не прочиталась. */
-    data class Readings(val traction: List<String?>, val regen: List<String?>, val locoNumber: String? = null, val top: Float = 0f, val bottom: Float = 0f) {
+    data class Readings(val traction: List<String?>, val regen: List<String?>, val locoNumber: String? = null, override val top: Float = 0f, override val bottom: Float = 0f) : PhotoArea {
         val isFull get() = (traction + regen).none { it == null }
     }
 
@@ -86,7 +86,7 @@ object MeterScreen {
         all.flatten().filter { it.text.count(Char::isDigit) >= 6 && it.y != word.y }.minOfOrNull { Math.abs(it.y - word.y) } ?: 0f
 
     /** "1OO40484.8" — буквы внутри числа, похожие на цифры. */
-    private fun digits(word: String): String {
+    internal fun digits(word: String): String {
         val label = Regex("^([NMHИН№])([lI|])([:;.]?)$").find(word)
         if (label != null) return label.groupValues[1] + "1" + label.groupValues[3]
         if (word.count(Char::isDigit) * 2 < word.length || word.first() in "NMHИН№") return word
