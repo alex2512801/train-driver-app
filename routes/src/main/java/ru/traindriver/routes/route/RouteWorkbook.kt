@@ -68,6 +68,8 @@ object RouteWorkbook {
             CellValue.Empty -> ""
         }
         val text = cells(e, finished).filterNot { (cell, value) -> (cell in CHANGE_FORCE_CELLS || cell in STAMP_CELLS || cell.startsWith(StripRepair.MARK_COLUMN) || cell.startsWith(CommentRepair.COLUMN)) && plain(value).isEmpty() }
+            // Без галочки лист такой же, как до её появления: прежние листы от неё не считаются изменёнными.
+            .filterNot { (cell, value) -> cell == StampRepair.MOUNTAIN_TITLE || cell == StampRepair.MOUNTAIN && plain(value) == yesNo(false) }
             .entries.joinToString("\n") { (cell, value) -> "$cell=${plain(value)}" }
         return "${e.id}:" + MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).take(8).joinToString("") { "%02x".format(it) }
     }
@@ -168,6 +170,8 @@ object RouteWorkbook {
             if (row >= OWN_BRAKES_FROM) text("S$row", if (brake.axles.isBlank()) "" else brake.coefficient)
             text("T$row", brake.axles)
         }
+        put(StampRepair.MOUNTAIN_TITLE, CellValue.Styled(CellValue.Text("Расчет ТБ на горный участок (да / нет)"), "L29"))
+        put(StampRepair.MOUNTAIN, CellValue.Styled(CellValue.Text(yesNo(e.mountainBrakeCalc)), "G30"))
         put("X31", CellValue.Text(if (e.certificatePassed) "Передал" else "Нет"))
         val passed = e.passedCertificate()
         val force = passed.brakeShoeTotals().totalForce

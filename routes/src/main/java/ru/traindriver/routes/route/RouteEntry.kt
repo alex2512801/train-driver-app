@@ -300,6 +300,8 @@ data class RouteEntry(
     val extraCertificates: List<ExtraCertificate> = emptyList(),
     /** На какой состав справку передали, если их несколько; null — на последний, см. [passedCertificate]. */
     val passedTrain: Int? = null,
+    /** Едут через перевал: в распечатку идёт и расчёт ТБ на горный участок. */
+    val mountainBrakeCalc: Boolean = false,
     val brakeTests: List<BrakeTest> = emptyList(),
     /** Процент, вписанный руками в прежних версиях; теперь он считается по [autopilotTrips]. */
     val autopilotPercent: String = "",
@@ -493,7 +495,7 @@ data class RouteEntry(
         return lines.joinToString("\n")
     }
 
-    private fun brakeShoeCalc(): String? = brakeCalc(mountain = false)?.let { "$it; ${brakeCalc(mountain = true)}" }
+    private fun brakeShoeCalc(): String? = brakeCalc(mountain = false)?.let { if (mountainBrakeCalc) "$it; ${brakeCalc(mountain = true)}" else it }
 
     /** Состав в пути менялся — на каждый новый поезд помощник пишет свой расчёт. Если вес и оси
      *  остались прежними (сменился только номер), второй раз тот же расчёт не пишется. */
@@ -959,6 +961,7 @@ object RoutesStore {
         put("densityFact2", e.densityFact2)
         put("densityFact4", e.densityFact4)
         e.passedTrain?.let { put("passedTrain", it) }
+        put("mountainBrakeCalc", e.mountainBrakeCalc)
         put("extraCertificates", JSONArray().apply { for (c in e.extraCertificates) put(certificateToJson(c)) })
         put("trainChanges", JSONArray().apply { for (change in e.trainChanges) put(trainChangeToJson(change)) })
         val brakeTestsArray = JSONArray()
@@ -1050,6 +1053,7 @@ object RoutesStore {
             },
             densityFact2 = o.optString("densityFact2"),
             densityFact4 = o.optString("densityFact4"),
+            mountainBrakeCalc = o.optBoolean("mountainBrakeCalc"),
             passedTrain = if (o.has("passedTrain")) o.optInt("passedTrain") else null,
             extraCertificates = o.optJSONArray("extraCertificates").let { array -> List(array?.length() ?: 0) { certificateFromJson(array!!.getJSONObject(it)) } },
             trainChanges = o.optJSONArray("trainChanges").let { array -> List(array?.length() ?: 0) { trainChangeFromJson(array!!.getJSONObject(it)) } },

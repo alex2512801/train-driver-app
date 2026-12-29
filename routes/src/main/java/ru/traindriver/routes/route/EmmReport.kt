@@ -7,7 +7,10 @@ object EmmReport {
     class Section(val title: String, val cards: List<Card>)
 
     /** Одна рамка: секция электровоза, следование пассажиром, станция. [columns] — названия двух столбцов, если в строках по два значения. */
-    class Card(val title: String, val lines: List<Line>, val columns: Pair<String, String>? = null)
+    class Card(val title: String, val lines: List<Line>, val columns: Pair<String, String>? = null, val stops: List<StopLine> = emptyList())
+
+    /** Одна стоянка в рамке станции: на самой станции или на перегоне за ней. Пусто — не заполнено, null — времени здесь и не бывает. */
+    data class StopLine(val place: String, val arrival: String?, val departure: String?, val idle: String?)
 
     /** Пустое [value] — не заполнено; [second] — значение второго столбца, см. [Card.columns]. */
     data class Line(val label: String, val value: String, val second: String = "")
@@ -111,7 +114,11 @@ object EmmReport {
         ))
     }
 
-    private class Place(val title: String, val progress: Double?, val lines: MutableList<Line>, val station: String? = null)
+    /** Рамка станции; [station] = null — к какой станции относится, непонятно. */
+    private class Place(val title: String, val progress: Double?, val station: String?) {
+        val stops = mutableListOf<StopLine>()
+        val lines = mutableListOf<Line>()
+    }
 
     private fun stations(e: RouteEntry): List<Card> {
         val even = e.isEven()
@@ -122,34 +129,43 @@ object EmmReport {
             return (if (even) km.toDouble() else -km.toDouble()) - if (LineStations.isEntrySignal(place)) 0.5 else 0.0
         }
 
-        val unknownStation = if (even == null) "укажите откуда и куда в разделе 1" else "выберите восток или юг в разделе 1"
+        val unknownStation = "К какой станции — непонятно: " + if (even == null) "укажите откуда и куда в разделе 1" else "выберите восток или юг в разделе 1"
         val stops = e.stops.filter { it.place.isNotBlank() || it.arrival.isNotBlank() || it.departure.isNotBlank() }
         val route = e.copy(stops = stops)
-        val places = stops.mapIndexed { i, stop ->
-            val owner = even?.let { LineStations.previousStation(stop.place, it, branch) }
-            val isKm = LineStations.isKm(stop.place)
-            val lines = mutableListOf<Line>()
-            val between = isKm || LineStations.isEntrySignal(stop.place) || LineStations.section(stop.place) != null
-            if (owner != null || between) lines.add(Line("Относится к станции", owner ?: unknownStation))
+        val places = mutableListOf<Place>()
+        fun isBetween(stop: Stop) = LineStations.isKm(stop.place) || LineStations.isEntrySignal(stop.place) || LineStations.section(stop.place) != null
+        // Стоянки на перегоне идут под станцией, которую перед ними проехали.
+        val placeOf = stops.mapIndexed { i, stop ->
+            val between = isBetween(stop)
+            val station = if (between) even?.let { LineStations.previousStation(stop.place, it, branch) } else stop.place.trim()
+            val title = station?.ifEmpty { "Станция не указана" } ?: unknownStation
+            val place = places.lastOrNull()?.takeIf { it.title == title || station != null && LineStations.isSame(it.station ?: "", station) }
+                ?: Place(title, station?.let { progress(it) }, station).also { places.add(it) }
+            val name = if (between) LineStations.label(stop.place.trim()) else "станция"
             // Станцию по боковому пути могли пройти и без остановки.
             val passed = i in 1 until stops.lastIndex && stop.arrival.isBlank() && stop.departure.isBlank()
-            if (!passed && (stop.arrival.isNotBlank() || i > 0)) lines.add(Line("Прибытие", stop.arrival))
-            if (!passed && (stop.departure.isNotBlank() || i < stops.lastIndex)) lines.add(Line("Отправление", stop.departure))
-            stop.idleMinutes()?.let { lines.add(Line("Простояли", WorkTime.formatIdle(it))) }
-            if (stop.sideTrack) lines.add(Line("Боковой путь", track(stop.note)))
-            Place(LineStations.label(stop.place.trim()) + if (passed) PASSED else "", progress(stop.place), lines, stop.place.takeIf { !isKm && owner == null && !LineStations.isEntrySignal(it) })
-        }.toMutableList()
+            if (!passed) place.stops.add(StopLine(
+                name, stop.arrival.takeIf { it.isNotBlank() || i > 0 }, stop.departure.takeIf { it.isNotBlank() || i < stops.lastIndex },
+                stop.idleMinutes()?.let { WorkTime.formatIdle(it) }
+            ))
+            if (stop.sideTrack) place.lines.add(Line("Боковой путь" + if (between) ", $name" else "", track(stop.note)))
+            place
+        }
 
         // Манёвры — к той стоянке на станции, во время которой они были.
         val extra = mutableListOf<Pair<Int, Place>>()
         for (m in e.maneuvers.filter { it.minutes() != null }) {
             val position = route.maneuverPosition(m)
-            val here = stops.indices.filter { LineStations.isSame(places[it].station ?: "", m.station) }
+            val here = stops.indices.filter { !isBetween(stops[it]) && LineStations.isSame(stops[it].place, m.station) }
             val line = Line("Маневровая работа", "${m.minutes()} мин")
             val at = if (position - 1 in here || m.station.isBlank() && position > 0) position - 1 else here.lastOrNull()
-            if (at != null) places[at].lines.add(line) else extra.add(position to Place(m.station.ifBlank { "Станция не указана" }, progress(m.station), mutableListOf(line), m.station))
+            if (at != null) placeOf[at].lines.add(line)
+            else extra.add(position to Place(m.station.ifBlank { "Станция не указана" }, progress(m.station), m.station).apply { lines.add(line) })
         }
-        for ((position, place) in extra.reversed()) places.add(position, place)
+        for ((position, place) in extra.reversed()) {
+            val before = placeOf.getOrNull(position - 1)
+            places.add(if (before == null) 0 else places.indexOf(before) + 1, place)
+        }
 
         // Предупреждения — к своей станции, на перегоне — к предыдущей по ходу.
         val unknown = mutableListOf<SpeedRestriction>()
@@ -169,12 +185,13 @@ object EmmReport {
             }
             val own = progress(station)
             val at = places.indexOfFirst { place -> own != null && place.progress != null && place.progress > own }
-            places.add(if (at < 0) places.size else at, Place(station + PASSED, own, lines.toMutableList(), station))
+            places.add(if (at < 0) places.size else at, Place(station, own, station).apply { this.lines.addAll(lines) })
         }
         if (unknown.isNotEmpty()) {
-            places.add(Place("К какой станции — непонятно: $unknownStation", null, warnings(unknown).toMutableList()))
+            val place = places.lastOrNull { it.title == unknownStation } ?: Place(unknownStation, null, null).also { places.add(it) }
+            place.lines.addAll(warnings(unknown))
         }
-        return places.map { Card(it.title.ifBlank { "Станция не указана" }, it.lines) }
+        return places.map { Card(it.title, it.lines, stops = it.stops) }
     }
 
     private fun warnings(list: List<SpeedRestriction>): List<Line> =
@@ -193,6 +210,5 @@ object EmmReport {
         "заб" to Railway("Забайкальская", "94"), "в-с" to Railway("Восточно-Сибирская", "92"), "кяр" to Railway("Красноярская", "88"),
         "д-в" to Railway("Дальневосточная", "96"), "ю-у" to Railway("Южно-Уральская", "80")
     )
-    private const val PASSED = " (без остановки)"
     private val TRACK = Regex("(\\d+\\s?[А-Яа-яЁё]?)\\s*путь")
 }

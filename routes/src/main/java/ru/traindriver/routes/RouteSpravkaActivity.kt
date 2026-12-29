@@ -5,6 +5,8 @@ import android.view.LayoutInflater
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import ru.traindriver.routes.route.BrakePlace
+import ru.traindriver.routes.route.BrakePlaceStore
 import ru.traindriver.routes.route.BrakeTest
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.RouteDraftStore
@@ -27,7 +29,7 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         rebindKeypad()
 
         findViewById<Button>(R.id.rsAddBrakeTestButton).setOnClickListener {
-            addRow(BrakeTest())
+            addRow(if (rows.isEmpty()) BrakePlace.first(BrakePlaceStore.load(this), draft)?.test() ?: BrakeTest() else BrakeTest())
             rebindKeypad()
         }
         findViewById<Button>(R.id.rsDoneButton).setOnClickListener { finish() }

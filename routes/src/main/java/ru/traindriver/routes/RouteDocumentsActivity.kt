@@ -23,6 +23,7 @@ import androidx.appcompat.app.AlertDialog
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
+import ru.traindriver.routes.route.DocumentName
 import ru.traindriver.routes.route.IssuedDocument
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.MoscowTime
@@ -399,13 +400,14 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         if (names.size > free) message(TOO_MANY)
     }
 
-    /** "ВУ-45 18.12.2026 16-37 Карымская" — так файлы называются при отправке. */
+    /** "ВУ-45 18.12.2026 16-37 Карымская" — так документ называется на экране. */
     private fun title(row: Row): String =
         listOf(row.kind.title, MoscowTime.format("dd.MM.yyyy").format(row.dateMillis), row.time.value.replace(':', '-'), row.station.value).filter { it.isNotBlank() }.joinToString(" ")
 
+    /** Имя файла при отправке, см. [DocumentName]: снимки одного вида документов нумеруются подряд за всю поездку. */
     private fun title(row: Row, name: String): String {
-        val files = shownFiles(row)
-        return title(row) + (if (files.size > 1) " (${files.indexOf(name) + 1})" else "") + DocumentFiles.extension(name)
+        val files = rows.filter { it.kind == row.kind }.flatMap { shownFiles(it) }
+        return DocumentName.of(row.kind.title, draft, files.indexOf(name) + 1, files.size) + DocumentFiles.extension(name)
     }
 
     override fun onDestroy() {

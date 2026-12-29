@@ -131,10 +131,26 @@ class TrainChangeTest {
     }
 
     @Test
+    fun mountainCalcByTick() {
+        fun cells(e: RouteEntry) = RouteWorkbook.cells(e).mapValues { (_, v) -> if (v is CellValue.Styled) v.value else v }
+        assertEquals(listOf(CellValue.Text("нет"), CellValue.Text("да")), listOf(whole, whole.copy(mountainBrakeCalc = true)).map { cells(it)["CW2"] })
+        for (tick in listOf(false, true)) assertEquals(tick, RouteWorkbookReader.entry(cells(whole.copy(mountainBrakeCalc = tick)), 1, whole.dateMillis).mountainBrakeCalc)
+        assertTrue(RouteWorkbook.mark(whole, true) != RouteWorkbook.mark(whole.copy(mountainBrakeCalc = true), true))
+        for (quote in listOf("\"", "&quot;")) {
+            val fixed = StampRepair.repair("<row r=\"1\"><c r=\"AG1\"><f>\$U\$11&amp;$quote; $quote&amp;\$U\$12&amp;$quote$quote&amp;CHAR(13)&amp;CHAR(10)&amp;${quote}П/торм.$quote</f></c></row>")
+            assertTrue(fixed, "\$U\$11&amp;IF(\$CW\$2=\"нет\",\"\",$quote; $quote&amp;\$U\$12)&amp;IF(\$CV\$1=" in fixed)
+            assertEquals(fixed, StampRepair.repair(fixed))
+        }
+    }
+
+    @Test
     fun everyTrainHasItsBrakeCalc() {
-        val calc = "Расчет ТБ 4800 Х 0,3 ÷ 100 = 15; 4800 Х 0,6 ÷ 100 = 29"
+        val calc = "Расчет ТБ 4800 Х 0,3 ÷ 100 = 15"
         assertEquals(listOf(calc), trip.brakeCalcAfterChanges())
         assertEquals(CellValue.Text(calc), RouteWorkbook.cells(trip)["CV1"])
+        val mountain = trip.copy(mountainBrakeCalc = true)
+        assertEquals(CellValue.Text("$calc; 4800 Х 0,6 ÷ 100 = 29"), RouteWorkbook.cells(mountain)["CV1"])
+        assertTrue("Расчет ТБ 6000 Х 0,3 ÷ 100 = 18; 6000 Х 0,6 ÷ 100 = 36\n" in mountain.printoutHeader("", "", ""))
         assertEquals(CellValue.Empty, RouteWorkbook.cells(whole)["CV1"])
         assertEquals(emptyList<String>(), whole.copy(trainChanges = listOf(TrainChange("Дарасун", trainNumber = "4100"))).brakeCalcAfterChanges())
         val sheet = "<row r=\"1\" ht=\"15.75\"><c r=\"AG1\"><f>\$U\$12&amp;\"\"&amp;CHAR(13)&amp;CHAR(10)&amp;\"П/торм.\"</f></c></row>"

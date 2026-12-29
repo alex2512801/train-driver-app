@@ -32,6 +32,25 @@ class WholeTripTest {
     }
 
     @Test
+    fun hoursOfTheWholeTrip() {
+        val there = leg(9, 1, "Чита 1", "Шилка")
+        val on = leg(9, 2, "Шилка", "Чернышевск", "10:00", "18:00")
+        val back = leg(9, 3, "Чернышевск", "Карымская", "09:00", "14:30").copy(passengerTrips = listOf(PassengerTrip(from = "Карымская", to = "Чита 1", yavka = "15:00", sdacha = "17:00")))
+        fun lines(leg: RouteEntry, vararg all: RouteEntry) = WholeTrip.of(leg, all.toList()).hours().map { card -> card.title + card.lines.joinToString("") { ";${it.label}=${it.value}" } }
+        assertEquals(listOf("Чита 1 – Шилка, 01.09;С поездом=6:00;Всего=6:00;Ночные=0:00;Свыше 250 км=6:00"), lines(there, there))
+        assertEquals("За всю поездку, ещё не окончена;Направлений=2;С поездом=14:00;Пассажиром=0:00;Всего=14:00;Ночные=2:00", lines(on, there, on).first())
+        val whole = lines(back, there, on, back, leg(9, 5, "Чита 1", "Шилка"))
+        assertEquals(4, whole.size)
+        assertEquals("За всю поездку;Направлений=3;С поездом=19:30;Пассажиром=2:00;Всего=21:30;Ночные=3:00", whole[0])
+        assertEquals("3. Чернышевск – Карымская, 03.09;С поездом=5:30;Пассажиром Карымская – Чита 1=2:00;Всего=7:30;Ночные=1:00;Свыше 250 км=5:30", whole[3])
+        assertEquals(true, lines(on, there, on.copy(sdachaFinal = "")).first().endsWith("Всего=6:00;Ночные=0:00;Без явки или сдачи, не посчитано=1"))
+        // Проехал через Читу и отметил, что поездка не окончена.
+        val through = leg(9, 4, "Карымская", "Чита 1")
+        assertEquals(listOf(1, 1), WholeTrip.split(listOf(through, leg(9, 5, "Чита 1", "Хилок"))).map { it.legs.size })
+        assertEquals(listOf(2), WholeTrip.split(listOf(through.copy(atHome = false), leg(9, 5, "Чита 1", "Хилок"))).map { it.legs.size })
+    }
+
+    @Test
     fun markByHandDecides() {
         val there = leg(9, 1, "Чита 1", "6250")
         assertEquals(listOf(false), WholeTrip.split(listOf(there)).map { it.finished })

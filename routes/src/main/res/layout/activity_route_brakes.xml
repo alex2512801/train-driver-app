@@ -121,6 +121,7 @@
             </LinearLayout>
             <TextView style="@style/RouteSectionLabel" android:text="РАСЧЁТ ТБ ДЛЯ ЗАКРЕПЛЕНИЯ" android:layout_marginTop="14dp" />
             <TextView android:id="@+id/rbBrakeCalcText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_main" android:textSize="15sp" android:lineSpacingExtra="4dp" />
+            <CheckBox android:id="@+id/rbMountainCheck" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="44dp" android:saveEnabled="false" android:text="Горный участок — в распечатку" android:textColor="@color/text_main" android:textSize="15sp" android:buttonTint="@color/accent" />
 
         </LinearLayout>
     </ScrollView>

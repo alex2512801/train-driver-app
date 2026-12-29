@@ -17,19 +17,20 @@ class EmmReportTest {
     )
 
     private fun section(e: RouteEntry, title: String) = EmmReport.sections(e).first { it.title == title }
-    private fun print(card: EmmReport.Card) = card.title + ": " + card.lines.joinToString(", ") { "${it.label.trim()} ${it.value}".trim() }
+    private fun print(card: EmmReport.Card) = card.title + ": " +
+        (card.stops.map { "${it.place} ${it.arrival ?: "—"} ${it.departure ?: "—"}" + (it.idle?.let { idle -> " $idle" } ?: "") } + card.lines.map { "${it.label.trim()} ${it.value}".trim() }).joinToString(", ")
 
     @Test
     fun stationsInOrderWithWarnings() {
         assertEquals(listOf(
-            "Чита 1: Отправление 14:24",
-            "Антипиха (без остановки): Предупреждений 1, Антипиха 60 км/ч",
-            "Атамановка (без остановки): Предупреждений 2, 6221 км 60 км/ч, 6229 км 50 км/ч",
-            "6234 км: Относится к станции Кручина, Прибытие 16:04, Отправление 16:46, Простояли 42 мин / 0:42",
-            "вх. Маккавеево: Относится к станции Новая, Прибытие 17:19, Отправление 17:26, Простояли 7 мин / 0:07",
-            "Маккавеево: Прибытие 17:35, Отправление 17:44, Простояли 9 мин / 0:09, Предупреждений 1, Маккавеево 40 км/ч",
-            "Туринская (без остановки): Предупреждений 1, Туринская 60 км/ч",
-            "Карымская: Прибытие 20:03, Боковой путь 114, Маневровая работа 21 мин"
+            "Чита 1: станция — 14:24",
+            "Антипиха: Предупреждений 1, Антипиха 60 км/ч",
+            "Атамановка: Предупреждений 2, 6221 км 60 км/ч, 6229 км 50 км/ч",
+            "Кручина: 6234 км 16:04 16:46 42 мин / 0:42",
+            "Новая: вх. Маккавеево 17:19 17:26 7 мин / 0:07",
+            "Маккавеево: станция 17:35 17:44 9 мин / 0:09, Предупреждений 1, Маккавеево 40 км/ч",
+            "Туринская: Предупреждений 1, Туринская 60 км/ч",
+            "Карымская: станция 20:03 —, Боковой путь 114, Маневровая работа 21 мин"
         ), section(trip, "МАРШРУТ СЛЕДОВАНИЯ").cards.map { print(it) })
     }
 
@@ -91,7 +92,7 @@ class EmmReportTest {
     fun wayBackEastBranchAndUnknownBranch() {
         val back = trip.copy(fromStation = "Шилка", toStation = "Карымская", maneuvers = emptyList(),
             stops = listOf(Stop("Шилка", "", "10:00"), Stop("Карымская", "14:00")), speedRestrictions = listOf(SpeedRestriction("6353", "60"), SpeedRestriction("Урульга", "50"), SpeedRestriction("6320", "60")))
-        assertEquals(listOf("Шилка", "Зубарево (без остановки)", "Урульга (без остановки)", "Карымская"), section(back, "МАРШРУТ СЛЕДОВАНИЯ").cards.map { it.title })
+        assertEquals(listOf("Шилка", "Зубарево", "Урульга", "Карымская"), section(back, "МАРШРУТ СЛЕДОВАНИЯ").cards.map { it.title })
         val byKm = trip.copy(fromStation = "6250", toStation = "6310", stops = emptyList(), maneuvers = emptyList(), speedRestrictions = listOf(SpeedRestriction("6302", "60")))
         assertEquals("К какой станции — непонятно: выберите восток или юг в разделе 1", section(byKm, "МАРШРУТ СЛЕДОВАНИЯ").cards.single().title)
     }
@@ -110,10 +111,10 @@ class EmmReportTest {
             Stop("Маккавеево", sideTrack = true, note = "1 путь"), Stop("Карымская", "11:00")
         ), speedRestrictions = listOf(SpeedRestriction("6229", "50")))
         assertEquals(listOf(
-            "Чита 1: Отправление 08:15", "Атамановка (без остановки): Предупреждений 1, 6229 км 50 км/ч",
-            "вх Новая: Относится к станции Кручина, Прибытие 09:39, Отправление 09:51, Простояли 12 мин / 0:12",
-            "Новая-Маккавеево (без остановки): Относится к станции Новая, Боковой путь непр. путь",
-            "Маккавеево (без остановки): Боковой путь 1", "Карымская: Прибытие 11:00"
+            "Чита 1: станция — 08:15", "Атамановка: Предупреждений 1, 6229 км 50 км/ч",
+            "Кручина: вх Новая 09:39 09:51 12 мин / 0:12",
+            "Новая: Боковой путь, Новая-Маккавеево непр. путь",
+            "Маккавеево: Боковой путь 1", "Карымская: станция 11:00 —"
         ), section(e, "МАРШРУТ СЛЕДОВАНИЯ").cards.map { print(it) })
         assertEquals("Маккавеево", LineStations.previousStation("Новая-Маккавеево", false, null))
         assertEquals(null, LineStations.section("П-Завод"))
@@ -121,14 +122,28 @@ class EmmReportTest {
 
     @Test
     fun stopBetweenStationsAlwaysTellsItsStation() {
-        fun owner(place: String, e: RouteEntry = trip) = section(e.copy(maneuvers = emptyList(), speedRestrictions = emptyList(), stops = listOf(Stop(place, "23:30", "01:05"))), "МАРШРУТ СЛЕДОВАНИЯ").cards.single().lines
-            .also { assertEquals("95 мин / 1:35", it.first { line -> line.label == "Простояли" }.value) }.find { it.label == "Относится к станции" }?.value
+        fun owner(place: String, e: RouteEntry = trip) = section(e.copy(maneuvers = emptyList(), speedRestrictions = emptyList(), stops = listOf(Stop(place, "23:30", "01:05"))), "МАРШРУТ СЛЕДОВАНИЯ").cards.single()
+            .also { assertEquals("95 мин / 1:35", it.stops.single().idle) }.title
         for (place in listOf("6234", "6234 км", "6234км 5 пк")) assertEquals(place, "Кручина", owner(place))
         for (place in listOf("Новая-Маккавеево", "Новая – Маккавеево", "перегон Новая-Маккавеево", "пер. Новая — Маккавеево")) assertEquals(place, "Новая", owner(place))
-        assertEquals("укажите откуда и куда в разделе 1", owner("6234", trip.copy(toStation = "")))
-        assertEquals("укажите откуда и куда в разделе 1", owner("Новая-Маккавеево", trip.copy(toStation = "")))
-        assertEquals("выберите восток или юг в разделе 1", owner("6380", trip.copy(toStation = "6400")))
+        assertEquals("К какой станции — непонятно: укажите откуда и куда в разделе 1", owner("6234", trip.copy(toStation = "")))
+        assertEquals("К какой станции — непонятно: укажите откуда и куда в разделе 1", owner("Новая-Маккавеево", trip.copy(toStation = "")))
+        assertEquals("К какой станции — непонятно: выберите восток или юг в разделе 1", owner("6380", trip.copy(toStation = "6400")))
         assertEquals("Зубарево", owner("6380", trip.copy(toStation = "Шилка")))
-        assertEquals(null, owner("Маккавеево"))
+        assertEquals("Маккавеево", owner("Маккавеево"))
+    }
+
+    @Test
+    fun stopsAfterStationStandUnderIt() {
+        fun cards(vararg stops: Stop, e: RouteEntry = trip) = section(e.copy(maneuvers = listOf(Maneuver("16:00", "16:20", "Кручина")), stops = stops.toList(), speedRestrictions = listOf(SpeedRestriction("6235", "40"))), "МАРШРУТ СЛЕДОВАНИЯ").cards.map { print(it) }
+        assertEquals(listOf(
+            "Чита 1: станция — 14:24",
+            "Кручина: станция 15:50 16:30 40 мин / 0:40, 6234 км 16:40 16:46 6 мин / 0:06, 6236 км 17:00  , Маневровая работа 20 мин, Предупреждений 1, 6235 км 40 км/ч",
+            "Карымская: станция 20:03 —"
+        ), cards(Stop("Чита 1", "", "14:24"), Stop("Кручина", "15:50", "16:30"), Stop("6234", "16:40", "16:46"), Stop("6236", "17:00"), Stop("Карымская", "20:03")).map { it.replace("17:00 ,", "17:00  ,") })
+        // Туда и обратно: вторая стоянка на той же станции — отдельной рамкой.
+        assertEquals(listOf("Кручина", "Новая", "Кручина"), section(trip.copy(maneuvers = emptyList(), speedRestrictions = emptyList(), stops = listOf(Stop("Кручина", "", "10:00"), Stop("Новая", "10:30", "11:00"), Stop("Кручина", "11:30"))), "МАРШРУТ СЛЕДОВАНИЯ").cards.map { it.title })
+        // Направления нет: километры и предупреждения — в одной рамке с подсказкой.
+        assertEquals(2, section(trip.copy(toStation = "", maneuvers = emptyList(), stops = listOf(Stop("Чита 1", "", "10:00"), Stop("6234", "11:00", "11:05"), Stop("6240", "11:30")), speedRestrictions = listOf(SpeedRestriction("6221", "60"))), "МАРШРУТ СЛЕДОВАНИЯ").cards.size)
     }
 }

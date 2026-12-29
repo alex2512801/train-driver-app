@@ -17,7 +17,7 @@ import ru.traindriver.routes.route.MonthNorm
 import ru.traindriver.routes.route.MonthSplit
 import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.RouteEntry
-import ru.traindriver.routes.route.TripTime
+import ru.traindriver.routes.route.WholeTrip
 import ru.traindriver.routes.route.WorkTime
 
 /** Раздел 15 "Отработанное время": за поездку и за месяц, норма и сколько до неё осталось. */
@@ -64,7 +64,10 @@ class RouteHoursActivity : KeypadEntryActivity() {
         container.removeAllViews()
         fields.clear()
 
-        trip?.let { container.addTitle("ЭТА ПОЕЗДКА"); container.addView(container.cardView(tripCard(it), TOTAL)) }
+        trip?.let { trip ->
+            container.addTitle("ЭТА ПОЕЗДКА")
+            for (card in WholeTrip.of(trip, MonthScreen.routes(this, trip)).hours()) container.addView(container.cardView(card, TOTAL), margins(bottom = 6))
+        }
 
         container.addTitle("НОРМА")
         addField(container, HourKind.NORM, hours, saved)
@@ -102,21 +105,6 @@ class RouteHoursActivity : KeypadEntryActivity() {
         refresh()
         bindKeypad(fields.values.flatMap { (hour, minute) -> listOf(InputSpec(hour, MAX_HOUR_DIGITS, duration = true), InputSpec(minute, 2, 59)) }, open = false)
         if (NormLoader.isStale(this, month.take(4).toInt())) loadNorm(byHand = false)
-    }
-
-    private fun tripCard(e: RouteEntry): Card {
-        fun yes(value: Boolean, name: String) = Line(name, e.workMinutes()?.let { WorkTime.format(it) } ?: "").takeIf { value }
-        return Card(MoscowTime.format("dd.MM.yyyy").format(e.dateMillis), listOfNotNull(
-            Line("С поездом", e.workMinutes()?.let { WorkTime.format(it) } ?: ""),
-            Line("Пассажиром", WorkTime.format(e.passengerMinutes() ?: 0)),
-            Line(TOTAL, TripTime.totalMinutes(e)?.let { WorkTime.format(it) } ?: ""),
-            Line("Ночные", WorkTime.format(TripTime.nightMinutes(e))),
-            yes(TripTime.isHeavyOrLong(e), HourKind.HEAVY.title),
-            yes(TripTime.shoulder(e) == TripTime.Shoulder.OVER_250, HourKind.OVER_250.title),
-            yes(TripTime.shoulder(e) == TripTime.Shoulder.OVER_350, HourKind.OVER_350.title),
-            yes(TripTime.isReserve(e), HourKind.RESERVE.title),
-            MonthSplit.label(e)?.let { Line("Переходная", it) }
-        ))
     }
 
     private fun addField(container: LinearLayout, kind: HourKind, hours: MonthHours, saved: Map<HourKind, Int>) {
@@ -186,4 +174,4 @@ class RouteHoursActivity : KeypadEntryActivity() {
     }
 }
 
-private const val TOTAL = "Всего"
+private const val TOTAL = WholeTrip.TOTAL

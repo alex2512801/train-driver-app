@@ -4,15 +4,23 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.view.ContextThemeWrapper
+import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.RadioGroup
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doAfterTextChanged
+import ru.traindriver.routes.route.BrakePlace
+import ru.traindriver.routes.route.BrakePlaceStore
 import ru.traindriver.routes.route.EmmReport
 import ru.traindriver.routes.route.EnergyNorm
 import ru.traindriver.routes.route.EnergyNormTable
 import ru.traindriver.routes.route.EnergySection
+import ru.traindriver.routes.route.LineStations
 import ru.traindriver.routes.route.MonthSplit
 import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.NormSheet
@@ -22,7 +30,7 @@ import java.io.File
 import java.util.zip.ZipException
 import kotlin.concurrent.thread
 
-/** "База данных": нормы электроэнергии. Когда они меняются, машинист загружает новую таблицу Excel и
+/** "База данных": места проб тормозов и нормы электроэнергии. Когда они меняются, машинист загружает новую таблицу Excel и
  *  указывает месяц, с которого она действует; прежние поездки считаются по прежним нормам. */
 class DatabaseActivity : AppCompatActivity() {
     private val container by lazy { findViewById<LinearLayout>(R.id.dbContainer) }
@@ -54,6 +62,7 @@ class DatabaseActivity : AppCompatActivity() {
     private fun show() {
         val saved = NormStore.all(this)
         container.removeAllViews()
+        showBrakePlaces()
         container.addTitle("НОРМЫ ЭЛЕКТРОЭНЕРГИИ")
         container.addView(label("Поездка считается по нормам, которые действовали в её месяце.", R.color.text_label, 14f), margins(bottom = 6))
         val cards = listOf(EmmReport.Card("Первые нормы", listOf(EmmReport.Line("Откуда", "из вашего маршрутного листа 2026 года")))) +
@@ -79,6 +88,67 @@ class DatabaseActivity : AppCompatActivity() {
         for (load in table.loads(series)) {
             val (with, without) = listOf(true, false).map { regen -> table.coefficient(series, load, section, regen)?.let { EnergyNorm.number(it) } ?: "—" }
             container.addView(row("$load", with, without, R.color.text_main))
+        }
+    }
+
+    /** Первую по ходу пробу программа вписывает в поездку сама, см. [BrakePlace.fill]. */
+    private fun showBrakePlaces() {
+        val places = BrakePlaceStore.load(this)
+        container.addTitle("ПРОБЫ ТОРМОЗОВ")
+        container.addView(label("Когда в поездке указаны «Откуда» и «Куда», первая проба по ходу впишется сама. Чтобы исправить или удалить место, нажмите на него.", R.color.text_label, 14f), margins(bottom = 6))
+        for (even in listOf(true, false)) {
+            container.addView(label(if (even) "Чётное направление" else "Нечётное направление", R.color.text_main, 16f, bold = true), margins(top = 6, bottom = 4))
+            for (place in BrakePlace.sorted(places, even)) {
+                val name = "${place.km} км ${place.pk} пк" + if (place.branch.isEmpty()) "" else ", ${place.branch.lowercase()}"
+                container.addView(container.cardView(EmmReport.Card("", listOf(EmmReport.Line(name, "${place.speed} км/ч")))).apply {
+                    setOnClickListener { editBrakePlace(place) }
+                }, margins(bottom = 4))
+            }
+        }
+        container.addView(button("+ Место пробы", "brake") { editBrakePlace(null) }, margins(top = 4, bottom = 10))
+    }
+
+    private fun editBrakePlace(old: BrakePlace?) {
+        val view = layoutInflater.inflate(R.layout.dialog_brake_place, null)
+        fun field(id: Int, value: String?) = view.findViewById<EditText>(id).apply { setText(value.orEmpty()) }
+        val km = field(R.id.bpKm, old?.km)
+        val pk = field(R.id.bpPk, old?.pk)
+        val speed = field(R.id.bpSpeed, old?.speed ?: "60")
+        val direction = view.findViewById<RadioGroup>(R.id.bpDirection)
+        old?.let { direction.check(if (it.even) R.id.bpEven else R.id.bpOdd) }
+        val branch = view.findViewById<RadioGroup>(R.id.bpBranch)
+        old?.branch?.ifEmpty { null }?.let { branch.check(if (it == LineStations.BRANCH_EAST) R.id.bpEast else R.id.bpSouth) }
+        fun showBranch() { branch.visibility = if (BrakePlace.needsBranch(km.text.toString())) View.VISIBLE else View.GONE }
+        showBranch()
+        km.doAfterTextChanged { showBranch() }
+        fun save(places: List<BrakePlace>) {
+            BrakePlaceStore.save(this, places)
+            show()
+        }
+        val builder = AlertDialog.Builder(this).setTitle(if (old == null) "Новое место пробы" else "Место пробы").setView(view)
+            .setPositiveButton("Записать", null).setNegativeButton("Отмена", null)
+        if (old != null) builder.setNeutralButton("Удалить") { _, _ -> save(BrakePlaceStore.load(this) - old) }
+        val dialog = builder.create()
+        dialog.show()
+        // Пока не всё заполнено, окно не закрывается.
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val error = when {
+                direction.checkedRadioButtonId == View.NO_ID -> "Выберите: чётное или нечётное"
+                km.text.length != 4 -> "Впишите километр, четыре цифры"
+                pk.text.isEmpty() || speed.text.isEmpty() -> "Впишите пикет и скорость"
+                branch.visibility == View.VISIBLE && branch.checkedRadioButtonId == View.NO_ID -> "Выберите: восток или юг"
+                else -> null
+            }
+            if (error != null) {
+                view.findViewById<TextView>(R.id.bpError).apply {
+                    text = error
+                    visibility = View.VISIBLE
+                }
+                return@setOnClickListener
+            }
+            val side = if (branch.visibility != View.VISIBLE) "" else if (branch.checkedRadioButtonId == R.id.bpEast) LineStations.BRANCH_EAST else LineStations.BRANCH_SOUTH
+            save(BrakePlaceStore.load(this) - listOfNotNull(old).toSet() + BrakePlace(direction.checkedRadioButtonId == R.id.bpEven, km.text.toString(), pk.text.toString(), speed.text.toString(), side))
+            dialog.dismiss()
         }
     }
 

@@ -176,6 +176,7 @@ object RouteWorkbookReader {
             locoSeries = text("E1"), locoNumber = text("E2"), depotAssignment = text("E3"), trainNumber = text("E4"),
             nettoT = text("E5"), bruttoT = text("F5"), axles = text("E6"), condLength = text("E7"), temperatureC = temperature,
             handoverRole = text("E12"), handoverName = text("F12"), receiverRole = text("E13"), receiverName = text("F13"),
+            mountainBrakeCalc = text(StampRepair.MOUNTAIN).equals("да", ignoreCase = true),
             certificatePassed = text("X31").equals("Передал", ignoreCase = true),
             tractionMeters = meters(16..19), regenMeters = meters(21..24), metersInHundredths = yes("E16"),
             tractionMetersOk = yes("H25"), regenMetersOk = yes("H27"),

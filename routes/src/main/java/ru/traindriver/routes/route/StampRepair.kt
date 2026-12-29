@@ -7,6 +7,10 @@ object StampRepair {
     const val TRAIN = "CT1"
     const val FORCE = "CU1"
     const val BRAKE_CALC = "CV1"
+    /** "нет" — расчёт на горный участок в штамп не идёт; пусто — идёт, как было в таблице всегда. */
+    const val MOUNTAIN = "CW2"
+    const val MOUNTAIN_TITLE = "CW1"
+    private val OLD_MOUNTAIN = Regex("((?:\"|&quot;); (?:\"|&quot;)&amp;)\\\$U\\\$12")
     private val OLD_TRAIN = Regex("\\\$E\\\$4(&amp;(?:\"|&quot;) тормозами)")
     private val OLD_FORCE = Regex("\\\$U\\\$31(&amp;(?:\"|&quot;) передал)")
     private val OLD_CALC = Regex("\\\$U\\\$12(&amp;(?:\"\"|&quot;&quot;)&amp;CHAR\\(13\\)&amp;CHAR\\(10\\)&amp;(?:\"|&quot;)П/торм)")
@@ -25,6 +29,7 @@ object StampRepair {
             .replace(OLD_TRAIN) { "IF(\$CT\$1=\"\",\$E\$4,\$CT\$1)${it.groupValues[1]}" }
             .replace(OLD_FORCE) { "IF(\$CU\$1=\"\",\$U\$31,\$CU\$1)${it.groupValues[1]}" }
         if (free(BRAKE_CALC)) fixed = fixed.replace(OLD_CALC) { "\$U\$12&amp;IF(\$CV\$1=\"\",\"\",CHAR(13)&amp;CHAR(10)&amp;\$CV\$1)${it.groupValues[1]}" }
+        if ("\$CW\$2" !in fixed) fixed = fixed.replace(OLD_MOUNTAIN) { "IF(\$CW\$2=\"нет\",\"\",${it.groupValues[1]}\$U\$12)" }
         return xml.replaceRange(stamp.range, fixed)
     }
 

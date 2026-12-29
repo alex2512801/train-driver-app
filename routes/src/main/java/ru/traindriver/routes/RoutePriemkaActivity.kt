@@ -7,6 +7,8 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import ru.traindriver.routes.route.BrakePlace
+import ru.traindriver.routes.route.BrakePlaceStore
 import ru.traindriver.routes.route.Direction
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.LineStations
@@ -74,7 +76,7 @@ class RoutePriemkaActivity : KeypadEntryActivity() {
 
         findViewById<Button>(R.id.rpDoneButton).setOnClickListener { finish() }
         autosave { current ->
-            withRoute(current).copy(
+            BrakePlace.fill(BrakePlaceStore.load(this), current, withRoute(current)).copy(
                 dateMillis = dateMillis,
                 routeNumber = routeNumber.text.toString(),
                 yavka = yavka.value,

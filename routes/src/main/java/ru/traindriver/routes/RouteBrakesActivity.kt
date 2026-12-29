@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -67,11 +68,15 @@ class RouteBrakesActivity : KeypadEntryActivity() {
         findViewById<Button>(R.id.rbPassedButton).setOnClickListener { togglePassed() }
         show(saved, 0)
         findViewById<Button>(R.id.rbDoneButton).setOnClickListener { finish() }
+        findViewById<CheckBox>(R.id.rbMountainCheck).isChecked = draft.mountainBrakeCalc
         autosave { collect(it) }
     }
 
     /** Введённое на экране — в справку показанного состава; остальные не меняются. */
-    private fun collect(entry: RouteEntry): RouteEntry {
+    private fun collect(entry: RouteEntry): RouteEntry =
+        collectCertificate(entry).copy(mountainBrakeCalc = findViewById<CheckBox>(R.id.rbMountainCheck).isChecked)
+
+    private fun collectCertificate(entry: RouteEntry): RouteEntry {
         val density2 = fact2.text.toString()
         val density4 = fact4.text.toString()
         val shoes = shoes()
