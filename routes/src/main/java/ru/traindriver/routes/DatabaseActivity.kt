@@ -6,6 +6,7 @@ import android.provider.OpenableColumns
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioGroup
@@ -35,6 +36,10 @@ import kotlin.concurrent.thread
 class DatabaseActivity : AppCompatActivity() {
     private val container by lazy { findViewById<LinearLayout>(R.id.dbContainer) }
 
+    private var showBrakes = true
+    /** Какие пробы показаны, см. [LISTS]. */
+    private var list = 0
+
     /** Какую норму показать: месяц ("" — нормы программы), серия и участок. */
     private var month = ""
     private var series = EnergyNormTable.SERIES.first()
@@ -49,6 +54,8 @@ class DatabaseActivity : AppCompatActivity() {
         month = savedInstanceState?.getString(MONTH) ?: NormStore.all(this).lastOrNull()?.month ?: ""
         series = savedInstanceState?.getString(SERIES) ?: series
         section = savedInstanceState?.getInt(SECTION) ?: section
+        showBrakes = savedInstanceState?.getBoolean(BRAKES) ?: showBrakes
+        list = savedInstanceState?.getInt(LIST) ?: list
         show()
     }
 
@@ -57,12 +64,23 @@ class DatabaseActivity : AppCompatActivity() {
         outState.putString(MONTH, month)
         outState.putString(SERIES, series)
         outState.putInt(SECTION, section)
+        outState.putBoolean(BRAKES, showBrakes)
+        outState.putInt(LIST, list)
     }
 
     private fun show() {
-        val saved = NormStore.all(this)
         container.removeAllViews()
-        showBrakePlaces()
+        container.addView(LinearLayout(this).apply {
+            for ((name, brakes) in listOf("Пробы тормозов" to true, "Нормы эл. энергии" to false)) addView(button(name, if (brakes) "brakes" else "norms") {
+                showBrakes = brakes
+                show()
+            }.apply { if (brakes == showBrakes) setTextColor(getColor(R.color.accent)) }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { if (brakes) marginEnd = dp(8) })
+        })
+        if (showBrakes) showBrakePlaces() else showNorms()
+    }
+
+    private fun showNorms() {
+        val saved = NormStore.all(this)
         container.addTitle("НОРМЫ ЭЛЕКТРОЭНЕРГИИ")
         container.addView(label("Поездка считается по нормам, которые действовали в её месяце.", R.color.text_label, 14f), margins(bottom = 6))
         val cards = listOf(EmmReport.Card("Первые нормы", listOf(EmmReport.Line("Откуда", "из вашего маршрутного листа 2026 года")))) +
@@ -94,18 +112,14 @@ class DatabaseActivity : AppCompatActivity() {
     /** Первую по ходу пробу программа вписывает в поездку сама, см. [BrakePlace.fill]. */
     private fun showBrakePlaces() {
         val places = BrakePlaceStore.load(this)
-        container.addTitle("ПРОБЫ ТОРМОЗОВ")
-        container.addView(label("Когда в поездке указаны «Откуда» и «Куда», первая проба по ходу впишется сама. Чтобы исправить или удалить место, нажмите на него.", R.color.text_label, 14f), margins(bottom = 6))
-        for (even in listOf(true, false)) {
-            container.addView(label(if (even) "Чётное направление" else "Нечётное направление", R.color.text_main, 16f, bold = true), margins(top = 6, bottom = 4))
-            for (place in BrakePlace.sorted(places, even)) {
-                val name = "${place.km} км ${place.pk} пк" + if (place.branch.isEmpty()) "" else ", ${place.branch.lowercase()}"
-                container.addView(container.cardView(EmmReport.Card("", listOf(EmmReport.Line(name, "${place.speed} км/ч")))).apply {
-                    setOnClickListener { editBrakePlace(place) }
-                }, margins(bottom = 4))
-            }
+        container.addView(label("Когда в поездке указаны «Откуда» и «Куда», первая проба по ходу впишется сама. Чтобы исправить или удалить место, нажмите на него.", R.color.text_label, 14f), margins(top = 10, bottom = 6))
+        container.addView(button("${LISTS[list]}  ▾", "list") { choose("Какие пробы", LISTS) { list = it } }, margins(bottom = 6))
+        container.addView(button("+ Место пробы", "brake") { editBrakePlace(null) }, margins(bottom = 10))
+        for (place in BrakePlace.sorted(places, even = list % 2 == 0).filter { it.isSouth == list > 1 }) {
+            container.addView(container.cardView(EmmReport.Card(place.title, listOf(EmmReport.Line(place.point, "${place.speeds} км/ч"))), valueWeight = 1.3f).apply {
+                setOnClickListener { editBrakePlace(place) }
+            }, margins(bottom = 4))
         }
-        container.addView(button("+ Место пробы", "brake") { editBrakePlace(null) }, margins(top = 4, bottom = 10))
     }
 
     private fun editBrakePlace(old: BrakePlace?) {
@@ -114,8 +128,10 @@ class DatabaseActivity : AppCompatActivity() {
         val km = field(R.id.bpKm, old?.km)
         val pk = field(R.id.bpPk, old?.pk)
         val speed = field(R.id.bpSpeed, old?.speed ?: "60")
+        val name = field(R.id.bpSection, old?.section)
+        val doubled = view.findViewById<CheckBox>(R.id.bpDoubled).apply { isChecked = old?.doubled == true }
         val direction = view.findViewById<RadioGroup>(R.id.bpDirection)
-        old?.let { direction.check(if (it.even) R.id.bpEven else R.id.bpOdd) }
+        direction.check(if (old?.even ?: (list % 2 == 0)) R.id.bpEven else R.id.bpOdd)
         val branch = view.findViewById<RadioGroup>(R.id.bpBranch)
         old?.branch?.ifEmpty { null }?.let { branch.check(if (it == LineStations.BRANCH_EAST) R.id.bpEast else R.id.bpSouth) }
         fun showBranch() { branch.visibility = if (BrakePlace.needsBranch(km.text.toString())) View.VISIBLE else View.GONE }
@@ -133,9 +149,8 @@ class DatabaseActivity : AppCompatActivity() {
         // Пока не всё заполнено, окно не закрывается.
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val error = when {
-                direction.checkedRadioButtonId == View.NO_ID -> "Выберите: чётное или нечётное"
                 km.text.length != 4 -> "Впишите километр, четыре цифры"
-                pk.text.isEmpty() || speed.text.isEmpty() -> "Впишите пикет и скорость"
+                pk.text.isEmpty() -> "Впишите пикет"
                 branch.visibility == View.VISIBLE && branch.checkedRadioButtonId == View.NO_ID -> "Выберите: восток или юг"
                 else -> null
             }
@@ -147,7 +162,11 @@ class DatabaseActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             val side = if (branch.visibility != View.VISIBLE) "" else if (branch.checkedRadioButtonId == R.id.bpEast) LineStations.BRANCH_EAST else LineStations.BRANCH_SOUTH
-            save(BrakePlaceStore.load(this) - listOfNotNull(old).toSet() + BrakePlace(direction.checkedRadioButtonId == R.id.bpEven, km.text.toString(), pk.text.toString(), speed.text.toString(), side))
+            val place = BrakePlace(direction.checkedRadioButtonId == R.id.bpEven, km.text.toString(), pk.text.toString(), speed.text.toString(), side,
+                name.text.toString().trim(), old?.table?.takeIf { speed.text.toString() == old.speed }.orEmpty(), doubled.isChecked)
+            // Показать тот список, где это место теперь лежит.
+            list = (if (place.even) 0 else 1) + if (place.isSouth) 2 else 0
+            save(BrakePlaceStore.load(this) - listOfNotNull(old).toSet() + place)
             dialog.dismiss()
         }
     }
@@ -267,5 +286,8 @@ class DatabaseActivity : AppCompatActivity() {
         const val MONTH = "month"
         const val SERIES = "series"
         const val SECTION = "section"
+        const val BRAKES = "brakes"
+        const val LIST = "list"
+        val LISTS = listOf("Чётное, главный ход", "Нечётное, главный ход", "Чётное, ветка", "Нечётное, ветка")
     }
 }

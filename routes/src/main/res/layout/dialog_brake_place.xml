@@ -14,5 +14,7 @@
         <RadioButton android:id="@+id/bpEast" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="44dp" android:text="Восток" />
         <RadioButton android:id="@+id/bpSouth" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="44dp" android:text="Юг" />
     </RadioGroup>
+    <EditText android:id="@+id/bpSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="перегон (можно не писать)" android:inputType="textCapWords" android:maxLength="60" />
+    <CheckBox android:id="@+id/bpDoubled" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="44dp" android:text="Только для сдвоенного поезда" />
     <TextView android:id="@+id/bpError" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/warning" android:textSize="15sp" android:visibility="gone" />
 </LinearLayout>

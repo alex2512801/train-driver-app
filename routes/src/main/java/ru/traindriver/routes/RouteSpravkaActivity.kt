@@ -2,19 +2,22 @@ package ru.traindriver.routes
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import androidx.appcompat.app.AlertDialog
 import ru.traindriver.routes.route.BrakePlace
 import ru.traindriver.routes.route.BrakePlaceStore
 import ru.traindriver.routes.route.BrakeTest
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.RouteDraftStore
+import ru.traindriver.routes.route.RouteEntry
 
 /** "Пробы тормозов". */
 class RouteSpravkaActivity : KeypadEntryActivity() {
 
-    private class BrakeTestRow(val km: EditText, val pk: EditText, val speed: EditText) {
+    private class BrakeTestRow(val root: View, val km: EditText, val pk: EditText, val speed: EditText) {
         fun test() = BrakeTest(km.text.toString(), pk.text.toString(), speed.text.toString())
     }
 
@@ -32,8 +35,30 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
             addRow(if (rows.isEmpty()) BrakePlace.first(BrakePlaceStore.load(this), draft)?.test() ?: BrakeTest() else BrakeTest())
             rebindKeypad()
         }
+        findViewById<Button>(R.id.rsFromListButton).setOnClickListener { chooseFromTable(draft) }
         findViewById<Button>(R.id.rsDoneButton).setOnClickListener { finish() }
         autosave { current -> current.copy(brakeTests = rows.map { it.test() }) }
+    }
+
+    /** Места проб по дороге — и вторая проба, и место для сдвоенного поезда. */
+    private fun chooseFromTable(trip: RouteEntry) {
+        val dialog = AlertDialog.Builder(this).setNegativeButton("Отмена", null)
+        val places = BrakePlace.onTheWay(BrakePlaceStore.load(this), trip)
+        if (places.isNullOrEmpty()) {
+            dialog.setMessage(if (places == null) "Сначала укажите «Откуда» и «Куда» в общих данных." else "На этом пути в таблице мест нет. Добавить их можно в «Базе данных».").show()
+            return
+        }
+        val names = places.map { listOf("${it.point}, ${it.speeds}", it.title).filter { part -> part.isNotEmpty() }.joinToString("\n") }
+        dialog.setTitle("Где проба").setItems(names.toTypedArray()) { _, which ->
+            rows.filter { it.test() == BrakeTest() }.forEach { remove(it) }
+            addRow(places[which].test())
+            rebindKeypad()
+        }.show()
+    }
+
+    private fun remove(row: BrakeTestRow) {
+        findViewById<LinearLayout>(R.id.rsBrakeTestsContainer).removeView(row.root)
+        rows.remove(row)
     }
 
     private fun addRow(saved: BrakeTest) {
@@ -41,10 +66,9 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
         val root = LayoutInflater.from(this).inflate(R.layout.row_brake_test, container, false)
         container.addView(root)
         fun field(id: Int, value: String) = root.findViewById<EditText>(id).apply { setText(value) }
-        val row = BrakeTestRow(field(R.id.btKm, saved.km), field(R.id.btPk, saved.pk), field(R.id.btSpeed, saved.speed))
+        val row = BrakeTestRow(root, field(R.id.btKm, saved.km), field(R.id.btPk, saved.pk), field(R.id.btSpeed, saved.speed))
         root.findViewById<Button>(R.id.btRemoveButton).setOnClickListener {
-            container.removeView(root)
-            rows.remove(row)
+            remove(row)
             rebindKeypad()
         }
         rows.add(row)

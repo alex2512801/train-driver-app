@@ -32,7 +32,10 @@
 
             <TextView style="@style/RouteSectionLabel" android:text="ПРОБА ТОРМОЗОВ" />
             <LinearLayout android:id="@+id/rsBrakeTestsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
-            <Button android:id="@+id/rsAddBrakeTestButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:text="+ проба" android:layout_marginBottom="14dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="14dp">
+                <Button android:id="@+id/rsAddBrakeTestButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:text="+ проба" android:layout_marginEnd="8dp" />
+                <Button android:id="@+id/rsFromListButton" style="@style/HeaderToggleButton" android:layout_width="wrap_content" android:text="+ из таблицы" />
+            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>
