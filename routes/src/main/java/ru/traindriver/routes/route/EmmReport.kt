@@ -6,11 +6,11 @@ object EmmReport {
 
     class Section(val title: String, val cards: List<Card>)
 
-    /** Одна рамка: секция электровоза, следование пассажиром, станция. */
-    class Card(val title: String, val lines: List<Line>)
+    /** Одна рамка: секция электровоза, следование пассажиром, станция. [columns] — названия двух столбцов, если в строках по два значения. */
+    class Card(val title: String, val lines: List<Line>, val columns: Pair<String, String>? = null)
 
-    /** Пустое [value] — не заполнено. */
-    data class Line(val label: String, val value: String)
+    /** Пустое [value] — не заполнено; [second] — значение второго столбца, см. [Card.columns]. */
+    data class Line(val label: String, val value: String, val second: String = "")
 
     fun sections(e: RouteEntry): List<Section> {
         val sections = mutableListOf<Section>()
@@ -92,15 +92,14 @@ object EmmReport {
         val none = EnergyMeter()
         fun used(list: List<EnergyMeter>) = list.indexOfLast { it != none } + 1
         val count = maxOf(used(e.tractionMeters), used(e.regenMeters), 1)
-        val traction = "Электроэнергия" + if (e.tractionMetersOk) "" else " (неисправен)"
+        val traction = "Тяга" + if (e.tractionMetersOk) "" else " (неисправен)"
         val regen = "Рекуперация" + if (e.regenMetersOk) "" else " (неисправен)"
         return (0 until count).map { i ->
             val burned = e.tractionMeters.getOrNull(i) ?: none
             val returned = e.regenMeters.getOrNull(i) ?: none
             Card("Секция ${i + 1}", listOf(
-                Line("$traction, принял", burned.prinyato), Line("$traction, сдал", burned.sdano),
-                Line("$regen, принял", returned.prinyato), Line("$regen, сдал", returned.sdano)
-            ))
+                Line(traction, burned.prinyato, burned.sdano), Line(regen, returned.prinyato, returned.sdano)
+            ), columns = "Принял" to "Сдал")
         }
     }
 

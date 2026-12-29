@@ -38,8 +38,8 @@ class EmmReportTest {
         assertEquals(listOf("01.09.2026  12:40", "02.09.2026  01:20"), section(trip, "ВРЕМЯ").cards[0].lines.let { listOf(it.first().value, it.last().value) })
         val meters = section(trip, "ЭЛЕКТРОЭНЕРГИЯ").cards
         assertEquals(listOf("Секция 1", "Секция 2"), meters.map { it.title })
-        assertEquals(listOf("100", "200", "5", "6"), meters[0].lines.map { it.value })
-        assertEquals(listOf("300", "400", "", ""), meters[1].lines.map { it.value })
+        assertEquals(listOf("100", "200", "5", "6"), meters[0].lines.flatMap { listOf(it.value, it.second) })
+        assertEquals(listOf("300", "400", "", ""), meters[1].lines.flatMap { listOf(it.value, it.second) })
     }
 
     @Test

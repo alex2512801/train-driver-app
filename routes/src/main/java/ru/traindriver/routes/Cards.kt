@@ -3,6 +3,7 @@ package ru.traindriver.routes
 import android.content.Context
 import android.graphics.Typeface
 import android.view.Gravity
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.LinearLayout.LayoutParams.MATCH_PARENT
 import android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
@@ -26,6 +27,7 @@ fun LinearLayout.cardView(card: EmmReport.Card, emphasized: String? = null, valu
     orientation = LinearLayout.VERTICAL
     setBackgroundResource(R.drawable.bg_header_toggle)
     setPadding(context.dp(10), context.dp(6), context.dp(10), context.dp(6))
+    card.columns?.let { return@apply addTwoColumns(card, it) }
     if (card.title.isNotEmpty()) addView(context.label(card.title, R.color.text_main, 18f, bold = true))
     for (line in card.lines) addView(LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
@@ -36,6 +38,24 @@ fun LinearLayout.cardView(card: EmmReport.Card, emphasized: String? = null, valu
         addView(context.label(if (missing) EMPTY else line.value, color, if (missing) 14f else if (valueWeight > 1) 17f else 19f, bold = !missing).apply { gravity = Gravity.END },
             LinearLayout.LayoutParams(0, WRAP_CONTENT, valueWeight).apply { marginStart = context.dp(8) })
     })
+}
+
+/** Заголовок рамки и названия столбцов — в одной строке, между столбцами черта, чтобы числа не сливались. */
+private fun LinearLayout.addTwoColumns(card: EmmReport.Card, columns: Pair<String, String>) {
+    fun row(name: TextView, first: TextView, second: TextView) = addView(LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        addView(name, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        for (value in listOf(first, second)) {
+            addView(View(context).apply { setBackgroundColor(context.getColor(R.color.text_label)) }, LinearLayout.LayoutParams(context.dp(1), MATCH_PARENT))
+            value.gravity = Gravity.END
+            value.maxLines = 1
+            value.setPadding(0, context.dp(4), context.dp(if (value === first) 10 else 0), context.dp(4))
+            addView(value, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1.1f))
+        }
+    })
+    fun value(text: String) = if (text.isBlank()) context.label("нет", R.color.missing, 14f) else context.label(text, R.color.text_main, 18f, bold = true)
+    row(context.label(card.title, R.color.text_main, 18f, bold = true), context.label(columns.first, R.color.text_label, 15f), context.label(columns.second, R.color.text_label, 15f))
+    for (line in card.lines) row(context.label(line.label, R.color.text_label, 15f), value(line.value), value(line.second))
 }
 
 fun Context.label(content: String, color: Int, size: Float, bold: Boolean = false) = TextView(this).apply {

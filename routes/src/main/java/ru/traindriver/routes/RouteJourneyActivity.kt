@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
+import androidx.core.widget.doOnTextChanged
 import ru.traindriver.routes.route.KeypadEntryActivity
 import ru.traindriver.routes.route.LineStations
 import ru.traindriver.routes.route.RouteDraftStore
@@ -68,13 +69,15 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         findViewById<Button>(R.id.rjAddStopButton).setOnClickListener {
             addStopRow(Stop())
             rebindKeypad()
+            goTo(stopRows.last().place)
         }
 
         rebindKeypad()
+        stopRows.firstOrNull()?.place?.takeIf { it.text.isBlank() }?.let { goTo(it) }
 
         findViewById<Button>(R.id.rjDoneButton).setOnClickListener { finish() }
         refreshStations()
-        autosave { current -> current.copy(stops = stopRows.map { it.stop() }) }
+        autosave { current -> current.copy(stops = stopRows.map { it.stop() }.filter { it != Stop() }) }
     }
 
     private fun addStopRow(saved: Stop) {
@@ -84,6 +87,8 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         val place = root.findViewById<EditText>(R.id.stopPlace).apply {
             setText(saved.place)
             useKeypadFor(this, stations = true)
+            chain(this)
+            doOnTextChanged { text, _, _, added -> if (added > 0 && LineStations.isComplete(text.toString())) goOn(this) }
         }
         val arrival = TimeField(root, R.id.stopArrivalHour, R.id.stopArrivalMinute).apply { value = saved.arrival }
         val departure = TimeField(root, R.id.stopDepartureHour, R.id.stopDepartureMinute).apply { value = saved.departure }
@@ -212,12 +217,27 @@ class RouteJourneyActivity : KeypadEntryActivity() {
         return if (km != null && km > LineStations.KM_KARYMSKAYA && trip.lineBranch() == null) "К станции: выберите восток или юг в разделе 1" else null
     }
 
-    private fun rebindKeypad() {
-        val specs = stopRows.flatMap { row ->
-            row.arrival.specs() + row.departure.specs() +
-                if (row.offRoute.visibility == View.VISIBLE) row.offRouteArrival.specs() + row.offRouteDeparture.specs() else emptyList()
+    private fun timesOf(row: StopRow) = row.arrival.specs() + row.departure.specs() +
+        if (row.offRoute.visibility == View.VISIBLE) row.offRouteArrival.specs() + row.offRouteDeparture.specs() else emptyList()
+
+    private fun rebindKeypad() = bindKeypad(stopRows.flatMap { timesOf(it) })
+
+    /** Станция, прибытие, отправление, следующая станция. После последней появляется новая пустая. */
+    override fun fieldNextTo(field: EditText, step: Int): EditText? {
+        val row = stopRows.indexOfFirst { field === it.note || field === it.warning }
+        // Путь и предупреждение стоят после времени.
+        if (row >= 0) return if (step > 0) stationAfter(row) else timesOf(stopRows[row]).last().view
+        val fields = stopRows.flatMap { listOf(it.place) + timesOf(it).map { spec -> spec.view } }
+        val index = fields.indexOf(field)
+        return if (index == fields.lastIndex && step > 0) stationAfter(stopRows.lastIndex) else fields.getOrNull(index + step)
+    }
+
+    private fun stationAfter(row: Int): EditText {
+        if (row == stopRows.lastIndex && stopRows[row].stop() != Stop()) {
+            addStopRow(Stop())
+            rebindKeypad()
         }
-        bindKeypad(specs)
+        return stopRows.getOrElse(row + 1) { stopRows[row] }.place
     }
 
     private companion object {

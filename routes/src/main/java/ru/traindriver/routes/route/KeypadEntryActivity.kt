@@ -284,7 +284,7 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
     }
 
     private fun moveBy(step: Int) {
-        val from = active?.view ?: focusedTextField()?.takeIf { it in chainFields }
+        val from = active?.view ?: focusedTextField()?.takeIf { it in chainFields || fieldNextTo(it, step) != null }
         if (from != null) fieldNextTo(from, step)?.let { goTo(it) } else currentInputs().firstOrNull()?.let { moveTo(it) }
     }
 
