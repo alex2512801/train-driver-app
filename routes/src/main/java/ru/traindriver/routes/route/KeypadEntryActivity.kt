@@ -47,6 +47,8 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
         val duration: Boolean = false,
         /** Номер бывает двойным, через черту: "1614/1743". [maxLength] — длина одного номера. */
         val pair: Boolean = false,
+        /** Одна скорость или две через черту, черта ставится сама, см. [KeypadInput.range]. */
+        val range: Boolean = false,
         val isVisible: () -> Boolean = { true }
     )
 
@@ -314,6 +316,13 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
             return
         }
         val old = spec.view.text.toString()
+        if (spec.range) {
+            val digits = KeypadInput.append(old.replace("/", ""), digit, spec.maxLength, null, startOver) ?: return
+            startOver = false
+            spec.view.setText(KeypadInput.range(digits))
+            if (digits.length >= spec.maxLength) moveOn(spec)
+            return
+        }
         val before = if (spec.pair && !startOver) KeypadInput.beforeSlash(old) else ""
         val text = KeypadInput.append(old.drop(before.length), digit, spec.maxLength, spec.maxValue, startOver) ?: return
         startOver = false
@@ -370,7 +379,7 @@ abstract class KeypadEntryActivity : AppCompatActivity(), VoiceHost {
                 digits.length > spec.maxLength -> notUnderstood(digits, "Слишком много цифр")
                 else -> {
                     val old = field.text.toString()
-                    field.setText(if (spec.pair && old.endsWith("/")) old + digits else digits)
+                    field.setText(if (spec.range) KeypadInput.range(digits) else if (spec.pair && old.endsWith("/")) old + digits else digits)
                     startOver = false
                     moveOn(spec)
                 }

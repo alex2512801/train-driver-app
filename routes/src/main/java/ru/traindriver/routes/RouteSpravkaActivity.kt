@@ -48,12 +48,21 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
             dialog.setMessage(if (places == null) "Сначала укажите «Откуда» и «Куда» в общих данных." else "На этом пути в таблице мест нет. Добавить их можно в «Базе данных».").show()
             return
         }
-        val names = places.map { listOf("${it.point}, ${it.speeds}", it.title).filter { part -> part.isNotEmpty() }.joinToString("\n") }
+        val names = places.map { listOf("${it.point}, ${it.speeds}", it.section).filter { part -> part.isNotEmpty() }.joinToString("\n") }
         dialog.setTitle("Где проба").setItems(names.toTypedArray()) { _, which ->
-            rows.filter { it.test() == BrakeTest() }.forEach { remove(it) }
-            addRow(places[which].test())
-            rebindKeypad()
+            val place = places[which]
+            val speeds = place.choices()
+            if (speeds.isEmpty()) add(place.test()) else AlertDialog.Builder(this).setTitle("Какая скорость")
+                .setItems(speeds.map { it.first }.toTypedArray()) { _, speed -> add(place.test(speeds[speed].second)) }
+                .setNegativeButton("Впишу сам") { _, _ -> add(place.test()) }.show()
         }.show()
+    }
+
+    /** Пустая строка и та же проба без скорости заменяются, а не остаются рядом. */
+    private fun add(test: BrakeTest) {
+        rows.filter { it.test().let { old -> old == BrakeTest() || old == test.copy(speed = "") } }.forEach { remove(it) }
+        addRow(test)
+        rebindKeypad()
     }
 
     private fun remove(row: BrakeTestRow) {
@@ -75,5 +84,5 @@ class RouteSpravkaActivity : KeypadEntryActivity() {
     }
 
     private fun rebindKeypad() =
-        bindKeypad(rows.flatMap { listOf(InputSpec(it.km, 4), InputSpec(it.pk, 2), InputSpec(it.speed, 3)) })
+        bindKeypad(rows.flatMap { listOf(InputSpec(it.km, 4), InputSpec(it.pk, 2), InputSpec(it.speed, 4, range = true)) })
 }

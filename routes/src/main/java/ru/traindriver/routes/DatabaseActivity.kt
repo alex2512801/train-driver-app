@@ -6,7 +6,6 @@ import android.provider.OpenableColumns
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioGroup
@@ -116,7 +115,7 @@ class DatabaseActivity : AppCompatActivity() {
         container.addView(button("${LISTS[list]}  ▾", "list") { choose("Какие пробы", LISTS) { list = it } }, margins(bottom = 6))
         container.addView(button("+ Место пробы", "brake") { editBrakePlace(null) }, margins(bottom = 10))
         for (place in BrakePlace.sorted(places, even = list % 2 == 0).filter { it.isSouth == list > 1 }) {
-            container.addView(container.cardView(EmmReport.Card(place.title, listOf(EmmReport.Line(place.point, "${place.speeds} км/ч"))), valueWeight = 1.3f).apply {
+            container.addView(container.cardView(EmmReport.Card(place.section, listOf(EmmReport.Line(place.point, "${place.speeds} км/ч"))), valueWeight = 1.3f).apply {
                 setOnClickListener { editBrakePlace(place) }
             }, margins(bottom = 4))
         }
@@ -127,9 +126,8 @@ class DatabaseActivity : AppCompatActivity() {
         fun field(id: Int, value: String?) = view.findViewById<EditText>(id).apply { setText(value.orEmpty()) }
         val km = field(R.id.bpKm, old?.km)
         val pk = field(R.id.bpPk, old?.pk)
-        val speed = field(R.id.bpSpeed, old?.speed ?: "60")
+        val speed = field(R.id.bpSpeed, old?.speed ?: "55/60")
         val name = field(R.id.bpSection, old?.section)
-        val doubled = view.findViewById<CheckBox>(R.id.bpDoubled).apply { isChecked = old?.doubled == true }
         val direction = view.findViewById<RadioGroup>(R.id.bpDirection)
         direction.check(if (old?.even ?: (list % 2 == 0)) R.id.bpEven else R.id.bpOdd)
         val branch = view.findViewById<RadioGroup>(R.id.bpBranch)
@@ -163,7 +161,7 @@ class DatabaseActivity : AppCompatActivity() {
             }
             val side = if (branch.visibility != View.VISIBLE) "" else if (branch.checkedRadioButtonId == R.id.bpEast) LineStations.BRANCH_EAST else LineStations.BRANCH_SOUTH
             val place = BrakePlace(direction.checkedRadioButtonId == R.id.bpEven, km.text.toString(), pk.text.toString(), speed.text.toString(), side,
-                name.text.toString().trim(), old?.table?.takeIf { speed.text.toString() == old.speed }.orEmpty(), doubled.isChecked)
+                name.text.toString().trim(), old?.table?.takeIf { speed.text.toString() == old.speed }.orEmpty())
             // Показать тот список, где это место теперь лежит.
             list = (if (place.even) 0 else 1) + if (place.isSouth) 2 else 0
             save(BrakePlaceStore.load(this) - listOfNotNull(old).toSet() + place)

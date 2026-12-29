@@ -19,6 +19,10 @@ object KeypadInput {
     /** Начало "1614/" в номере двух электровозов "1614/1743": набирают то, что после черты. */
     fun beforeSlash(text: String): String = text.take(text.lastIndexOf('/') + 1)
 
+    /** Скорость пробы набирают подряд: 5560 — "55/60"; одна скорость остаётся как есть: 60, 100. */
+    fun range(digits: String): String =
+        if (digits.length <= 2 || digits.startsWith("1") && digits.length == 3) digits else "${digits.take(2)}/${digits.drop(2)}"
+
     /** Черта ставится одна и только после номера. */
     fun slash(text: String): String = if (text.isEmpty() || '/' in text) text else "$text/"
 }

@@ -15,7 +15,6 @@ class BrakePlacesTest {
         assertEquals(listOf("6424", "6390", "6271", "6271"), listOf("Шилка" to "Чита 1", "Солнцевая" to "Чита 1", "Карымская" to "Чита 1", "Карымская" to "6250").map { first(it.first, it.second) })
         // С километра — ближайшая впереди.
         assertEquals("6250", first("6230", "Карымская"))
-        // Место для сдвоенного само не вписывается, поэтому из Чернышевска — следующее обычное.
         assertEquals("6516", first("Чернышевск", "Чита 1"))
         assertEquals(listOf("6317", "6305"), listOf("Чернышевск", "Борзя").map { first("Карымская", it) })
         assertEquals(listOf("6390", "6389"), listOf(first("6400", "6300", LineStations.BRANCH_EAST), first("6400", "6300", LineStations.BRANCH_SOUTH)))
@@ -26,10 +25,10 @@ class BrakePlacesTest {
     @Test
     fun ownTestsStay() {
         fun fill(old: RouteEntry, new: RouteEntry) = BrakePlace.fill(places, old, new).brakeTests
-        val chita = listOf(BrakeTest("6209", "8", "60"))
+        val chita = listOf(BrakeTest("6209", "8", "55/60"))
         assertEquals(chita, fill(trip("", ""), trip("Чита 1", "Шилка")))
         // Подставленное меняется вместе с направлением, исправленное руками — нет.
-        assertEquals(listOf(BrakeTest("6424", "6", "60")), fill(trip("Чита 1", "Шилка"), trip("Шилка", "Чита 1", tests = chita)))
+        assertEquals(listOf(BrakeTest("6424", "6", "55/60")), fill(trip("Чита 1", "Шилка"), trip("Шилка", "Чита 1", tests = chita)))
         val own = listOf(BrakeTest("6209", "8", "50"))
         assertEquals(own, fill(trip("Чита 1", "Шилка"), trip("Шилка", "Чита 1", tests = own)))
         // Удалённое не возвращается, пока направление то же.
@@ -39,18 +38,23 @@ class BrakePlacesTest {
 
     @Test
     fun table() {
-        assertEquals(77, places.size)
-        assertEquals(7, places.count { it.doubled })
+        assertEquals(70, places.size)
         // Километр лежит на своём перегоне и в нужную сторону: опечатка в таблице была бы видна.
         val wrong = places.filter { place ->
             val ends = LineStations.section(place.section.replace(Regex("Разъезд №"), "Раз-д ").replace(Regex("Ясногорск(?=-|$)"), "Ясногорск-Забайкальский"))
             ends == null || (LineStations.kmOf(ends.first)!! < LineStations.kmOf(ends.second)!!) != place.even ||
                 place.km.toInt() !in listOf(ends.first, ends.second).map { LineStations.kmOf(it)!! }.sorted().let { it[0] - 1..it[1] + 1 }
         }
-        // Два места лежат за своей станцией — так в таблице машиниста.
-        assertEquals(listOf("Чернышевск-Укурей 6561", "Хохотуй-Новопавловка 5854"), wrong.map { "${it.section} ${it.km}" })
-        assertEquals(mapOf("55/60" to "60", "гл. 45/50 бок. 40" to "50", "45/50 55/60 65/70" to ""), places.filter { it.table in setOf("55/60", "гл. 45/50 бок. 40", "45/50 55/60 65/70") }.associate { it.table to it.speed })
+        // Одно место лежит за своей станцией — так в таблице машиниста.
+        assertEquals(listOf("Хохотуй-Новопавловка 5854"), wrong.map { "${it.section} ${it.km}" })
+        val several = places.filter { it.speed.isEmpty() }
+        assertEquals(listOf("45/50 55/60 65/70", "гл. 45/50 бок. 40", "гл. 55/60 бок. 35/40"), several.map { it.table })
+        assertEquals(listOf(listOf("45/50" to "45/50", "55/60" to "55/60", "65/70" to "65/70"), listOf("гл. 45/50" to "45/50", "бок. 40" to "40"), listOf("гл. 55/60" to "55/60", "бок. 35/40" to "35/40")), several.map { it.choices() })
         val way = BrakePlace.onTheWay(places, trip("Чернышевск", "Шилка"))!!
-        assertEquals(listOf("6561 км 5 пк Чернышевск-Укурей (сдвоенный)", "6516 км 5 пк Куэнга-Приисковая", "6478 км 9 пк Приисковая-Холбон"), way.map { "${it.point} ${it.title}" })
+        assertEquals(listOf("6516 км 5 пк Куэнга-Приисковая 55/60", "6478 км 9 пк Приисковая-Холбон 55/60"), way.map { "${it.point} ${it.section} ${it.speeds}" })
+        assertEquals(listOf("5", "55", "55/6", "55/60", "100"), listOf("5", "55", "556", "5560", "100").map { KeypadInput.range(it) })
+        val cells = RouteWorkbook.cells(trip("Чита 1", "Шилка", tests = listOf(places.first().test())))
+        assertEquals(CellValue.Text("55/60"), cells["Y36"])
+        assertEquals(places.first().test(), RouteWorkbookReader.entry(cells.mapValues { (_, v) -> if (v is CellValue.Styled) v.value else v }, 1, 1_788_220_800_000L).brakeTests.first())
     }
 }

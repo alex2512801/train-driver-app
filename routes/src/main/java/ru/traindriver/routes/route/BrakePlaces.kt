@@ -5,39 +5,38 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Место, где на перегоне [section] пробуют тормоза. [branch] нужна только за Карымской: там километры востока и юга
- *  одинаковые. [table] — скорости, как они записаны в таблице ("55/60"), [speed] — та, что впишется в поездку.
- *  [doubled] — место только для сдвоенного поезда. */
+ *  одинаковые. [speed] — "55/60"; пусто, если в таблице скоростей несколько, все они — в [table]. */
 data class BrakePlace(
     val even: Boolean, val km: String, val pk: String, val speed: String, val branch: String = "",
-    val section: String = "", val table: String = "", val doubled: Boolean = false
+    val section: String = "", val table: String = ""
 ) {
-    fun test() = BrakeTest(km, pk, speed)
+    fun test(speed: String = this.speed) = BrakeTest(km, pk, speed)
 
     val isSouth get() = branch == LineStations.BRANCH_SOUTH
     val point get() = "$km км $pk пк"
-    val title get() = section + if (doubled) (if (section.isEmpty()) "сдвоенный" else " (сдвоенный)") else ""
-    val speeds get() = table.ifEmpty { speed }
+    val speeds get() = speed.ifEmpty { table }
+
+    /** Скорости на выбор: подпись и то, что впишется; "гл. 45/50 бок. 40" — "гл. 45/50" и "бок. 40". */
+    fun choices(): List<Pair<String, String>> =
+        if (speed.isNotEmpty()) emptyList() else CHOICE.findAll(table).map { it.value to it.groupValues[1] }.toList()
 
     private val order get() = (km.toIntOrNull() ?: 0) * 100 + (pk.toIntOrNull() ?: 0)
 
-    fun isSamePoint(other: BrakePlace) = even == other.even && km == other.km && pk == other.pk && branch == other.branch && doubled == other.doubled
+    fun isSamePoint(other: BrakePlace) = even == other.even && km == other.km && pk == other.pk && branch == other.branch
 
     companion object {
-        /** Таблица проб тормозов машиниста: направление|линия|1 или 2 (сдвоенный)|перегон|км|пикет|скорость. */
+        private val CHOICE = Regex("(?:(?:гл|бок)\\. )?(\\d+(?:/\\d+)?)")
+        private val ONE_SPEED = Regex("\\d+(/\\d+)?")
+
+        /** Таблица проб тормозов машиниста: направление|линия|перегон|км|пикет|скорость. */
         fun parse(text: String): List<BrakePlace> = text.lines().filter { it.isNotBlank() }.map { line ->
-            val (even, side, trains, section, km) = line.split('|')
-            val (pk, table) = line.split('|').drop(PK_COLUMN)
+            val (even, side, section, km, pk) = line.split('|')
             val branch = when (side) { "S" -> LineStations.BRANCH_SOUTH; "E" -> LineStations.BRANCH_EAST; else -> "" }
-            BrakePlace(even == "+", km, pk, speed(table), branch, section, table, trains == "2")
+            of(even == "+", km, pk, line.substringAfterLast('|'), branch, section)
         }
 
-        /** "55/60" — 60: так машинист пишет в маршрутном листе. Если скоростей на выбор несколько, впишет сам. */
-        private fun speed(table: String): String {
-            val pairs = Regex("(\\d+)/(\\d+)").findAll(table).map { it.groupValues[2] }.toList()
-            return pairs.singleOrNull() ?: ""
-        }
-
-        private const val PK_COLUMN = 5
+        fun of(even: Boolean, km: String, pk: String, table: String, branch: String, section: String) =
+            if (ONE_SPEED.matches(table)) BrakePlace(even, km, pk, table, branch, section) else BrakePlace(even, km, pk, "", branch, section, table)
 
         fun needsBranch(km: String): Boolean = LineStations.needsBranch(km)
 
@@ -56,8 +55,8 @@ data class BrakePlace(
             }
         }
 
-        /** Первая проба после отправления; места для сдвоенных сами не вписываются — какой поезд, программа не знает. */
-        fun first(places: List<BrakePlace>, trip: RouteEntry): BrakePlace? = onTheWay(places, trip)?.firstOrNull { !it.doubled }
+        /** Первая проба после отправления. */
+        fun first(places: List<BrakePlace>, trip: RouteEntry): BrakePlace? = onTheWay(places, trip)?.firstOrNull()
 
         /** Поменяли "откуда" или "куда" — подставить первую пробу. Вписанное и исправленное машинистом не трогается. */
         fun fill(places: List<BrakePlace>, old: RouteEntry, new: RouteEntry): RouteEntry {
@@ -72,6 +71,8 @@ data class BrakePlace(
 object BrakePlaceStore {
     private const val KEY = "places"
     private const val TABLE = "table"
+    /** Отметка "для сдвоенного поезда" была только в 1.58; такие места из таблицы машинист попросил убрать. */
+    private const val DOUBLED = "doubled"
     /** Места, с которых список начинался в 1.57: теперь они есть в таблице. */
     private val OLD = setOf("6209/8", "6250/5", "6464/6", "6424/6", "6390/3", "6333/5", "6271/1")
     private var first: List<BrakePlace>? = null
@@ -81,11 +82,10 @@ object BrakePlaceStore {
 
     fun load(context: Context): List<BrakePlace> {
         val array = JSONArray(prefs(context).getString(KEY, null) ?: return first(context))
-        val saved = List(array.length()) { i ->
-            array.getJSONObject(i).let {
-                BrakePlace(it.getBoolean("even"), it.getString("km"), it.getString("pk"), it.getString("speed"), it.optString("branch"),
-                    it.optString("section"), it.optString("table"), it.optBoolean("doubled"))
-            }
+        val saved = List(array.length()) { array.getJSONObject(it) }.filterNot { it.has(DOUBLED) && it.getBoolean(DOUBLED) && it.getString("table").isNotEmpty() }.map {
+            val place = BrakePlace(it.getBoolean("even"), it.getString("km"), it.getString("pk"), it.getString("speed"), it.optString("branch"), it.optString("section"), it.optString("table"))
+            // В 1.58 у нетронутого места вместо "55/60" вписывалось 60.
+            if (it.has(DOUBLED) && place.table.isNotEmpty()) BrakePlace.of(place.even, place.km, place.pk, place.table, place.branch, place.section) else place
         }
         if (prefs(context).getBoolean(TABLE, false)) return saved
         // Список из 1.57: к таблице добавляется то, что машинист вписал сам.
@@ -95,7 +95,7 @@ object BrakePlaceStore {
     fun save(context: Context, places: List<BrakePlace>) {
         val array = JSONArray(places.distinct().map {
             JSONObject().put("even", it.even).put("km", it.km).put("pk", it.pk).put("speed", it.speed).put("branch", it.branch)
-                .put("section", it.section).put("table", it.table).put("doubled", it.doubled)
+                .put("section", it.section).put("table", it.table)
         })
         prefs(context).edit().putString(KEY, array.toString()).putBoolean(TABLE, true).apply()
     }
