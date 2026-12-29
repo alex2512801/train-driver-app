@@ -146,4 +146,12 @@ class EmmReportTest {
         // Направления нет: километры и предупреждения — в одной рамке с подсказкой.
         assertEquals(2, section(trip.copy(toStation = "", maneuvers = emptyList(), stops = listOf(Stop("Чита 1", "", "10:00"), Stop("6234", "11:00", "11:05"), Stop("6240", "11:30")), speedRestrictions = listOf(SpeedRestriction("6221", "60"))), "МАРШРУТ СЛЕДОВАНИЯ").cards.size)
     }
+
+    @Test
+    fun stopBetweenStationsIsMarked() {
+        val stops = listOf(Stop("Чита 1", "", "10:00"), Stop("6212", "10:20", "10:40"), Stop("Кручина", "11:00", "11:10"), Stop("6234", "11:20", "11:30"), Stop("вх Маккавеево", "11:50", "12:00"), Stop("Карымская", "13:00"))
+        val cards = section(trip.copy(fromStation = "Чита 1", toStation = "Карымская", maneuvers = emptyList(), speedRestrictions = emptyList(), stops = stops), "МАРШРУТ СЛЕДОВАНИЯ").cards
+        assertEquals(listOf("Чита 1" to listOf(false), "Антипиха" to listOf(true), "Кручина" to listOf(false, true), "Новая" to listOf(true), "Карымская" to listOf(false)), cards.map { it.title to it.stops.map { stop -> stop.between } })
+        assertEquals(listOf("станция" to false, "6234 км" to true), cards[2].stops.map { it.place to it.between })
+    }
 }

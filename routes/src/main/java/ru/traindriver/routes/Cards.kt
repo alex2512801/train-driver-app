@@ -44,7 +44,8 @@ fun LinearLayout.cardView(card: EmmReport.Card, emphasized: String? = null, valu
     })
 }
 
-/** Стоянки станции: названия столбцов один раз сверху, под ними время. */
+/** Стоянки станции: названия столбцов один раз сверху, под ними время. Стоянки на перегоне —
+ *  под своей надписью, чтобы их не записали на станцию. */
 private fun LinearLayout.addStops(stops: List<EmmReport.StopLine>) {
     fun row(place: TextView, arrival: TextView, departure: TextView, idle: TextView) = addView(LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
@@ -55,7 +56,10 @@ private fun LinearLayout.addStops(stops: List<EmmReport.StopLine>) {
     fun title(text: String) = context.label(text, R.color.text_label, 14f)
     fun value(text: String?) = if (text != null && text.isBlank()) context.label("нет", R.color.missing, 14f) else context.label(text ?: "—", R.color.text_main, 17f, bold = text != null)
     row(title(""), title("Приб."), title("Отпр."), title("Стоянка"))
-    for (stop in stops) row(context.label(stop.place, R.color.text_main, 15f), value(stop.arrival), value(stop.departure), value(stop.idle).apply { textSize = 15f })
+    stops.forEachIndexed { i, stop ->
+        if (stop.between && stops.getOrNull(i - 1)?.between != true) addView(context.label("на перегоне:", R.color.warning, 15f, bold = true), context.margins(top = 4))
+        row(context.label(stop.place, R.color.text_main, 15f), value(stop.arrival), value(stop.departure), value(stop.idle).apply { textSize = 15f })
+    }
 }
 
 /** Нажатие на число кладёт его в буфер обмена: отсюда его вставляют в электронный маршрут. */

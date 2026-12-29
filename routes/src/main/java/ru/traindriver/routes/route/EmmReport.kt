@@ -9,8 +9,9 @@ object EmmReport {
     /** Одна рамка: секция электровоза, следование пассажиром, станция. [columns] — названия двух столбцов, если в строках по два значения. */
     class Card(val title: String, val lines: List<Line>, val columns: Pair<String, String>? = null, val stops: List<StopLine> = emptyList())
 
-    /** Одна стоянка в рамке станции: на самой станции или на перегоне за ней. Пусто — не заполнено, null — времени здесь и не бывает. */
-    data class StopLine(val place: String, val arrival: String?, val departure: String?, val idle: String?)
+    /** Одна стоянка в рамке станции: на самой станции или на перегоне за ней. Пусто — не заполнено, null — времени здесь и не бывает.
+     *  [between] — на перегоне. */
+    data class StopLine(val place: String, val arrival: String?, val departure: String?, val idle: String?, val between: Boolean = false)
 
     /** Пустое [value] — не заполнено; [second] — значение второго столбца, см. [Card.columns]. */
     data class Line(val label: String, val value: String, val second: String = "")
@@ -146,7 +147,7 @@ object EmmReport {
             val passed = i in 1 until stops.lastIndex && stop.arrival.isBlank() && stop.departure.isBlank()
             if (!passed) place.stops.add(StopLine(
                 name, stop.arrival.takeIf { it.isNotBlank() || i > 0 }, stop.departure.takeIf { it.isNotBlank() || i < stops.lastIndex },
-                stop.idleMinutes()?.let { WorkTime.formatIdle(it) }
+                stop.idleMinutes()?.let { WorkTime.formatIdle(it) }, between
             ))
             if (stop.sideTrack) place.lines.add(Line("Боковой путь" + if (between) ", $name" else "", track(stop.note)))
             place
