@@ -11,6 +11,7 @@ import ru.traindriver.routes.route.VoiceKind
 import ru.traindriver.routes.route.VoiceNumber
 import ru.traindriver.routes.route.VoicePhrase
 import ru.traindriver.routes.route.VoiceText
+import ru.traindriver.routes.route.VoiceTrip
 
 /** Экран, на котором можно диктовать. */
 interface VoiceHost {
@@ -55,7 +56,7 @@ fun VoiceInput.fill(field: EditText, kind: VoiceKind) {
             // Редких фамилий распознаватель не знает: предлагаем похожие из прежних поездок.
             if (known.isEmpty()) set(heard) else choose(field.context, "Кто это?", known, heard, ::set)
         }
-        VoiceKind.STATION -> listen("Скажите место", "Станция или километр. Например: «Могзон», «входной Новая», «шесть тысяч сто девяносто пять»", isComplete = {
+        VoiceKind.STATION -> listen("Скажите место", "Станция или километр. Например: «Могзон», «входной Новая», «шесть тысяч сто девяносто пять»", words = VoiceTrip.PLACE_WORDS, isComplete = {
             VoiceText.place(it).let { place -> place.station != null || (place.km?.length ?: 0) >= KM_DIGITS }
         }) { said ->
             val place = VoiceText.place(said)

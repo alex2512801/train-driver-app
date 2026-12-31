@@ -11,8 +11,8 @@ android {
         applicationId = "ru.traindriver.routes"
         minSdk = 26
         targetSdk = 34
-        versionCode = 71
-        versionName = "1.61"
+        versionCode = 72
+        versionName = "1.62"
         // Библиотека распознавания речи — только под настоящие телефоны, без эмуляторов.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -59,8 +59,8 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
-    // Диктовка без интернета, см. VoiceModel.
-    implementation("com.alphacephei:vosk-android:0.3.75")
+    // Диктовка без интернета, см. VoiceModel и speech/Recognizer.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
     // Сканер документов с обрезкой по краям; сам сканер скачивает Google Play.
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
     // Показания счётчиков с фотографии; модель внутри APK, интернет не нужен, см. MeterCamera.

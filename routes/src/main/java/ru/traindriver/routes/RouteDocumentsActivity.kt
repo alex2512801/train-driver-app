@@ -31,6 +31,7 @@ import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.VoiceKind
 import ru.traindriver.routes.route.VoicePhrase
+import ru.traindriver.routes.route.VoiceTrip
 import java.util.Calendar
 import kotlin.concurrent.thread
 
@@ -241,6 +242,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         voice.listen(
             if (row.kind.hasStation) "Дата, время, станция" else "Дата и время",
             if (row.kind.hasStation) "Например: восемнадцатое декабря, шестнадцать тридцать семь, Карымская" else "Например: восемнадцатое декабря, шестнадцать тридцать семь",
+            words = VoicePhrase.DATE_WORDS + if (row.kind.hasStation) VoiceTrip.PLACE_WORDS else emptyList(),
             isComplete = { said -> parse(said).let { it.dateMillis != null && it.time != null && (it.station != null || !row.kind.hasStation) } }
         ) { said ->
             val phrase = parse(said)

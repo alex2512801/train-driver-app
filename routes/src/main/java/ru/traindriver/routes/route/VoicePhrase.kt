@@ -28,6 +28,13 @@ class VoicePhrase private constructor(val dateMillis: Long?, val time: String?, 
         }.toMap()
         private val RELATIVE = mapOf("сегодня" to 0, "вчера" to -1, "позавчера" to -2)
         private val FILLER = Regex("в|во|на|и|дата|время|выдач\\S*|справк\\S*|станци\\S*|час|часа|часов|минут\\S*|год|года|тысяч\\S*")
+
+        /** Слова, которыми называют дату и время. */
+        val DATE_WORDS: List<String> = CARDINALS.keys.toList() + MONTH_FORMS.keys + RELATIVE.keys + ORDINALS.keys.filter { it != "трет" }.flatMap { stem ->
+            val said = if (stem == "четверт") "четвёрт" else stem
+            listOf("${said}ое", "${said}ого")
+        } + listOf("третье", "третьего", "час", "часа", "часов", "минут", "минуты", "минута")
+
         private val HOUR = Regex("час|часа|часов")
         private const val SURE_DISTANCE = 0.25
         private const val SURE_MARGIN = 0.1

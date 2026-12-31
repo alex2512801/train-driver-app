@@ -146,7 +146,7 @@ class RouteEntryActivity : AppCompatActivity(), VoiceHost {
         voice.stop()
     }
 
-    private fun sayTrip() = voice.listen("Говорите", VoiceTripReview.HINT, words = VoiceTrip.GRAMMAR) { said ->
+    private fun sayTrip() = voice.listen("Говорите", VoiceTripReview.HINT, words = VoiceTrip.WORDS) { said ->
         val trip = RouteDraftStore.draft ?: return@listen
         VoiceTripReview(this, trip, VoiceTrip.parse(said, trip, ChoiceList.DEPOTS.options(this, ""), LocomotiveTable.SERIES), said) { RouteDraftStore.update(this, it) }.show()
     }

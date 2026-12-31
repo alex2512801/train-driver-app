@@ -10,9 +10,8 @@ import java.io.IOException
 import kotlin.concurrent.thread
 import kotlin.math.max
 
-/** Запись с микрофона в распознаватель. Своя, а не SpeechService из Vosk: тот отбирает микрофон, пока его
- *  поток ещё читает звук, и программа падает — при отмене, при автоматическом окончании, при занятом
- *  микрофоне. Здесь микрофон и распознаватель освобождает сам поток записи, когда закончит. */
+/** Запись с микрофона в распознаватель. Микрофон и распознаватель освобождает сам поток записи, когда
+ *  закончит: при отмене, при автоматическом окончании, при занятом микрофоне. */
 class Dictation(private val speech: Speech, private val listener: Listener) {
 
     /** Распознаватель; все вызовы — из потока записи. */
@@ -28,9 +27,9 @@ class Dictation(private val speech: Speech, private val listener: Listener) {
 
     /** Вызывается в главном потоке; после [cancel] — уже никогда. */
     interface Listener {
-        fun onPartial(hypothesis: String)
-        fun onResult(hypothesis: String)
-        fun onFinal(hypothesis: String)
+        fun onPartial(text: String)
+        fun onResult(text: String)
+        fun onFinal(text: String)
         fun onError(exception: Exception)
     }
 
@@ -83,7 +82,7 @@ class Dictation(private val speech: Speech, private val listener: Listener) {
     @SuppressLint("MissingPermission")
     private fun record(): String {
         val smallest = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        val recorder = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, max(smallest, PORTION * 4))
+        val recorder = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, max(smallest, BUFFER_BYTES))
         try {
             if (recorder.state != AudioRecord.STATE_INITIALIZED) throw IOException(BUSY)
             recorder.startRecording()
@@ -108,6 +107,8 @@ class Dictation(private val speech: Speech, private val listener: Listener) {
         const val RATE = 16_000
         /** Пятая часть секунды. */
         private const val PORTION = RATE / 5
+        /** Пока распознаватель думает, звук копится здесь: до 20 секунд. */
+        private const val BUFFER_BYTES = RATE * 2 * 20
         private const val WAIT_MS = 1_000L
         private const val BUSY = "микрофон занят или недоступен. Если идёт разговор, закончите его и повторите"
     }

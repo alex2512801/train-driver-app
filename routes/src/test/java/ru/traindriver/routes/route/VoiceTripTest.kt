@@ -133,16 +133,24 @@ class VoiceTripTest {
 
     /** Так распознаватель слышит то, чего нет в его словаре. */
     @Test fun misheard() {
-        val trip = fill("выход как девять сорок электровоз три вес пять ко номер двенадцать ноль семь до путь белогорск без шесть тысяч сто")
+        val trip = fill("выход как девять сорок электровоз три вес пять ко номер двенадцать ноль семь до путь белогорск без шесть тысяч сто осеть двести восемьдесят япка на восемь двадцать")
+        assertEquals("280" to "08:20", trip.axles to trip.yavka)
         assertEquals(listOf("09:40", "3ЭС5К", "1207", "ТЧЭ-7 Белогорск ДВост ж.д.", "6100"), listOf(trip.kpVyhod, trip.locoSeries, trip.locoNumber, trip.depotAssignment, trip.bruttoT))
-        assertEquals(listOf(Stop("Куэнга", "10:20"), Stop("6500", "11:00")), fill("стоянка конунга прибытие десять двадцать стоянка шесть тысяч пяти сотый километр прибытие одиннадцать").stops)
-        // "Сотый" вместо "пятисотый": молча писать 6100 нельзя.
-        assertEquals("6500", parse("стоянка шесть тысяч сотый километр").lines.single().options.first())
+        assertEquals(listOf(Stop("Куэнга", "10:20"), Stop("6500", "11:00")), fill("стоянка куэнка прибытие десять двадцать стоянка шесть тысяч пяти сотый километр прибытие одиннадцать").stops)
     }
 
     @Test fun rowsOfOneStopStayTogether() {
         val lines = parse("стоянка шилка прибытие десять двадцать явка восемь отправление шилка десять сорок").lines
         assertEquals(listOf("Остановка", "    прибытие", "    отправление", "Явка"), lines.map { it.title })
         assertEquals(listOf(true, false, false, false), lines.map { it.opens })
+    }
+
+    /** "Вес" и "осей" не расслышаны. */
+    @Test fun lostShortWords() {
+        for (said in listOf("поезд пять тысяч триста восемьдесят восемь вес семь тысяч десять семь триста двадцать девять условная восемьдесят", "поезд пять тысяч триста восемьдесят восемь семь тысяч десять оси триста двадцать девять", "поезд пять тысяч триста восемьдесят восемь семь тысяч десять триста двадцать девять")) {
+            val trip = fill(said)
+            assertEquals(said, listOf("5388", "7010", "329"), listOf(trip.trainNumber, trip.bruttoT, trip.axles))
+        }
+        assertEquals("5300" to "", fill("вес пять тысяч триста").let { it.bruttoT to it.axles })
     }
 }

@@ -58,90 +58,61 @@ object VoiceTrip {
     /** Слова-связки: ничего не значат. */
     private val FILLER = Regex("в|во|на|с|со|из|до|к|по|и|у|от|час|часа|часов|минут\\S*|градус\\S*|тонн\\S*|номер|станци\\S*|еще|дальше|потом|затем|следующ\\S*|скорост\\S*|пикет\\S*|километр\\S*|сигнал\\S*|светофор\\S*|ровно|прибыти\\S*")
 
-    /** Как на слух бывают станции и города, которых нет в словаре распознавателя: он слышит вместо них похожие слова. */
+    /** Станции, которые говорят не так, как пишут. */
     internal val ALIASES: Map<String, List<String>> = mapOf(
         "Чита 1" to listOf("чита один", "чита первая", "чита"), "Чита 2" to listOf("чита два", "чита вторая"),
         "П-Завод" to listOf("петровский завод"), "Раз-д 71" to listOf("разъезд семьдесят один", "семьдесят первый разъезд"),
-        "Раз-д 72" to listOf("разъезд семьдесят два"), "Раз-д 75" to listOf("разъезд семьдесят пять", "семьдесят пятый разъезд"), "Раз-д 114" to listOf("разъезд сто четырнадцать", "сто четырнадцатый разъезд"),
-        "Адриановка" to listOf("адриана в ка", "адриана в как", "адриана в ко", "адриана в"),
-        "Алеур" to listOf("аллюр", "оливер", "ли у", "ливр"),
-        "Антипиха" to listOf("антипина", "антипин ха", "антип их а", "он ха", "анти пихать"),
-        "Баляга" to listOf("боли ага", "поляка"),
-        "Безречная" to listOf("без речная", "без речь на", "без речь на я"),
-        "Бырка" to listOf("барка", "борька", "бы рко"),
-        "Гыршелун" to listOf("г рше лун", "гроши лун", "горше лун"),
-        "Дарасун" to listOf("дыра сун", "до раз он", "да раз он", "дара сун"),
-        "Жипхеген" to listOf("же хиддинк", "же хиден", "же ген", "ошибки ген", "же эпохи ген"),
-        "Зун-Торей" to listOf("зум тори", "зум тор", "зон тори", "зум тариф", "зонт арей"),
-        "Кадала" to listOf("дала", "когда ла", "канала"),
-        "Казаново" to listOf("казанова"),
-        "Куэнга" to listOf("инга", "конунга", "куэнка"),
-        "Маккавеево" to listOf("маккавеев а", "маккавеев о", "маккавеев", "маккавеев его"),
-        "Могзон" to listOf("магазин", "мог зан", "максом", "мог за"),
-        "Новопавловка" to listOf("новопавловск", "новопавловск а"),
-        "Остречная" to listOf("остричь на", "встречная", "остричь на я", "встречное", "встречные"),
-        "Приисковая" to listOf("апрельского я", "при исковые", "при низкого я", "при рисковые", "приисков а я"),
-        "Седловая" to listOf("седла валя", "седла я", "седла моя", "силовая"),
-        "Солнцевая" to listOf("солнцева я", "солнцево я", "солнце валя", "солнцева и"),
-        "Сохондо" to listOf("со ханда", "со хонда", "со хэнд а", "со да"),
-        "Тарбагатай" to listOf("тар богатой", "тар богатое"),
-        "Тарская" to listOf("тарский", "тайская", "тарс края"),
-        "Тургутуй" to listOf("торгу той", "турку той", "торгу то", "тур густой", "тур году"),
-        "Урульга" to listOf("рулька", "у рулька", "у руль га"),
-        "Хадабулак" to listOf("хода была к", "хода была", "хода булак", "хода була к", "это была к"),
-        "Харагун" to listOf("хара гун", "арагон", "хора гун", "рагу", "их арагон"),
-        "Хохотуй" to listOf("хохотал", "хохотал и", "охотой", "охоту и", "ха-ха той"),
-        "Хушенга" to listOf("кушинга", "хуже инга"),
-        "Черновская" to listOf("чернобыльская", "черно вская", "черно вскоре"),
-        "Шахтерская" to listOf("шахтёрская"),
-        "Шерловая" to listOf("шерлока я", "шилова я", "шерлока"),
-        "Яблоновая" to listOf("я было новое", "я была новая", "я была новое", "я была я", "я плановая"),
-        "Атамановка" to listOf("атаманов ка", "атаманов как", "атаманов ко", "атаманов"),
-        "Гонгота" to listOf("ганга то", "ганга так"),
-        "Зубарево" to listOf("зубарева", "зубареву"),
-        "Карымская" to listOf("крымская", "крымская а"),
-        "Могойтуй" to listOf("могу и той", "могу и то", "могу этой", "могу эту"),
-        "Размахнино" to listOf("размах нина", "размах ни на", "размах ней на", "размах не на"),
-        "Тайдут" to listOf("отойдут", "то идут"),
-        "Укурей" to listOf("у курей", "у кури", "у кур", "курить", "у курить"),
-        "Холбон" to listOf("албан", "хал бон", "хэлл бон", "холмом", "хл б он"),
-        "Чернышевск" to listOf("чернышевский", "чернышевского", "чернышеву к")
+        "Раз-д 72" to listOf("разъезд семьдесят два"), "Раз-д 75" to listOf("разъезд семьдесят пять", "семьдесят пятый разъезд"), "Раз-д 114" to listOf("разъезд сто четырнадцать", "сто четырнадцатый разъезд")
     )
 
     private val STATIONS: List<Pair<List<String>, String>> =
         (LineStations.NAMES.map { it.lowercase().replace('-', ' ') to it } + ALIASES.flatMap { (name, heard) -> heard.map { it to name } })
             .map { (said, name) -> plain(said) to name }.sortedByDescending { it.first.size }
 
-    /** Слова и сочетания, которые слушает распознаватель: с коротким списком он ошибается намного реже. */
-    val GRAMMAR: List<String> by lazy {
-        val stations = LineStations.NAMES.map { it.lowercase().replace('-', ' ') }.filter { name -> name.none { it.isDigit() } }
-        (COMMAND_WORDS + VoiceNumber.WORDS + LETTERS + ORDINALS + stations + ALIASES.values.flatten() + CITIES.values.flatten()).distinct()
+    /** Станции и километры — словами, как их говорят. */
+    val PLACE_WORDS: List<String> by lazy {
+        VoiceNumber.WORDS + ORDINALS + LineStations.NAMES.map { it.lowercase().replace('-', ' ') }.filter { name -> name.none { it.isDigit() } } + ALIASES.values.flatten() +
+            "станция|станции|разъезд|километр|километра|километров|входной|входная|у|входного|светофор|светофора|пикет".split('|')
     }
 
-    private val COMMAND_WORDS = ("явка|начало|окончание|конец|закончил|закончили|приёмки|приёмка|приёмку|сдача|сдачи|сдачу|сдал|сдала|предыдущей|предыдущая|бригады|бригада|локомотива|окончательная|" +
-        "выход|заход|вышли|зашли|контрольный|контрольного|пост|поста|маршрут|маршрута|маршрутный|лист|номер|откуда|куда|температура|градусов|градуса|градус|минус|плюс|мороза|тепла|" +
-        "электровоз|электровоза|серия|локомотив|секции|полтора|поезд|поезда|приписка|приписки|депо|вес|нетто|брутто|осей|оси|тонн|условная|условной|длина|длины|" +
-        "стоянка|остановка|станция|станции|разъезд|километр|километре|километра|пикет|прибытие|прибыли|отправление|отправились|боковой|пути|путь|" +
-        "ограничение|ограничения|предупреждение|предупреждения|скорость|проба|пробы|тормозов|входной|светофор|дробь|черта|час|часа|часов|минут|минуты|минута|в|и|с|на|до|еще|дальше").split('|')
-    private val LETTERS = listOf("вэ", "эл", "эр", "эс", "тэ", "ка", "пэ", "эм", "э", "три эс пять ка", "два эс пять ка", "четыре эс пять ка", "э пять ка", "э пэ один эм", "вэ эл восемьдесят", "выход ка пэ", "заход ка пэ",
-        "пяти сотый", "пяти сотой", "четырёх сотый", "четырёх сотой", "трёх сотый", "трёх сотой", "шести сотый", "двухсотый")
-    private val ORDINALS = "первый|второй|третий|четвёртый|пятый|шестой|седьмой|восьмой|девятый|десятый|двадцатый|тридцатый|сороковой|пятидесятый|шестидесятый|семидесятый|восьмидесятый|девяностый|сотый".split('|')
+    /** Все слова, которых ждём в рассказе о поездке. */
+    val WORDS: List<String> by lazy { (COMMAND_WORDS + LETTERS + PLACE_WORDS + CITIES.values.flatten()).distinct() }
+
+    private val COMMAND_WORDS = ("явка|начало|начала|окончание|окончания|конец|закончил|закончили|приемки|приёмки|приемка|приёмка|приемку|приёмку|сдача|сдачи|сдачу|сдал|сдала|предыдущей|предыдущая|" +
+        "бригады|бригада|локомотива|окончательная|выход|заход|вышли|зашли|контрольный|пост|поста|маршрут|маршрута|маршрутный|лист|номер|откуда|куда|температура|градусов|градуса|градус|минус|плюс|" +
+        "мороза|тепла|электровоз|электровоза|серия|локомотив|секции|полтора|поезд|поезда|приписка|приписки|депо|вес|нетто|брутто|осей|оси|ось|тонн|условная|условной|длина|длины|" +
+        "стоянка|стоянки|остановка|остановки|прибытие|прибытия|прибыли|отправление|отправления|отправились|боковой|пути|путь|ограничение|ограничения|предупреждение|предупреждения|" +
+        "скорость|проба|пробы|тормозов|дробь|черта|час|часа|часов|минут|минуты|минута").split('|')
+    private val LETTERS = listOf("вэ", "эл", "эр", "эс", "тэ", "ка", "пэ", "эм", "э")
+    private val ORDINALS = ("перв|втор|четвёрт|пят|шест|седьм|восьм|девят|десят|одиннадцат|двенадцат|тринадцат|четырнадцат|пятнадцат|шестнадцат|семнадцат|восемнадцат|девятнадцат|двадцат|тридцат|" +
+        "сороков|пятидесят|шестидесят|семидесят|восьмидесят|девяност|сот|двухсот|трёхсот|четырёхсот|пятисот|шестисот").split('|').flatMap { listOf("${it}ый", "${it}ой", "${it}ом") } + "третий"
 
     private fun plain(text: String) = text.lowercase().replace('ё', 'е').split(Regex("[^а-я0-9]+")).filter { it.isNotEmpty() }
 
-    private class Part(val command: Command, val words: MutableList<String> = mutableListOf())
+    private class Part(val command: Command, val words: MutableList<String> = mutableListOf(), val digits: String? = null)
 
     /** [depots] и [series] — списки, из которых это выбирают в поездке. */
     fun parse(said: String, trip: RouteEntry, depots: List<String>, series: List<String>): Result = Parser(trip, depots, series).run(plain(repair(plain(said).joinToString(" "))))
 
     /** Частые ослышки, понятные по соседним словам. */
-    private fun repair(said: String) = REPAIRS.fold(said) { text, (wrong, right) -> wrong.replace(text, right) }
+    private fun repair(said: String): String {
+        val words = REPAIRS.fold(said) { text, (wrong, right) -> wrong.replace(text, right) }.split(' ')
+        // "Осеть", "япка" между числами — это "осей" и "явка": станций между числами не называют.
+        return words.mapIndexed { i, word ->
+            val between = i > 0 && VoiceNumber.isNumber(words[i - 1]) && words.getOrNull(i + 1)?.let { VoiceNumber.isNumber(it) } == true
+            if (between && word.length > 2 && word !in KNOWN) VoicePhrase.similar(word, BETWEEN_NUMBERS).firstOrNull() ?: word else word
+        }.joinToString(" ")
+    }
+
+    private val BETWEEN_NUMBERS = listOf("осей", "вес", "явка", "условная", "нетто", "брутто", "километр", "прибытие", "отправление", "температура", "поезд", "сдача")
+    private val KNOWN: Set<String> by lazy { WORDS.flatMap { plain(it) }.toSet() + "две" }
 
     private val NUMBER_AHEAD = "(?= (?:${VoiceNumber.WORDS.joinToString("|")})(?= |$))"
     private val REPAIRS = listOf(
         "(?<=(?:один|два|две|три|четыре)) (?:эс |вес |я |с )?(?=пять (?:ка|ко|как)(?= |$))" to " эс ", "(?<=эс пять )(?:ко|как)(?= |$)" to "ка",
         "(?<=(?:электровоз|локомотив|серия) )(?:вэ )?(?:эл )?(?=восемьдесят (?:эр|эс|тэ|пять)(?= |$))" to "вэ эл ",
-        "(?<= |^)(?:без|речь)$NUMBER_AHEAD" to "вес", "(?<=(?:ноль|нуль) )при(?= |$)" to "три",
+        "(?<= |^)(?:без|речь)$NUMBER_AHEAD" to "вес", "(?<=(?:ноль|нуль) )при(?= |$)" to "три", "(?<=(?:прибытие|отправление|явка|япка|приемки|сдачи|сдача) )на$NUMBER_AHEAD" to "ноль", "(?<= |^)(?:ноу|нол)(?= |$)" to "ноль",
+        "(?<= |^)а (?:сей|си|семь)(?= |$)" to "осей",
         "(?<= |^)(?:да|до) (?:пэ|пе|путь)(?= |$)" to "депо", "(?<= |^)(?:пути|пяти) сот(?:ый|ой|ого|ом)(?= |$)" to "пятьсот", "(?<= |^)четырех сот(?:ый|ой|ого|ом)(?= |$)" to "четыреста",
         "(?<= |^)трех сот(?:ый|ой|ого|ом)(?= |$)" to "триста", "(?<= |^)шести сот(?:ый|ой|ого|ом)(?= |$)" to "шестьсот"
     ).map { (wrong, right) -> Regex(wrong) to right }
@@ -156,11 +127,11 @@ object VoiceTrip {
         private var current: Int? = null
 
         fun run(words: List<String>): Result {
-            val parts = split(words)
+            val parts = guessLost(split(words))
             parts.forEachIndexed { i, part ->
                 // "Вес шесть тысяч триста, двести восемьдесят осей": число сказано перед словом.
                 val before = parts.getOrNull(i - 1)
-                if (part.command == Command.AXLES && numbers(part.words).isEmpty() && before != null) numbers(before.words).takeIf { it.size > 1 }?.let { list ->
+                if (part.command == Command.AXLES && part.digits == null && numbers(part.words).isEmpty() && before != null) numbers(before.words).takeIf { it.size > 1 }?.let { list ->
                     axles = list.last()
                     skipLast = before
                 }
@@ -169,6 +140,27 @@ object VoiceTrip {
             // Строки одной остановки — вместе, даже если о ней вспомнили позже.
             val lines = fields.values.distinctBy { it.group.ifEmpty { it } }.flatMap { first -> if (first.group.isEmpty()) listOf(first) else fields.values.filter { it.group == first.group }.sortedBy { !it.opens } }
             return Result(lines, unknown, stops.size - trip.stops.size, limits.size - trip.speedRestrictions.size, tests.size - trip.brakeTests.size)
+        }
+
+        /** Слова "вес" и "осей" короткие и бывают не расслышаны: "поезд 2505 [вес] 5443 [осей] 335 условная". Числа
+         *  различаются по величине; что получилось, видно до записи. */
+        private fun guessLost(parts: List<Part>): List<Part> {
+            fun said(command: Command) = parts.any { it.command == command }
+            val result = mutableListOf<Part>()
+            for (part in parts) {
+                val list = numbers(part.words)
+                val isWeight = part.command == Command.BRUTTO || part.command == Command.NETTO
+                val weight = list.getOrNull(1)?.takeIf { part.command == Command.TRAIN && !said(Command.BRUTTO) && list[0].length == 4 && it.length == 4 }
+                val axles = list.lastOrNull()?.takeIf {
+                    (isWeight && list.size in 2..3 || weight != null && list.size in 3..4) && !said(Command.AXLES) && it.length == 3 && it.toInt() in 100..420 && list[if (isWeight) 0 else 1].length == 4
+                }
+                if (weight == null && axles == null) result.add(part) else {
+                    result.add(Part(part.command, digits = list[0]))
+                    weight?.let { result.add(Part(Command.BRUTTO, digits = it)) }
+                    axles?.let { result.add(Part(Command.AXLES, digits = it)) }
+                }
+            }
+            return result
         }
 
         private var axles: String? = null
@@ -262,7 +254,7 @@ object VoiceTrip {
         }
 
         private fun number(part: Part, title: String, old: String, digits: Int, write: (RouteEntry, String) -> RouteEntry) {
-            val list = numbers(part.words).let { if (part === skipLast) it.dropLast(1) else it }
+            val list = part.digits?.let { listOf(it) } ?: numbers(part.words).let { if (part === skipLast) it.dropLast(1) else it }
             val value = list.joinToString("").ifEmpty { if (part.command == Command.AXLES) axles.orEmpty() else "" }
             if (value.isEmpty() || value.length > digits) return lost(title, part.words)
             put(title, title, value, old, Kind.NUMBER, write = write)
@@ -434,7 +426,7 @@ object VoiceTrip {
     private class Place(val name: String, val options: List<String> = emptyList())
 
     /** Место или одно число; [words] — слова числа. */
-    private class Token(val place: Place?, val number: String?, val words: List<String>, val source: String, val hundredth: Boolean = false)
+    private class Token(val place: Place?, val number: String?, val words: List<String>, val source: String)
 
     /** Порядковые — как обычные: "двадцать первый" — "двадцать один". */
     private fun cardinals(words: List<String>): List<String> = words.map { VoiceText.cardinal(it) ?: it }.filter { VoiceNumber.isNumber(it) }
@@ -446,13 +438,11 @@ object VoiceTrip {
         val result = mutableListOf<Token>()
         val run = mutableListOf<String>()
         val strange = mutableListOf<String>()
-        var hundredth = false
         fun flush() {
             if (run.isNotEmpty()) {
                 val list = VoiceNumber.separate(run)
-                list.forEachIndexed { i, number -> result.add(Token(null, number, if (i == 0) run.toList() else emptyList(), number, hundredth && i == list.lastIndex)) }
+                list.forEachIndexed { i, number -> result.add(Token(null, number, if (i == 0) run.toList() else emptyList(), number)) }
                 run.clear()
-                hundredth = false
             }
             if (strange.isNotEmpty() && stations) {
                 val heard = strange.joinToString(" ")
@@ -475,9 +465,7 @@ object VoiceTrip {
                 }
                 number.isNotEmpty() -> {
                     if (strange.isNotEmpty()) flush()
-                    hundredth = HUNDREDTH.matches(words[i]) && run.lastOrNull()?.startsWith("тысяч") == true
                     run.addAll(number)
-                    if (hundredth) flush()
                 }
                 ENTRY.matches(words[i]) -> {
                     flush()
@@ -499,8 +487,6 @@ object VoiceTrip {
     private fun firstPlace(list: List<Token>): Pair<Place?, List<Token>> {
         val first = list.firstOrNull() ?: return null to list
         if (first.place != null) return first.place to list.drop(1)
-        // "Пятисотый" в словаре распознавателя нет, он слышит "сотый": какая сотня, спросит машинист.
-        if (first.hundredth) return Place("", HUNDREDTHS) to list.drop(1)
         for (count in listOf(1, 2, 4, 3)) {
             val km = list.take(count).map { it.number ?: return null to list }.joinToString("")
             if (km.length == 4 && km.toInt() in KM_RANGE) return Place(km) to list.drop(count)
@@ -517,8 +503,6 @@ object VoiceTrip {
         if (hour.toInt() > 23 || minute.toInt() > 59) null else "${hour.padStart(2, '0')}:${minute.padStart(2, '0')}"
 
     private val KM_RANGE = 5700..6700
-    private val HUNDREDTH = Regex("сот(ый|ой|ого|ом|ая)")
-    private val HUNDREDTHS = listOf("6500", "6400", "6300", "6100", "6600")
     private val SLASH = Regex("дробь|слэш|черта")
     private val SERIES: List<Pair<Regex, List<String>>> = listOf(
         "два (?:на|по|х|ха|икс)? ?два эс пять ка" to listOf("2х2ЭС5К"), "(?:два|две) эс пять ка" to listOf("2ЭС5К"), "три эс пять ка" to listOf("3ЭС5К"), "четыре эс пять ка" to listOf("4ЭС5К"),
@@ -529,8 +513,8 @@ object VoiceTrip {
     /** Сколько секций — столько и электровозов в названии серии. */
     private val SECTIONS = mapOf(Regex("^(полтора|три секции)") to "(1,5)", Regex("^(две секции|один)(?= |$)") to "(1)", Regex("^(четыре секции|два)(?= |$)") to "(2)")
     internal val CITIES: Map<String, List<String>> = mapOf(
-        "Чита" to listOf("чита"), "Н-Удинск" to listOf("нижнеудинск", "нижнеудинске"), "Улан-Удэ" to listOf("улан удэ"), "Боготол" to listOf("боготол"), "Иланская" to listOf("ирландская", "арилан скале"),
-        "Могоча" to listOf("могучее", "могучая", "могучие", "могуч о"), "Магдагачи" to listOf("макдака чи", "макдака ч", "макдака"), "Хабаровск" to listOf("хабаровск"), "Белогорск" to listOf("белогорск"), "Иркутск" to listOf("иркутск"), "Вихоревка" to listOf("вихревого", "вихре в ка", "вихри в как"),
-        "Карталы" to listOf("карталы"), "Смоляниново" to listOf("смольянинова"), "Абакан" to listOf("абакан"), "Северобайкальск" to listOf("северобайкальск")
+        "Чита" to listOf("чита"), "Н-Удинск" to listOf("нижнеудинск", "нижне удинск"), "Улан-Удэ" to listOf("улан удэ"), "Боготол" to listOf("боготол"), "Иланская" to listOf("иланская"),
+        "Могоча" to listOf("могоча"), "Магдагачи" to listOf("магдагачи"), "Хабаровск" to listOf("хабаровск"), "Белогорск" to listOf("белогорск"), "Иркутск" to listOf("иркутск"), "Вихоревка" to listOf("вихоревка"),
+        "Карталы" to listOf("карталы"), "Смоляниново" to listOf("смоляниново"), "Абакан" to listOf("абакан"), "Северобайкальск" to listOf("северобайкальск")
     )
 }
