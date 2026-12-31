@@ -16,10 +16,13 @@ import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import ru.traindriver.routes.route.ChoiceList
+import ru.traindriver.routes.route.LocomotiveTable
 import ru.traindriver.routes.route.MoscowTime
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.RoutesStore
+import ru.traindriver.routes.route.VoiceTrip
 
 /**
  * "Новый маршрут" / редактирование записи — ХАБ приложения "Маршруты" (не одна длинная форма,
@@ -32,7 +35,7 @@ import ru.traindriver.routes.route.RoutesStore
  * кнопка "Новый маршрут"), с ним — для редактирования уже существующей (из списка в
  * RoutesActivity).
  */
-class RouteEntryActivity : AppCompatActivity() {
+class RouteEntryActivity : AppCompatActivity(), VoiceHost {
 
     companion object {
         const val EXTRA_ROUTE_ID = "route_id"
@@ -65,6 +68,7 @@ class RouteEntryActivity : AppCompatActivity() {
         )
     }
 
+    override val voice = VoiceInput(this)
     private val dateFormat = MoscowTime.format("dd.MM.yyyy")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,6 +87,7 @@ class RouteEntryActivity : AppCompatActivity() {
         for ((id, screen) in SECTIONS) findViewById<Button>(id).setOnClickListener { startActivity(Intent(this, screen)) }
         alignTitles(SECTIONS.map { findViewById(it.first) })
 
+        findViewById<Button>(R.id.reVoiceButton).setOnClickListener { sayTrip() }
         findViewById<Button>(R.id.reSaveButton).setOnClickListener { saveAndClose() }
         findViewById<Button>(R.id.reDeleteButton).setOnClickListener { confirmDelete() }
         findViewById<Button>(R.id.reCloseButton).setOnClickListener { closeWithCheck() }
@@ -134,6 +139,16 @@ class RouteEntryActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         showTitle()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        voice.stop()
+    }
+
+    private fun sayTrip() = voice.listen("Говорите", VoiceTripReview.HINT, words = VoiceTrip.GRAMMAR) { said ->
+        val trip = RouteDraftStore.draft ?: return@listen
+        VoiceTripReview(this, trip, VoiceTrip.parse(said, trip, ChoiceList.DEPOTS.options(this, ""), LocomotiveTable.SERIES), said) { RouteDraftStore.update(this, it) }.show()
     }
 
     private fun saveAndClose() {

@@ -29,6 +29,26 @@ object VoiceNumber {
         return if (parts.all { it.length == 1 }) parts.joinToString("") else parts.joinToString(" ")
     }
 
+    /** Сказанные подряд числа по отдельности: "шесть тысяч двести двадцать один шестьдесят" — 6221 и 60. */
+    fun separate(words: List<String>): List<String> {
+        val result = mutableListOf<String>()
+        var rest = words
+        while (rest.isNotEmpty()) {
+            val at = rest.indexOfFirst { it in THOUSAND }
+            if (at < 0) return result + chunks(rest)
+            // "Шестьдесят шесть тысяч" в поездке — это 60, а потом шесть тысяч: десятков тысяч здесь не бывает.
+            val count = rest.take(at).lastOrNull()?.let { VALUES[it] }?.takeIf { it in 1..19 }
+            result.addAll(chunks(rest.take(if (count == null) at else at - 1)))
+            rest = rest.drop(at + 1)
+            val next = chunks(rest.takeWhile { it !in THOUSAND })
+            // "Две тысячи две тысячи": второе "две" — уже к следующим тысячам.
+            val ownsNext = next.isNotEmpty() && next[0] != "0" && !(next.size == 1 && rest.any { it in THOUSAND })
+            result.add("${(count ?: 1) * 1000 + if (ownsNext) next[0].toInt() else 0}")
+            if (ownsNext) rest = rest.drop((1..rest.size).last { size -> rest.take(size).none { it in THOUSAND } && chunks(rest.take(size)).size == 1 })
+        }
+        return result
+    }
+
     /** "" — числа не услышано. */
     fun digits(text: String, decimal: Boolean = false): String {
         val words = words(text)
@@ -50,6 +70,13 @@ object VoiceNumber {
             2 -> clock(joined[0], joined[1])
             else -> null
         }
+    }
+
+    /** Время, набранное цифрами: "0820", "820", "8:20" — 08:20. */
+    fun typedTime(typed: String): String? {
+        val digits = typed.filter { it.isDigit() }
+        if (digits.length !in 3..4) return null
+        return clock(digits.dropLast(2), digits.takeLast(2))?.let { "${it.first}:${it.second}" }
     }
 
     val HOUR_WORDS = listOf("час", "часа", "часов", "минута", "минуты", "минут")
@@ -88,7 +115,7 @@ object VoiceNumber {
 
     /** Слова складываются в число, пока каждое следующее младше: "семьсот" "два" — 702, а "два"
      *  "семь" — 2 и 7. */
-    private fun chunks(words: List<String>): List<String> {
+    internal fun chunks(words: List<String>): List<String> {
         val result = mutableListOf<String>()
         var last = 0
         for (word in words) {

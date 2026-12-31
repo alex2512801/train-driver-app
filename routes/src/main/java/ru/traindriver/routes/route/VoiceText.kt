@@ -16,9 +16,10 @@ object VoiceText {
         "тринадцат" to "тринадцать", "четырнадцат" to "четырнадцать", "пятнадцат" to "пятнадцать", "шестнадцат" to "шестнадцать",
         "семнадцат" to "семнадцать", "восемнадцат" to "восемнадцать", "девятнадцат" to "девятнадцать", "двадцат" to "двадцать",
         "тридцат" to "тридцать", "сороков" to "сорок", "пятидесят" to "пятьдесят", "шестидесят" to "шестьдесят", "семидесят" to "семьдесят",
-        "восьмидесят" to "восемьдесят", "девяност" to "девяносто", "сот" to "сто"
+        "восьмидесят" to "восемьдесят", "девяност" to "девяносто", "сот" to "сто", "двухсот" to "двести", "трехсот" to "триста",
+        "четырехсот" to "четыреста", "пятисот" to "пятьсот", "шестисот" to "шестьсот", "семисот" to "семьсот", "восьмисот" to "восемьсот", "девятисот" to "девятьсот"
     )
-    private val ORDINAL = Regex("(.+?)(ый|ой|ий|ом|ого|ьего|ьем|ую)")
+    private val ORDINAL = Regex("(.+?)(ый|ой|ий|ая|ом|ого|ьего|ьем|ую)")
     private val TRACK = Regex("пут[ьи]|путем|путём")
     private val KM = Regex("километр\\S*")
     private val STATION = Regex("станци\\S*")
@@ -33,7 +34,7 @@ object VoiceText {
 
     private fun split(said: String) = said.lowercase().split(Regex("[^а-яё]+")).filter { it.isNotEmpty() }
 
-    private fun cardinal(word: String): String? = ORDINAL.matchEntire(word)?.let { ORDINALS[it.groupValues[1]] }
+    internal fun cardinal(word: String): String? = ORDINAL.matchEntire(word)?.let { ORDINALS[it.groupValues[1]] }
 
     /** "эм двести семьдесят три" — М273, "сто четырнадцатый путь" — 114 путь. */
     fun code(said: String): String {

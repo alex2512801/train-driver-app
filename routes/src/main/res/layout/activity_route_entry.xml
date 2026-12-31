@@ -39,6 +39,16 @@
         android:padding="16dp"
         android:gravity="center">
 
+        <!-- Вся поездка голосом, одной фразой: VoiceTripReview. -->
+        <Button
+            android:id="@+id/reVoiceButton"
+            style="@style/SectionButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"
+            android:text="🎤 Сказать голосом" />
+
         <!-- Разделы — по две кнопки в строке; номер отделяется от названия в RouteEntryActivity. -->
         <LinearLayout
             android:layout_width="match_parent"
