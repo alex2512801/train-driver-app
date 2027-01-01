@@ -17,7 +17,7 @@ import kotlin.math.round
  *  лежат сами данные целиком, поэтому файл — ещё и копия, из которой всё загружается обратно. */
 object SimpleWorkbook {
     private const val DATA_SHEET = "Данные программы"
-    private const val DATA_MARK = "Для загрузки обратно в программу «Маршруты», не изменяйте."
+    private const val DATA_MARK = "Для загрузки обратно в программу, не изменяйте."
     /** В ячейку Excel помещается 32767 знаков. */
     private const val CHUNK = 30_000
 

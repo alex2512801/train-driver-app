@@ -30,7 +30,7 @@ class VoiceInput(private val activity: AppCompatActivity) {
     private var window: AlertDialog? = null
 
     private val permission = activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) prepare() else message("Без доступа к микрофону диктовать нельзя. Разрешить его можно в настройках телефона: Приложения → Маршруты → Разрешения.")
+        if (granted) prepare() else message("Без доступа к микрофону диктовать нельзя. Разрешить его можно в настройках телефона: Приложения → ${activity.getString(R.string.app_name)} → Разрешения.")
     }
 
     /** [words] — слова, которых ждём: другие пишутся, только если сказаны очень ясно; null — любые; [show] — как показывать уже услышанное. */

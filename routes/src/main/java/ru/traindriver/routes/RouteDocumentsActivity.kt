@@ -289,7 +289,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
      *  сохраняет, остаётся "Поделиться" → "Маршруты". */
     private fun openScanner(row: Row) {
         if (packageManager.getLaunchIntentForPackage(ScannerGallery.PACKAGE) == null) {
-            message("CamScanner на телефоне не найден. Скан из любой другой программы можно передать сюда через «Поделиться» → «Маршруты».")
+            message("CamScanner на телефоне не найден. Скан из любой другой программы можно передать сюда через «Поделиться» → «${getString(R.string.app_name)}».")
             return
         }
         target = row
@@ -299,7 +299,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         AlertDialog.Builder(this).setTitle("Как вернуть скан сюда")
             .setMessage(
                 "CamScanner сам скан не отдаёт, его надо передать. Любым способом:\n\n" +
-                    "1. В CamScanner у готового скана нажмите «Поделиться», выберите JPG или PDF, а в списке программ — «Маршруты».\n\n" +
+                    "1. В CamScanner у готового скана нажмите «Поделиться», выберите JPG или PDF, а в списке программ — «${getString(R.string.app_name)}».\n\n" +
                     "2. Или сохраните скан в галерею и вернитесь сюда — он приложится сам." +
                     if (allowed) "" else " Для этого разрешите доступ ко всем фото, не к выбранным."
             )
@@ -317,7 +317,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
         scannerOpened = System.currentTimeMillis()
         wentAway = false
         startActivity(intent)
-        Toast.makeText(this, "Готовый скан: «Поделиться» → «Маршруты»" + if (ScannerGallery.isAllowed(this)) " или сохраните в галерею" else "", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "Готовый скан: «Поделиться» → «${getString(R.string.app_name)}»" + if (ScannerGallery.isAllowed(this)) " или сохраните в галерею" else "", Toast.LENGTH_LONG).show()
     }
 
     override fun onStop() {
@@ -360,7 +360,7 @@ class RouteDocumentsActivity : KeypadEntryActivity() {
     private fun scanNotFound(row: Row) {
         if (scanDialog?.isShowing == true) return
         scanDialog = AlertDialog.Builder(this).setTitle("Скан сюда не попал")
-            .setMessage("Он остался в CamScanner. Откройте его там, нажмите «Поделиться», выберите JPG или PDF и в списке программ — «Маршруты».\n\nПроще — «Сканировать здесь»: лист обрежется так же, а передавать ничего не нужно.")
+            .setMessage("Он остался в CamScanner. Откройте его там, нажмите «Поделиться», выберите JPG или PDF и в списке программ — «${getString(R.string.app_name)}».\n\nПроще — «Сканировать здесь»: лист обрежется так же, а передавать ничего не нужно.")
             .setPositiveButton("Сканировать здесь") { _, _ -> scanHere(row) }
             .setNeutralButton("В CamScanner") { _, _ -> startScanner() }
             .setNegativeButton("Закрыть") { _, _ ->

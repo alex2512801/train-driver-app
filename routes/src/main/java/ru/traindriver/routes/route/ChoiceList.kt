@@ -36,14 +36,14 @@ class ChoiceList(
 
     companion object {
         /** Номера приборов машиниста: в сборке для других их нет. */
-        private fun own(vararg numbers: String) = if (BuildConfig.OWN_TABLE) numbers.toList() else emptyList()
+        private fun own(numbers: String) = numbers.split(",").filter { it.isNotEmpty() }
 
         val SAFETY_DEVICES = ChoiceList(
             "safety_device", "Прибор безопасности",
             listOf("БИЛ-УТ", "КИО-САУТ", "БУ-3ПА", "БИЛ-В", "БУ-3П", "СЛ", "БИЛ-У", "БР-2")
         )
-        val CASSETTES = ChoiceList("cassette", "Кассета", own("1148637", "16109821", "10386", "11119"))
-        val USAVP = ChoiceList("usavp", "УСАВП", own("1808825", "1667348") + listOf("неисправен", "отсутствует"))
+        val CASSETTES = ChoiceList("cassette", "Кассета", own(BuildConfig.OWN_CASSETTES))
+        val USAVP = ChoiceList("usavp", "УСАВП", own(BuildConfig.OWN_USAVP) + listOf("неисправен", "отсутствует"))
         val DEPOTS = ChoiceList(
             "depot", "Депо приписки",
             listOf(

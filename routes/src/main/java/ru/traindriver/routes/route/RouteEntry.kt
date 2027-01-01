@@ -620,12 +620,14 @@ data class RouteEntry(
     }
 }
 
-/** Хранилище записей маршрута — приватный JSON-файл в filesDir приложения. */
+/** Хранилище записей маршрута — приватный JSON-файл в filesDir приложения. Читают и пишут по очереди: чтение
+ *  посреди записи из другого потока удалило бы недописанный файл, и запись пропала бы. */
 object RoutesStore {
     private const val FILE_NAME = "routes.json"
 
     private fun file(context: Context) = AtomicFile(File(context.filesDir, FILE_NAME))
 
+    @Synchronized
     fun loadAll(context: Context): List<RouteEntry> {
         val f = file(context)
         if (!f.baseFile.exists()) return emptyList()
@@ -644,6 +646,7 @@ object RoutesStore {
 
     fun find(context: Context, id: Long): RouteEntry? = loadAll(context).find { it.id == id }
 
+    @Synchronized
     fun save(context: Context, entry: RouteEntry) {
         val all = loadAll(context).toMutableList()
         val idx = all.indexOfFirst { it.id == entry.id }
@@ -652,11 +655,13 @@ object RoutesStore {
     }
 
     /** Несколько поездок сразу, одной записью на диск. */
+    @Synchronized
     fun saveAll(context: Context, entries: List<RouteEntry>) {
         val ids = entries.map { it.id }.toSet()
         writeAll(context, loadAll(context).filterNot { it.id in ids } + entries)
     }
 
+    @Synchronized
     fun delete(context: Context, id: Long) {
         writeAll(context, loadAll(context).filterNot { it.id == id })
     }

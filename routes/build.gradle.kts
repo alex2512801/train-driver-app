@@ -11,10 +11,17 @@ android {
         applicationId = "ru.traindriver.routes"
         minSdk = 26
         targetSdk = 34
-        versionCode = 73
-        versionName = "1.63"
+        versionCode = 74
+        versionName = "1.64"
         // Сборка для других людей, у которых нет таблицы машиниста: gradle :routes:assembleDebug -PforOthers
-        buildConfigField("boolean", "OWN_TABLE", "${!project.hasProperty("forOthers")}")
+        val forOthers = project.hasProperty("forOthers")
+        buildConfigField("boolean", "OWN_TABLE", "${!forOthers}")
+        // Номера приборов машиниста: в сборке для других их нет и внутри файла.
+        buildConfigField("String", "OWN_CASSETTES", if (forOthers) "\"\"" else "\"1148637,16109821,10386,11119\"")
+        buildConfigField("String", "OWN_USAVP", if (forOthers) "\"\"" else "\"1808825,1667348\"")
+        resValue("string", "app_name", if (forOthers) "Учёт поездок" else "Маршруты")
+        // Отдельная программа: на одном телефоне могут стоять обе.
+        if (forOthers) applicationId = "ru.traindriver.trips"
         // Библиотека распознавания речи — только под настоящие телефоны, без эмуляторов.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
