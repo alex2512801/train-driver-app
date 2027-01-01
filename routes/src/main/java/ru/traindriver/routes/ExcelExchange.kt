@@ -19,15 +19,17 @@ import ru.traindriver.routes.route.RouteWorkbookReader
 import ru.traindriver.routes.route.RoutesStore
 import ru.traindriver.routes.route.EnergyNormTable
 import ru.traindriver.routes.route.NormSheet
+import ru.traindriver.routes.route.SimpleWorkbook
 import ru.traindriver.routes.route.WorkTime
 import ru.traindriver.routes.route.WorkbookAppend
 import ru.traindriver.routes.route.XlsxTemplate
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import java.util.zip.ZipException
 import kotlin.concurrent.thread
 
-/** Выгрузка месяца в Excel и загрузка поездок из него. Образцом служит собственная таблица машиниста: он один раз
+/** Выгрузка поездок в Excel и загрузка из него. Образцом для выгрузки месяца служит собственная таблица машиниста: он один раз
  *  указывает её на телефоне, и она хранится только в приложении. Создавать вместе с экраном. */
 class ExcelExchange(private val activity: AppCompatActivity, private val onLoaded: (List<RouteEntry>) -> Unit) {
 
@@ -61,7 +63,9 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
     fun startLoading() = pickTrips.launch(OPENABLE)
 
     /** Что нашлось в выбранных файлах. [problems] — что не загрузится и почему. */
-    private class Found(val routes: Map<String, RouteEntry>, val problems: List<String>, val manual: Map<String, Map<HourKind, Int>>)
+    private class Found(val routes: Map<String, RouteEntry>, val problems: List<String>, val manual: Map<String, Map<HourKind, Int>>,
+        /** Из простых таблиц: в них поездки целиком, см. [SimpleWorkbook]. */
+        val copies: List<RouteEntry>)
 
     private fun load(uris: List<Uri>) {
         val progress = AlertDialog.Builder(activity).setMessage("Читаю таблицы…").setCancelable(false).show()
@@ -69,11 +73,25 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
             val routes = linkedMapOf<String, RouteEntry>()
             val problems = mutableListOf<String>()
             val manual = mutableMapOf<String, Map<HourKind, Int>>()
+            val copies = linkedMapOf<Long, RouteEntry>()
             var nextId = System.currentTimeMillis()
             for ((i, uri) in uris.withIndex()) {
                 if (uris.size > 1) activity.runOnUiThread { progress.setMessage("Читаю таблицу ${i + 1} из ${uris.size}…") }
-                val result = runCatching { read(uri, nextId) }.getOrNull()
                 val name = "«${nameOf(uri)}»"
+                val file = runCatching { copyOf(uri) }.getOrNull()
+                val simple = runCatching { file?.let { SimpleWorkbook.read(it) } }
+                if (simple.exceptionOrNull() is SimpleWorkbook.Broken) {
+                    problems.add("$name: скрытый лист с данными испорчен, загрузить нельзя.")
+                    continue
+                }
+                val copy = simple.getOrNull()
+                if (copy != null) {
+                    manual += copy.manual
+                    copies += copy.routes.associateBy { it.id }
+                    if (copy.routes.isEmpty()) problems.add("$name: нет поездок.")
+                    continue
+                }
+                val result = runCatching { file?.let { RouteWorkbookReader.read(it, nextId) } }.getOrNull()
                 when {
                     result == null -> problems.add("$name: это не маршрутный лист.")
                     result.otherLayout.isNotEmpty() -> problems.add("$name: таблица другого образца, не совпали или не нашлись подписи: ${result.otherLayout.joinToString(", ")}.")
@@ -85,8 +103,8 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
                 nextId += result?.routes?.size ?: 0
                 routes += RouteWorkbookReader.byKey(result?.routes ?: emptyList())
             }
-            Found(RouteWorkbookReader.byKey(joined(routes.values.toList())), problems, manual)
-        }, finished = { progress.dismiss() }) { confirm(it) }
+            Found(RouteWorkbookReader.byKey(joined(routes.values.toList())), problems, manual, copies.values.toList())
+        }, finished = { progress.dismiss() }) { if (it.copies.isEmpty()) confirm(it) else confirmCopies(it) }
     }
 
     /** Половины переходных поездок, если загружают таблицы обоих месяцев сразу. */
@@ -95,13 +113,24 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
         if (i < 0) done + route else done.toMutableList().also { it[i] = MonthSplit.join(done[i], route)!! }
     }
 
-    private fun read(uri: Uri, firstId: Long): RouteWorkbookReader.Result? {
-        val copy = copyOf(uri)
-        try {
-            return RouteWorkbookReader.read(copy, firstId)
-        } finally {
-            copy.delete()
+    private fun confirmCopies(found: Found) {
+        val result = SimpleWorkbook.compare(found.copies, RoutesStore.loadAll(activity))
+        // Таблицы другого вида, выбранные вместе с этими, — следом.
+        val rest = { if (found.routes.isNotEmpty() || found.problems.isNotEmpty()) confirm(Found(found.routes, found.problems, found.manual, emptyList())) }
+        val text = mutableListOf("Направлений в файле: ${found.copies.size}.")
+        if (result.added.isNotEmpty()) text.add("Новых: ${result.added.size}.")
+        if (result.same > 0) text.add("Уже есть в программе, такие же: ${result.same}.")
+        if (result.changed.isNotEmpty()) text.add("В программе записаны иначе: ${result.changed.size}. Если заменить, станет как в файле, снимки документов останутся.")
+        text.add("Загружается то, что сохранила программа. Если таблицу правили в Excel, правки не загрузятся.")
+        val dialog = AlertDialog.Builder(activity).setTitle("Загрузить из Excel").setMessage(text.joinToString("\n\n"))
+        if (result.added.isEmpty() && result.changed.isEmpty()) dialog.setPositiveButton("Понятно") { _, _ -> save(emptyList(), found.manual, quiet = true, then = rest) } else {
+            dialog.setNegativeButton("Отмена", null)
+            if (result.changed.isEmpty()) dialog.setPositiveButton("Загрузить") { _, _ -> save(result.added, found.manual, then = rest) } else {
+                dialog.setPositiveButton("Заменить") { _, _ -> save(result.added + result.changed, found.manual, then = rest) }
+                if (result.added.isNotEmpty()) dialog.setNeutralButton("Только новые (${result.added.size})") { _, _ -> save(result.added, found.manual, then = rest) }
+            }
         }
+        dialog.show()
     }
 
     private fun confirm(found: Found) {
@@ -136,12 +165,15 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
         dialog.show()
     }
 
-    private fun save(routes: List<RouteEntry>, manual: Map<String, Map<HourKind, Int>>) = inBackground({
-        RoutesStore.saveAll(activity, routes)
+    private fun save(routes: List<RouteEntry>, manual: Map<String, Map<HourKind, Int>>, quiet: Boolean = false, then: () -> Unit = {}) = inBackground({
+        if (routes.isNotEmpty()) RoutesStore.saveAll(activity, routes)
         for ((month, hours) in manual) MonthHoursStore.addMissing(activity, month, hours)
     }) {
-        onLoaded(routes)
-        message("Загружено маршрутов: ${routes.size}.")
+        if (!quiet) {
+            onLoaded(routes)
+            message("Загружено маршрутов: ${routes.size}.")
+        }
+        then()
     }
 
     private fun nameOf(uri: Uri): String = runCatching {
@@ -291,6 +323,22 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
         requireNotNull(activity.contentResolver.openInputStream(uri)).use { input -> file.outputStream().use { input.copyTo(it) } }
     }
 
+    /** Простая таблица без образца; она же — полная копия. [name] — имя файла, [months] — за какие месяцы итоги. */
+    fun startSimple(name: String, routes: List<RouteEntry>, months: List<String>) {
+        fun create(then: (File) -> Unit) = create("$name.xlsx", then) { out ->
+            SimpleWorkbook.write(out, routes, months, RoutesStore.loadAll(activity), months.associateWith { MonthHoursStore.load(activity, it) }.filterValues { it.isNotEmpty() }, EnergyNormTable.load(activity))
+        }
+        AlertDialog.Builder(activity).setTitle("Простая таблица: направлений ${routes.size}")
+            .setItems(arrayOf("Сохранить в телефон или на Диск", "Отправить (почта, мессенджер, Диск)")) { _, which ->
+                if (which == 0) create {
+                    savedMonth = null
+                    saveCopy.launch(it.name)
+                } else create { share(it) }
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
     /** [month] — месяц таблицы, например "2026-09"; от переходных поездок в неё идёт их часть. */
     fun start(month: String, routes: List<RouteEntry>) {
         if (!template.exists()) {
@@ -333,15 +381,17 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
         if (sheets == 0) message(NOT_A_TABLE) else afterTemplate?.invoke()
     }
 
-    private fun create(month: String, routes: List<RouteEntry>, then: (File) -> Unit) {
+    private fun create(month: String, routes: List<RouteEntry>, then: (File) -> Unit) = create("Маршруты $month.xlsx", then) {
+        RouteWorkbook.write(template, routes.map { route -> MonthSplit.piece(route, month) }, it, unfinished = routes.filterNot { route -> MonthSplit.endsIn(route, month) }.map { route -> route.id }.toSet(),
+            manual = MonthHoursStore.load(activity, month), norms = EnergyNormTable.load(activity).takeIf { norms -> norms.hasNewer }?.on(month))
+    }
+
+    private fun create(name: String, then: (File) -> Unit, write: (OutputStream) -> Unit) {
         Toast.makeText(activity, "Готовлю таблицу…", Toast.LENGTH_SHORT).show()
         inBackground({
             folder.deleteRecursively()
             folder.mkdirs()
-            File(folder, "Маршруты $month.xlsx").also { file -> file.outputStream().use { 
-                RouteWorkbook.write(template, routes.map { route -> MonthSplit.piece(route, month) }, it, unfinished = routes.filterNot { route -> MonthSplit.endsIn(route, month) }.map { route -> route.id }.toSet(),
-                    manual = MonthHoursStore.load(activity, month), norms = EnergyNormTable.load(activity).takeIf { norms -> norms.hasNewer }?.on(month))
-            } }
+            File(folder, name).also { file -> file.outputStream().use(write) }
         }, done = then)
     }
 

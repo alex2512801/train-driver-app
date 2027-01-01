@@ -36,6 +36,15 @@
         android:layout_marginEnd="16dp"
         android:text="Загрузить поездки из Excel" />
 
+    <Button
+        android:id="@+id/routesSaveButton"
+        style="@style/HeaderToggleButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="8dp" />
+
     <TextView
         android:id="@+id/routesEmptyText"
         android:layout_width="match_parent"

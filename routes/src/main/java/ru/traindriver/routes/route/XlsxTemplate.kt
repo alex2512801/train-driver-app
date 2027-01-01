@@ -265,7 +265,7 @@ class XlsxTemplate(private val file: File) {
 
         private fun columnOf(cell: String): Int = cell.takeWhile { it.isLetter() }.fold(0) { sum, letter -> sum * 26 + (letter - 'A' + 1) }
 
-        private fun escape(text: String): String =
+        internal fun escape(text: String): String =
             text.filter { it >= ' ' || it == '\n' || it == '\t' }.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
         private fun unescape(text: String): String =

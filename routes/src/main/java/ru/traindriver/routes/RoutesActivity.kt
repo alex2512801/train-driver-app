@@ -87,6 +87,20 @@ class RoutesActivity : AppCompatActivity() {
             YEAR_LENGTH -> "$folder год"
             else -> "${MonthSplit.title(folder)} ${folder.take(YEAR_LENGTH)}"
         }
+        findViewById<Button>(R.id.routesSaveButton).apply {
+            visibility = if (all.isEmpty()) View.GONE else View.VISIBLE
+            text = when (folder.length) {
+                0 -> "Сохранить всё в простую таблицу"
+                YEAR_LENGTH -> "Сохранить год в простую таблицу"
+                else -> "Сохранить месяц в простую таблицу"
+            }
+            val name = when (folder.length) {
+                0 -> "Все маршруты на ${dateFormat.format(System.currentTimeMillis())}"
+                YEAR_LENGTH -> "Маршруты за $folder год"
+                else -> "Маршруты, ${MonthSplit.title(folder).lowercase()} ${folder.take(YEAR_LENGTH)}"
+            }
+            setOnClickListener { excel.startSimple(name, routes, byMonth.keys.filter { it.startsWith(folder) }) }
+        }
         when (folder.length) {
             0 -> byMonth.keys.map { it.take(YEAR_LENGTH) }.distinct().forEach { year ->
                 addFolder(container, year, "$year год", byMonth.filterKeys { it.startsWith(year) }.values.flatten().distinctBy { it.id }, trips)
@@ -114,7 +128,7 @@ class RoutesActivity : AppCompatActivity() {
         })
         container.addView(monthButton("Отработанное время", "hours $month") { startActivity(Intent(this, RouteHoursActivity::class.java).putExtra(RouteHoursActivity.EXTRA_MONTH, month)) })
         container.addView(monthButton("Отдых", "rest $month") { startActivity(Intent(this, RouteRestActivity::class.java).putExtra(RouteRestActivity.EXTRA_MONTH, month)) })
-        container.addView(monthButton("Выгрузить месяц в Excel", "excel $month") { excel.start(month, routes) })
+        container.addView(monthButton("Выгрузить месяц в мою таблицу", "excel $month") { excel.start(month, routes) })
         container.addView(monthButton("Дописать в мой файл", "append $month") { excel.startAppending(month, routes) })
         val here = routes.map { it.id }.toSet()
         trips.filter { trip -> trip.legs.any { it.id in here } }.forEachIndexed { i, trip ->
