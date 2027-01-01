@@ -13,6 +13,8 @@ android {
         targetSdk = 34
         versionCode = 73
         versionName = "1.63"
+        // Сборка для других людей, у которых нет таблицы машиниста: gradle :routes:assembleDebug -PforOthers
+        buildConfigField("boolean", "OWN_TABLE", "${!project.hasProperty("forOthers")}")
         // Библиотека распознавания речи — только под настоящие телефоны, без эмуляторов.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -28,6 +30,8 @@ android {
             keyPassword = "android"
         }
     }
+
+    buildFeatures { buildConfig = true }
 
     buildTypes {
         debug {

@@ -82,7 +82,7 @@ class DatabaseActivity : AppCompatActivity() {
         val saved = NormStore.all(this)
         container.addTitle("НОРМЫ ЭЛЕКТРОЭНЕРГИИ")
         container.addView(label("Поездка считается по нормам, которые действовали в её месяце.", R.color.text_label, 14f), margins(bottom = 6))
-        val cards = listOf(EmmReport.Card("Первые нормы", listOf(EmmReport.Line("Откуда", "из вашего маршрутного листа 2026 года")))) +
+        val cards = listOf(EmmReport.Card("Первые нормы", listOf(EmmReport.Line("Откуда", if (BuildConfig.OWN_TABLE) "из вашего маршрутного листа 2026 года" else "нормы 2026 года")))) +
             saved.map { EmmReport.Card("С ${from(it.month)}", listOf(EmmReport.Line("Откуда", it.source))) }
         cards.forEachIndexed { i, card ->
             container.addView(container.cardView(card, valueWeight = 3f).apply {
@@ -90,7 +90,8 @@ class DatabaseActivity : AppCompatActivity() {
             }, margins(bottom = 6))
         }
         if (saved.isNotEmpty()) container.addView(label("Чтобы убрать загруженные нормы, нажмите на них.", R.color.text_label, 13f), margins(bottom = 6))
-        container.addView(button("Загрузить новые нормы из Excel", "load") { explain() }, margins(top = 4))
+        // Новые нормы берутся с листа таблицы машиниста.
+        if (BuildConfig.OWN_TABLE) container.addView(button("Загрузить новые нормы из Excel", "load") { explain() }, margins(top = 4))
 
         container.addTitle("ПОСМОТРЕТЬ НОРМУ")
         if (saved.none { it.month == month }) month = ""

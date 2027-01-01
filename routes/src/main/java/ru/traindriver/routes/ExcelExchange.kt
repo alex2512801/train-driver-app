@@ -91,6 +91,10 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
                     if (copy.routes.isEmpty()) problems.add("$name: нет поездок.")
                     continue
                 }
+                if (!BuildConfig.OWN_TABLE) {
+                    problems.add("$name: это не таблица, которую сохранила программа.")
+                    continue
+                }
                 val result = runCatching { file?.let { RouteWorkbookReader.read(it, nextId) } }.getOrNull()
                 when {
                     result == null -> problems.add("$name: это не маршрутный лист.")
@@ -328,7 +332,7 @@ class ExcelExchange(private val activity: AppCompatActivity, private val onLoade
         fun create(then: (File) -> Unit) = create("$name.xlsx", then) { out ->
             SimpleWorkbook.write(out, routes, months, RoutesStore.loadAll(activity), months.associateWith { MonthHoursStore.load(activity, it) }.filterValues { it.isNotEmpty() }, EnergyNormTable.load(activity))
         }
-        AlertDialog.Builder(activity).setTitle("Простая таблица: направлений ${routes.size}")
+        AlertDialog.Builder(activity).setTitle("${if (BuildConfig.OWN_TABLE) "Простая таблица" else "Excel"}: направлений ${routes.size}")
             .setItems(arrayOf("Сохранить в телефон или на Диск", "Отправить (почта, мессенджер, Диск)")) { _, which ->
                 if (which == 0) create {
                     savedMonth = null

@@ -3,6 +3,7 @@ package ru.traindriver.routes.route
 import android.content.Context
 import android.text.InputType
 import org.json.JSONArray
+import ru.traindriver.routes.BuildConfig
 
 /** Список готовых значений для поля, которое в таблице машиниста выбирается, а не вписывается
  *  (лист "Данные"). Чего в списке нет, машинист добавляет сам ("Другой…"); если задан [key],
@@ -34,12 +35,15 @@ class ChoiceList(
     private fun prefs(context: Context) = context.getSharedPreferences("choice_lists", Context.MODE_PRIVATE)
 
     companion object {
+        /** Номера приборов машиниста: в сборке для других их нет. */
+        private fun own(vararg numbers: String) = if (BuildConfig.OWN_TABLE) numbers.toList() else emptyList()
+
         val SAFETY_DEVICES = ChoiceList(
             "safety_device", "Прибор безопасности",
             listOf("БИЛ-УТ", "КИО-САУТ", "БУ-3ПА", "БИЛ-В", "БУ-3П", "СЛ", "БИЛ-У", "БР-2")
         )
-        val CASSETTES = ChoiceList("cassette", "Кассета", listOf("1148637", "16109821", "10386", "11119"))
-        val USAVP = ChoiceList("usavp", "УСАВП", listOf("1808825", "1667348", "неисправен", "отсутствует"))
+        val CASSETTES = ChoiceList("cassette", "Кассета", own("1148637", "16109821", "10386", "11119"))
+        val USAVP = ChoiceList("usavp", "УСАВП", own("1808825", "1667348") + listOf("неисправен", "отсутствует"))
         val DEPOTS = ChoiceList(
             "depot", "Депо приписки",
             listOf(
