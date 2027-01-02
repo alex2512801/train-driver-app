@@ -13,7 +13,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.math.round
 
-/** Простая таблица Excel: одна строка — одно направление. Образец не нужен, понятна любому. На скрытом листе
+/** Простая таблица Excel: у каждого месяца свой лист, одна строка — одно направление. Образец не нужен, понятна любому. На скрытом листе
  *  лежат сами данные целиком, поэтому файл — ещё и копия, из которой всё загружается обратно. */
 object SimpleWorkbook {
     private const val DATA_SHEET = "Данные программы"
@@ -31,7 +31,10 @@ object SimpleWorkbook {
      *  где поездка закончилась. Имена снимков не пишутся, самих снимков в файле нет. */
     fun write(out: OutputStream, routes: List<RouteEntry>, months: List<String>, all: List<RouteEntry>, manual: Map<String, Map<HourKind, Int>>, norms: EnergyNormTable) {
         val ordered = routes.sortedWith(WholeTrip.ORDER)
-        val sheets = listOf(trips(ordered, norms), months(months, all, manual, norms), stops(ordered), details(ordered), data(ordered, manual.filterKeys { it in months }))
+        val trips = months.sorted().map { month -> trips(month, ordered, norms) }
+        val totals = months(months, all, manual, norms)
+        // Месяцев бывает много, тогда итоги впереди, чтобы их не искать.
+        val sheets = (if (trips.size > 1) listOf(totals) + trips else trips + totals) + listOf(stops(ordered), details(ordered), data(ordered, manual.filterKeys { it in months }))
         val shared = linkedMapOf<String, Int>()
         ZipOutputStream(out).use { zip ->
             fun part(name: String, text: String) {
@@ -149,18 +152,24 @@ object SimpleWorkbook {
         return LineStations.label(if (rideOnly) (if (from) e.passengerTrips.firstOrNull()?.from else e.passengerTrips.lastOrNull()?.to).orEmpty() else own)
     }
 
-    private fun trips(routes: List<RouteEntry>, norms: EnergyNormTable): Sheet {
-        val energy = routes.associateWith { EnergyNorm.calculate(it, norms) }
-        return sheet("Поездки", routes, listOf(
+    private fun nameOf(month: String) = "${MonthSplit.title(month)} ${month.take(4)}"
+
+    /** Переходная поездка стоит на листах обоих месяцев, на каждом — своя часть, как в самой программе. Поэтому
+     *  строки листа складываются в итог месяца. */
+    private fun trips(month: String, all: List<RouteEntry>, norms: EnergyNormTable): Sheet {
+        val whole = all.filter { MonthSplit.part(it, month) != null }.associateBy { MonthSplit.piece(it, month) }
+        val energy = whole.mapValues { (_, route) -> if (MonthSplit.mainMonth(route) == month) EnergyNorm.calculate(route, norms) else null }
+        fun part(piece: RouteEntry) = MonthSplit.part(whole.getValue(piece), month)
+        return sheet(nameOf(month), whole.keys.toList(), listOf(
             Column("Дата", 11) { date(it.dateMillis) },
             Column("Откуда", 15) { text(place(it, true)) },
             Column("Куда", 15) { text(place(it, false)) },
             Column("Явка", 7) { time(it.yavka.ifBlank { it.passengerTrips.firstOrNull()?.yavka.orEmpty() }) },
             Column("Сдача", 7) { time(it.sdachaFinal.ifBlank { it.passengerTrips.lastOrNull()?.sdacha.orEmpty() }) },
-            Column("С поездом", 10) { hours(it.workMinutes()) },
-            Column("Пассажиром", 12) { hours(it.passengerMinutes()) },
-            Column("Всего часов", 9) { hours(TripTime.totalMinutes(it)) },
-            Column("Ночные", 9) { e -> hours(TripTime.nightMinutes(e).takeIf { TripTime.totalMinutes(e) != null }) },
+            Column("С поездом", 10) { hours(part(it)?.work) },
+            Column("Пассажиром", 12) { hours(part(it)?.passenger) },
+            Column("Всего часов", 9) { hours(part(it)?.total) },
+            Column("Ночные", 9) { e -> hours(part(e)?.let { it.night.takeIf { _ -> it.total != null } }) },
             Column("№ поезда", 9) { number(it.trainNumber) },
             Column("Электровоз", 12) { text(it.locoSeries) },
             Column("№ электровоза", 13) { number(it.locoNumber) },
@@ -168,23 +177,22 @@ object SimpleWorkbook {
             Column("Нетто, т", 9) { number(it.nettoT) },
             Column("Осей", 7) { number(it.axles) },
             Column("Усл. длина", 8) { number(it.condLength) },
-            Column("Тяга", 10) { energy(energy.getValue(it).traction) },
-            Column("Рекуперация", 12) { e -> energy.getValue(e).let { energy(it.regen.takeIf { _ -> it.traction != null }) } },
-            Column("Расход", 10) { energy(energy.getValue(it).fact) },
-            Column("Норма", 10) { energy(energy.getValue(it).norm) },
-            Column("Экономия", 10) { energy(energy.getValue(it).saving) },
+            Column("Тяга", 10) { energy(energy.getValue(it)?.traction) },
+            Column("Рекуперация", 12) { e -> energy.getValue(e)?.let { energy(it.regen.takeIf { _ -> it.traction != null }) } },
+            Column("Расход", 10) { energy(energy.getValue(it)?.fact) },
+            Column("Норма", 10) { energy(energy.getValue(it)?.norm) },
+            Column("Экономия", 10) { energy(energy.getValue(it)?.saving) },
             Column("Помощник", 24) { text(it.assistantDriver) }
         ))
     }
 
-    /** Часы переходной поездки делятся между месяцами, как и в самой программе, поэтому сумма строк листа "Поездки" бывает другой. */
     private fun months(months: List<String>, all: List<RouteEntry>, manual: Map<String, Map<HourKind, Int>>, norms: EnergyNormTable): Sheet {
         val hours = months.associateWith { month -> MonthHours(month, all.filter { MonthSplit.part(it, month) != null }, manual[month].orEmpty()) }
         val energy = all.filter { route -> MonthSplit.mainMonth(route) in hours }.groupBy({ MonthSplit.mainMonth(it) }, { EnergyNorm.calculate(it, norms) })
         val trips = WholeTrip.split(all).filter { it.finished }.groupingBy { it.endMonth }.eachCount()
         fun sum(month: String, value: (EnergyResult) -> Double?) = energy[month].orEmpty().mapNotNull(value).takeIf { it.isNotEmpty() }?.sum()
         return sheet("По месяцам", months.sorted(), listOf(
-            Column("Месяц", 17) { text("${MonthSplit.title(it)} ${it.take(4)}") },
+            Column("Месяц", 17) { text(nameOf(it)) },
             Column("Поездок", 9) { number("${trips[it] ?: 0}") },
             Column("Направлений", 13) { number("${hours.getValue(it).routes.size}") },
             Column("С поездом", 11) { hours(hours.getValue(it).work) },
@@ -236,7 +244,8 @@ object SimpleWorkbook {
         fun density(two: String, four: String) = named("плотность", listOfNotNull(named("во II", two), named("в IV", four)).joinToString(", "))
 
         add("№ маршрута", e.routeNumber)
-        add("Переходная поездка, часы", MonthSplit.label(e))
+        // На листах месяцев у неё только свои части, а здесь явка и сдача целиком.
+        MonthSplit.label(e)?.let { add("Переходная поездка", named("явка", e.yavka), named("сдача", e.sdachaFinal), it) }
         add("Приёмка", span(e.priemkaStart, e.priemkaEnd))
         add("Сдача предыдущей бригады", e.sdachaPrevCrew)
         add("Выход на КП", e.kpVyhod)

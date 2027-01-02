@@ -11,8 +11,8 @@ android {
         applicationId = "ru.traindriver.routes"
         minSdk = 26
         targetSdk = 34
-        versionCode = 74
-        versionName = "1.64"
+        versionCode = 75
+        versionName = "1.65"
         // Сборка для других людей, у которых нет таблицы машиниста: gradle :routes:assembleDebug -PforOthers
         val forOthers = project.hasProperty("forOthers")
         buildConfigField("boolean", "OWN_TABLE", "${!forOthers}")

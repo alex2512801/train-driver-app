@@ -43,7 +43,7 @@ class SimpleWorkbookTest {
     /** Ни одно поле не потеряно: каждое записанное слово видно на каком-нибудь листе. */
     @Test fun everyFieldIsVisible() {
         val sheets = cells(write(listOf(full))).filterKeys { it != "Данные программы" }
-        assertEquals(listOf("Поездки", "По месяцам", "Остановки", "Подробно"), sheets.keys.toList())
+        assertEquals(listOf("Сентябрь 2026", "По месяцам", "Остановки", "Подробно"), sheets.keys.toList())
         val seen = sheets.values.flatMap { it.values }.joinToString("\n") { value -> if (value is CellValue.Number) "${RouteWorkbookReader.plain(value.value)}\n${WorkTime.format(Math.round(value.value * 1440).toInt().mod(1440)).padStart(5, '0')}" else (value as CellValue.Text).value }
         assertEquals(emptyList<String>(), leaves(RoutesStore.toJson(full)).filter { it.isNotBlank() && it !in seen && it != "чётное" })
     }
@@ -55,6 +55,27 @@ class SimpleWorkbookTest {
         assertEquals(listOf(full, long).map { SimpleWorkbook.asInFile(it) }, copy.routes)
         assertEquals(full.copy(tractionMeters = emptyList(), regenMeters = emptyList(), brakeCertificates = emptyList()), copy.routes[0].copy(tractionMeters = emptyList(), regenMeters = emptyList(), brakeCertificates = emptyList()))
         assertEquals(hours - "2026-10", copy.manual)
+    }
+
+    /** У каждого месяца свой лист; переходная поездка — на обоих, по частям, и строки складываются в итог месяца. */
+    @Test fun everyMonthHasItsSheet() {
+        val border = full.copy(passengerTrips = emptyList())
+        val other = border.copy(id = 9, dateMillis = MoscowTime.shiftDays(day, 5), sdachaFinal = "15:00", trainNumber = "1234")
+        val early = border.copy(id = 10, dateMillis = MoscowTime.shiftDays(day, -5), sdachaFinal = "15:00", trainNumber = "1111")
+        val book = cells(write(listOf(other, border, early), listOf("2026-10", "2026-09")))
+        assertEquals(listOf("По месяцам", "Сентябрь 2026", "Октябрь 2026", "Остановки", "Подробно", "Данные программы"), book.keys.toList())
+        fun number(sheet: String, cell: String) = (book.getValue(sheet)[cell] as? CellValue.Number)?.value
+        fun minutes(sheet: String, cell: String) = number(sheet, cell)?.let { Math.round(it * 1440).toInt() }
+        assertEquals(listOf(1111.0, 2141.0, null), (2..4).map { number("Сентябрь 2026", "J$it") })
+        assertEquals(listOf(2141.0, 1234.0, null), (2..4).map { number("Октябрь 2026", "J$it") })
+        assertEquals(listOf(8 * 60 + 20, 18 * 60), listOf("D3", "E3").map { minutes("Сентябрь 2026", it) })
+        assertEquals(listOf(18 * 60, 19 * 60 + 4, 64), listOf("D2", "E2", "H2").map { minutes("Октябрь 2026", it) })
+        // Электроэнергия переходной поездки — только в одном месяце.
+        assertEquals(listOf(true, false), listOf(number("Сентябрь 2026", "S3"), number("Октябрь 2026", "S2")).map { it != null })
+        listOf("Сентябрь 2026", "Октябрь 2026").forEachIndexed { i, month ->
+            for ((column, total) in listOf("F" to "D", "H" to "F", "I" to "G")) assertEquals("$month $column", minutes("По месяцам", "$total${i + 2}"), (2..3).sumOf { minutes(month, "$column$it") ?: 0 })
+            assertEquals(month, number("По месяцам", "I${i + 2}")!!, (2..3).sumOf { number(month, "S$it") ?: 0.0 }, 0.02)
+        }
     }
 
     /** Переходная поездка: строка одна, а часы у каждого месяца свои. */
