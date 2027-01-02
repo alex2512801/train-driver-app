@@ -1,6 +1,8 @@
 package ru.traindriver.routes
 
 import android.content.Intent
+import android.graphics.drawable.LayerDrawable
+import android.os.Build
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
@@ -9,20 +11,25 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.LeadingMarginSpan
 import android.text.style.TabStopSpan
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.addCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import ru.traindriver.routes.route.ChoiceList
 import ru.traindriver.routes.route.LocomotiveTable
 import ru.traindriver.routes.route.MoscowTime
+import ru.traindriver.routes.route.RestReport
 import ru.traindriver.routes.route.RouteDraftStore
 import ru.traindriver.routes.route.RouteEntry
 import ru.traindriver.routes.route.RoutesStore
+import ru.traindriver.routes.route.TripCheck
 import ru.traindriver.routes.route.VoiceTrip
+import ru.traindriver.routes.route.MonthSummary
 
 /**
  * "Новый маршрут" / редактирование записи — ХАБ приложения "Маршруты" (не одна длинная форма,
@@ -48,6 +55,13 @@ class RouteEntryActivity : AppCompatActivity(), VoiceHost {
         private const val MIN_TEXT_DP = 11
         private const val MAX_TWO_LINES_DP = 56
         private const val NUMBER_SAMPLE = "14.  "
+        private val CHECKED = mapOf(
+            TripCheck.Section.TIME to R.id.reTabPriemkaButton, TripCheck.Section.TRAIN to R.id.reTabTrainButton, TripCheck.Section.ENERGY to R.id.reTabEnergyButton,
+            TripCheck.Section.JOURNEY to R.id.reTabJourneyButton, TripCheck.Section.PASSENGER to R.id.reTabPassengerButton, TripCheck.Section.ORDERS to R.id.reTabOrdersButton,
+            TripCheck.Section.TRACTION to R.id.reTabTractionButton, TripCheck.Section.MANEUVERS to R.id.reTabManeuversButton, TripCheck.Section.BRAKES to R.id.reTabBrakesButton,
+            TripCheck.Section.DOCUMENTS to R.id.reTabDocumentsButton, TripCheck.Section.BRAKE_TESTS to R.id.reTabSpravkaButton, TripCheck.Section.RESTRICTIONS to R.id.reTabRestrictionsButton,
+            TripCheck.Section.PRINT to R.id.reTabPrintButton
+        )
         private val SECTIONS = listOf(
             R.id.reTabPriemkaButton to RoutePriemkaActivity::class.java,
             R.id.reTabTrainButton to RouteTrainActivity::class.java,
@@ -69,6 +83,7 @@ class RouteEntryActivity : AppCompatActivity(), VoiceHost {
     }
 
     override val voice = VoiceInput(this)
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { RestAlarm.update(this) }
     private val dateFormat = MoscowTime.format("dd.MM.yyyy")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -88,7 +103,7 @@ class RouteEntryActivity : AppCompatActivity(), VoiceHost {
         alignTitles(SECTIONS.map { findViewById(it.first) })
 
         findViewById<Button>(R.id.reVoiceButton).setOnClickListener { sayTrip() }
-        findViewById<Button>(R.id.reSaveButton).setOnClickListener { saveAndClose() }
+        findViewById<Button>(R.id.reSaveButton).setOnClickListener { saveWithCheck() }
         findViewById<Button>(R.id.reDeleteButton).setOnClickListener { confirmDelete() }
         findViewById<Button>(R.id.reCloseButton).setOnClickListener { closeWithCheck() }
         onBackPressedDispatcher.addCallback(this) { closeWithCheck() }
@@ -139,6 +154,37 @@ class RouteEntryActivity : AppCompatActivity(), VoiceHost {
     override fun onResume() {
         super.onResume()
         showTitle()
+        showMarks()
+        RestAlarm.update(this)
+        offerRestAlarm()
+    }
+
+    /** Галочка в углу кнопки: в разделе всё вписано. */
+    private fun showMarks() {
+        val filled = TripCheck.filled(RouteDraftStore.draft ?: return)
+        val space = (5 * resources.displayMetrics.density).toInt()
+        for ((section, id) in CHECKED) findViewById<Button>(id).apply {
+            foreground = if (section !in filled) null else LayerDrawable(arrayOf(getDrawable(R.drawable.ic_check))).apply {
+                setLayerGravity(0, Gravity.TOP or Gravity.END)
+                setLayerInset(0, 0, space, space, 0)
+            }
+            contentDescription = if (section in filled) "$text, заполнено" else null
+        }
+    }
+
+    /** Один раз, когда отдых в обороте впервые посчитан. */
+    private fun offerRestAlarm() {
+        if (RestAlarm.isOn(this) != null) return
+        val signal = RestAlarm.next(this) ?: return
+        AlertDialog.Builder(this).setTitle("Сигнал о конце отдыха")
+            .setMessage("Отдых 100 % в пункте оборота закончится ${MonthSummary.dayAndTime(signal.end)} по Москве. Подать сигнал за ${RestReport.SIGNAL_BEFORE} минут, ${MonthSummary.dayAndTime(signal.at)}?\n\n" +
+                "Дальше программа будет подавать его после каждой поездки в пункт оборота. Выключить можно в разделе «Отдых».")
+            .setPositiveButton("Да") { _, _ ->
+                RestAlarm.set(this, true)
+                if (!RestAlarm.canNotify(this) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+            .setNegativeButton("Нет") { _, _ -> RestAlarm.set(this, false) }
+            .show()
     }
 
     override fun onStop() {
@@ -151,9 +197,24 @@ class RouteEntryActivity : AppCompatActivity(), VoiceHost {
         VoiceTripReview(this, trip, VoiceTrip.parse(said, trip, ChoiceList.DEPOTS.options(this, ""), LocomotiveTable.SERIES), said) { RouteDraftStore.update(this, it) }.show()
     }
 
+    /** Перед сохранением показывает, чего не хватает; нажатие на строку открывает нужный раздел. */
+    private fun saveWithCheck() {
+        val problems = TripCheck.problems(RouteDraftStore.draft ?: return)
+        if (problems.isEmpty()) return saveAndClose()
+        AlertDialog.Builder(this).setTitle("Проверьте. Чтобы исправить, нажмите на строку")
+            .setItems(problems.map { "• ${it.text}" }.toTypedArray()) { _, which ->
+                val button = CHECKED.getValue(problems[which].section)
+                startActivity(Intent(this, SECTIONS.first { it.first == button }.second))
+            }
+            .setPositiveButton("Сохранить так") { _, _ -> saveAndClose() }
+            .setNegativeButton("Вернуться", null)
+            .show()
+    }
+
     private fun saveAndClose() {
         RouteDraftStore.draft?.let { RoutesStore.save(this, it) }
         RouteDraftStore.close(this)
+        RestAlarm.update(this)
         finish()
     }
 
@@ -165,9 +226,10 @@ class RouteEntryActivity : AppCompatActivity(), VoiceHost {
         }
         AlertDialog.Builder(this)
             .setMessage("Сохранить изменения в маршруте?")
-            .setPositiveButton("Сохранить") { _, _ -> saveAndClose() }
+            .setPositiveButton("Сохранить") { _, _ -> saveWithCheck() }
             .setNegativeButton("Не сохранять") { _, _ ->
                 RouteDraftStore.close(this)
+                RestAlarm.update(this)
                 finish()
             }
             .setNeutralButton("Отмена", null)
@@ -177,10 +239,11 @@ class RouteEntryActivity : AppCompatActivity(), VoiceHost {
     private fun confirmDelete() {
         val draft = RouteDraftStore.draft ?: return
         AlertDialog.Builder(this)
-            .setMessage("Удалить маршрут от ${dateFormat.format(draft.dateMillis)}? Вернуть его будет нельзя.")
+            .setMessage("Удалить маршрут от ${dateFormat.format(draft.dateMillis)}? Ещё ${RoutesStore.TRASH_DAYS} дней его можно будет вернуть: «Маршруты» → «Корзина».")
             .setPositiveButton("Удалить") { _, _ ->
-                RoutesStore.delete(this, draft.id)
+                RoutesStore.moveToTrash(this, draft.id)
                 RouteDraftStore.close(this)
+                RestAlarm.update(this)
                 finish()
             }
             .setNegativeButton("Отмена", null)

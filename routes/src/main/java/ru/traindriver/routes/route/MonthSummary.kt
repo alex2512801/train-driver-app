@@ -145,7 +145,7 @@ class MonthSummary(all: List<RouteEntry>, month: String, table: EnergyNormTable)
             java.text.SimpleDateFormat("dd.MM HH:mm", java.util.Locale.ROOT).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(minutes * 60_000)
 
         /** null — у поезда или у какого-то следования не хватает времени. */
-        private fun spanOf(e: RouteEntry): Pair<Long, Long>? {
+        internal fun spanOf(e: RouteEntry): Pair<Long, Long>? {
             val all = MonthSplit.intervals(e)
             val expected = e.passengerTrips.size + if (e.yavka.isNotBlank() || e.sdachaFinal.isNotBlank()) 1 else 0
             return if (all.isEmpty() || all.size < expected) null else all.minOf { it.start } to all.maxOf { it.end }

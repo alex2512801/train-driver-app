@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.addCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import ru.traindriver.routes.route.EnergyNormTable
 import ru.traindriver.routes.route.MonthHoursStore
@@ -103,12 +104,38 @@ class RoutesActivity : AppCompatActivity() {
             setOnClickListener { excel.startSimple(name, routes, byMonth.keys.filter { it.startsWith(folder) }) }
         }
         when (folder.length) {
-            0 -> byMonth.keys.map { it.take(YEAR_LENGTH) }.distinct().forEach { year ->
-                addFolder(container, year, "$year год", byMonth.filterKeys { it.startsWith(year) }.values.flatten().distinctBy { it.id }, trips)
+            0 -> {
+                byMonth.keys.map { it.take(YEAR_LENGTH) }.distinct().forEach { year ->
+                    addFolder(container, year, "$year год", byMonth.filterKeys { it.startsWith(year) }.values.flatten().distinctBy { it.id }, trips)
+                }
+                val deleted = RoutesStore.trash(this)
+                if (deleted.isNotEmpty()) container.addView(monthButton("Корзина: ${deleted.size}", "trash") { showTrash() })
             }
             YEAR_LENGTH -> byMonth.filterKeys { it.startsWith(folder) }.forEach { (month, list) -> addFolder(container, month, MonthSplit.title(month), list, trips) }
             else -> showMonth(container, routes, all, trips)
         }
+    }
+
+    private fun showTrash() {
+        val deleted = RoutesStore.trash(this)
+        if (deleted.isEmpty()) return
+        fun title(d: RoutesStore.Deleted) = "${dateFormat.format(d.route.dateMillis)}, ${d.route.summary()}"
+        AlertDialog.Builder(this).setTitle("Корзина. Хранится ${RoutesStore.TRASH_DAYS} дней")
+            .setItems(deleted.map { title(it) }.toTypedArray()) { _, which ->
+                val chosen = deleted[which]
+                AlertDialog.Builder(this).setMessage("${title(chosen)}\n\nУдалён ${dateFormat.format(chosen.at)}.")
+                    .setPositiveButton("Вернуть") { _, _ ->
+                        RoutesStore.restore(this, chosen)
+                        RestAlarm.update(this)
+                        openFolderOf(listOf(chosen.route))
+                    }
+                    .setNeutralButton("Удалить совсем") { _, _ ->
+                        RoutesStore.deleteForever(this, chosen.route.id)
+                        refreshList()
+                    }
+                    .setNegativeButton("Отмена", null).show()
+            }
+            .setNegativeButton("Закрыть", null).show()
     }
 
     private fun addFolder(container: LinearLayout, key: String, title: String, routes: List<RouteEntry>, trips: List<WholeTrip>) {

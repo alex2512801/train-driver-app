@@ -666,6 +666,46 @@ object RoutesStore {
         writeAll(context, loadAll(context).filterNot { it.id == id })
     }
 
+    /** Удалённая поездка: [at] — когда удалили. */
+    class Deleted(val route: RouteEntry, val at: Long)
+
+    const val TRASH_DAYS = 30
+    private const val TRASH_MS = TRASH_DAYS * 24 * 3_600_000L
+
+    private fun trashFile(context: Context) = AtomicFile(File(context.filesDir, "deleted.json"))
+
+    /** Корзина, сверху удалённые последними. Поездки, которая снова есть в списке (вернули, загрузили из Excel), в ней нет. */
+    @Synchronized
+    fun trash(context: Context, now: Long = System.currentTimeMillis()): List<Deleted> {
+        val f = trashFile(context)
+        if (!f.baseFile.exists()) return emptyList()
+        val array = try { JSONArray(f.readFully().toString(Charsets.UTF_8)) } catch (e: JSONException) { return emptyList() }
+        val present = loadAll(context).map { it.id }.toSet()
+        return List(array.length()) { array.getJSONObject(it) }.map { Deleted(fromJson(it.getJSONObject("route")), it.getLong("at")) }
+            .filter { now - it.at < TRASH_MS && it.route.id !in present }.sortedByDescending { it.at }
+    }
+
+    private fun writeTrash(context: Context, list: List<Deleted>) =
+        trashFile(context).writeText(JSONArray().apply { for (d in list) put(JSONObject().put("at", d.at).put("route", toJson(d.route))) }.toString())
+
+    /** Удалить так, чтобы [TRASH_DAYS] дней можно было вернуть. */
+    @Synchronized
+    fun moveToTrash(context: Context, id: Long, now: Long = System.currentTimeMillis()) {
+        val route = find(context, id) ?: return
+        // Сначала в корзину: если телефон выключится посередине, поездка не пропадёт.
+        writeTrash(context, trash(context, now).filterNot { it.route.id == id } + Deleted(route, now))
+        delete(context, id)
+    }
+
+    @Synchronized
+    fun restore(context: Context, deleted: Deleted) {
+        save(context, deleted.route)
+        writeTrash(context, trash(context))
+    }
+
+    @Synchronized
+    fun deleteForever(context: Context, id: Long) = writeTrash(context, trash(context).filterNot { it.route.id == id })
+
     private fun writeAll(context: Context, list: List<RouteEntry>) {
         val array = JSONArray()
         for (e in list) array.put(toJson(e))

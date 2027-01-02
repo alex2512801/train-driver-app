@@ -124,7 +124,7 @@ object DocumentFiles {
     fun deleteUnused(context: Context, now: Long = System.currentTimeMillis()) {
         val old = folder(context).listFiles()?.filter { now - it.lastModified() > KEEP_UNUSED_MS } ?: return
         if (old.isEmpty()) return
-        val routes = RoutesStore.loadAll(context) + listOfNotNull(RouteDraftStore.pending(context), RouteDraftStore.draft)
+        val routes = RoutesStore.loadAll(context) + RoutesStore.trash(context).map { it.route } + listOfNotNull(RouteDraftStore.pending(context), RouteDraftStore.draft)
         val used = routes.flatMap { it.documents }.flatMap { it.files }.toSet()
         old.filter { it.name !in used }.forEach { it.delete() }
     }

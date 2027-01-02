@@ -7,12 +7,25 @@ import ru.traindriver.routes.route.EmmReport.Line
  *  отработанного, после возвращения домой — отдых по 2,61 и минимальный. */
 object RestReport {
     private const val SHORTEST = 3 * 60
+    const val SIGNAL_BEFORE = 20
 
     /** 50 %: после плеча короче шести часов — три часа. */
     fun half(work: Int): Int = if (work < 2 * SHORTEST) SHORTEST else work / 2
 
     /** 100 %: столько же, сколько отработано, но не меньше трёх часов. */
     fun full(work: Int): Int = work.coerceAtLeast(SHORTEST)
+
+    /** Сигнал о конце отдыха 100 % в пункте оборота: когда подать и когда отдых закончится, минуты московского времени. */
+    class Signal(val at: Long, val end: Long)
+
+    /** После последней поездки; null — она закончилась дома, не закончилась или времени не хватает. */
+    fun signal(routes: List<RouteEntry>): Signal? {
+        // Новый маршрут, в котором ещё нет явки, отдых не прерывает.
+        val last = routes.filter { e -> e.yavka.isNotBlank() || e.passengerTrips.any { it.yavka.isNotBlank() } }.sortedWith(WholeTrip.ORDER).lastOrNull() ?: return null
+        if (RouteWorkbook.endsAtHome(last)) return null
+        val end = (MonthSummary.spanOf(last)?.second ?: return null) + full(TripTime.totalMinutes(last) ?: return null)
+        return Signal(end - SIGNAL_BEFORE, end)
+    }
 
     fun card(leg: MonthSummary.Leg): Card {
         val end = leg.span?.second

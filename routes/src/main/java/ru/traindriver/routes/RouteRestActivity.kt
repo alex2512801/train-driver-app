@@ -1,9 +1,15 @@
 package ru.traindriver.routes
 
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
+import android.view.ContextThemeWrapper
 import android.view.View
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import ru.traindriver.routes.route.EmmReport
 import ru.traindriver.routes.route.EnergyNormTable
@@ -20,6 +26,9 @@ class RouteRestActivity : AppCompatActivity() {
     }
 
     private var month: String? = null
+    private var refreshAlarm: () -> Unit = {}
+    private var askedNotifications = false
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refreshAlarm() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,7 +57,43 @@ class RouteRestActivity : AppCompatActivity() {
         val leg = MonthSummary(MonthScreen.routes(this, trip), MonthSplit.mainMonth(trip), EnergyNormTable.load(this)).leg(trip.id) ?: return
         val container = findViewById<LinearLayout>(R.id.msContainer)
         container.addSection(EmmReport.Section("ПОСЛЕ ЭТОЙ ПОЕЗДКИ", listOf(RestReport.card(leg))), WIDE)
+        if (!leg.endsAtHome) showAlarm(container)
         container.addView(label("Время московское. " + if (leg.endsAtHome) HOME_NOTE else TURNAROUND_NOTE, R.color.text_label, 13f), margins(top = 10))
+    }
+
+    private fun showAlarm(container: LinearLayout) {
+        val block = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        container.addView(block, margins(top = 10))
+        fun button(title: String, action: () -> Unit) = Button(ContextThemeWrapper(this, R.style.HeaderToggleButton), null, 0, R.style.HeaderToggleButton).apply {
+            text = title
+            setOnClickListener { action() }
+        }
+        refreshAlarm = {
+            block.removeAllViews()
+            val on = RestAlarm.isOn(this) == true
+            block.addView(button("Сигнал за ${RestReport.SIGNAL_BEFORE} минут до 100 %: ${if (on) "да" else "нет"}") {
+                RestAlarm.set(this, !on)
+                refreshAlarm()
+                if (!on && !RestAlarm.canNotify(this)) allowNotifications()
+            }.apply { tag = "alarm" })
+            if (on && !RestAlarm.canNotify(this)) {
+                block.addView(label("Телефон не покажет сигнал: уведомления этой программе запрещены.", R.color.bad, 14f), margins(top = 6, bottom = 6))
+                block.addView(button("Разрешить уведомления") { allowNotifications() })
+            } else if (on) RestAlarm.next(this)?.let { block.addView(label("Сигнал будет ${MonthSummary.dayAndTime(it.at)} по Москве.", R.color.text_label, 14f), margins(top = 6)) }
+        }
+        refreshAlarm()
+    }
+
+    private fun allowNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !askedNotifications) {
+            askedNotifications = true
+            askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        } else startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshAlarm()
     }
 
     private fun showMonth(month: String) {

@@ -34,11 +34,17 @@ class RoutesLauncherActivity : AppCompatActivity() {
             startActivity(Intent(this, RoutesActivity::class.java))
         }
         findViewById<Button>(R.id.rlDatabaseButton).setOnClickListener { startActivity(Intent(this, DatabaseActivity::class.java)) }
+        findViewById<Button>(R.id.rlSearchButton).setOnClickListener { startActivity(Intent(this, RouteSearchActivity::class.java)) }
         val light = AppTheme.isLight(this)
         findViewById<Button>(R.id.rlThemeButton).apply {
             text = if (light) "☾  Тёмная тема" else "☀  Светлая тема"
             setOnClickListener { AppTheme.set(applicationContext, !light) }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        RestAlarm.update(this)
     }
 
     private fun openNewRoute() {
